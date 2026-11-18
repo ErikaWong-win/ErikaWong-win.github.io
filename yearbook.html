@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0E0D0C">
+    <title>2026 · 我们的年度报告</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- 配置先加载：年报的文案、章节、倒计时都来自 CONFIG.yearbook -->
+    <script src="js/config.js"></script>
+    <link rel="stylesheet" href="css/yearbook.css">
+</head>
+<body>
+    <!-- 顶部放映进度 -->
+    <div class="yb-progress" id="ybProgress" aria-hidden="true"></div>
+
+    <!-- 放映舞台：每一页由 js/yearbook.js 按配置生成 -->
+    <main class="yb-deck" id="ybDeck"></main>
+
+    <!-- 底部控制 -->
+    <div class="yb-controls">
+        <button type="button" class="yb-btn yb-auto" id="ybAuto" aria-label="自动播放">
+            <span class="yb-auto-icon">▶</span>
+            <span class="yb-auto-text">自动播放</span>
+        </button>
+        <div class="yb-counter" id="ybCounter" aria-live="polite"></div>
+        <button type="button" class="yb-btn yb-music" id="ybMusic" aria-label="播放背景音乐">
+            <span class="yb-music-icon">♪</span>
+        </button>
+    </div>
+
+    <!-- 首次进入的滑动提示 -->
+    <div class="yb-hint" id="ybHint">上滑继续</div>
+
+    <!-- 照片放大 -->
+    <div class="yb-lightbox" id="ybLightbox" aria-hidden="true">
+        <img id="ybLightboxImg" alt="回忆">
+        <button type="button" class="yb-lightbox-close" id="ybLightboxClose" aria-label="关闭">×</button>
+    </div>
+
+    <!-- 零点烟花 -->
+    <canvas class="yb-fireworks" id="ybFireworks"></canvas>
+
+    <audio id="ybAudio" loop preload="none"></audio>
+
+    <noscript>
+        <div class="yb-noscript">
+            <h1>2026 · 我们的年度报告</h1>
+            <p>这个页面需要开启 JavaScript 才能放映。请在浏览器里允许 JavaScript 后再打开。</p>
+        </div>
+    </noscript>
+
+    <script src="js/yearbook.js"></script>
+</body>
+</html>

@@ -199,6 +199,7 @@ const SECTIONS = [
     { id: "meaningToMe", title: "她对我的意义", render: renderMeaning },
     { id: "milestones", title: "里程碑 milestones", render: renderMilestones },
     { id: "anniversary", title: "周年页 anniversary", render: renderAnniversary },
+    { id: "yearbook", title: "年度总结 yearbook", render: renderYearbook },
     { id: "birthday", title: "生日页 birthday", render: renderBirthday }
 ];
 
@@ -331,8 +332,9 @@ function renderStory() {
                 fieldText("标题", item.title, (v) => { item.title = v; }) +
                 fieldArea("描述（支持 &lt;/br&gt; 换行）", item.desc, (v) => { item.desc = v; }, 4) +
                 fieldImageList("图片", imgs, 4, commitImg) +
-                fieldCheck("草稿（前台不展示）", !!item.draft, (v) => { item.draft = v; }, "内容还没写好时先勾上，填完再取消");
-        }, () => ({ date: "", title: "", desc: "", img: "", theme: themeOptions.length ? themeOptions[0].value : "", draft: false }), "新增故事");
+                fieldCheck("草稿（前台不展示）", !!item.draft, (v) => { item.draft = v; }, "内容还没写好时先勾上，填完再取消") +
+                fieldCheck("精选（优先进入年度报告）", !!item.featured, (v) => { item.featured = v; }, "年度总结每个章节最多展示 3 条，精选优先");
+        }, () => ({ date: "", title: "", desc: "", img: "", theme: themeOptions.length ? themeOptions[0].value : "", draft: false, featured: false }), "新增故事");
 }
 
 function renderFootprints() {
@@ -502,6 +504,94 @@ function renderAnniversary() {
         renderList(null, a.secondYear, (item) => {
             return fieldText("计划内容", item.text, (v) => { item.text = v; });
         }, () => ({ text: "" }), "新增一条计划") +
+        '</div>';
+}
+
+/* ---------------- 年度总结 ---------------- */
+
+function renderYearbook() {
+    const y = state.CONFIG.yearbook = state.CONFIG.yearbook || {};
+    y.finale = y.finale || {};
+    y.countdown = y.countdown || {};
+    if (!Array.isArray(y.intro)) y.intro = [];
+    if (!Array.isArray(y.chapters)) y.chapters = [];
+    if (!Array.isArray(y.photoStrip)) y.photoStrip = [];
+    if (!Array.isArray(y.quotes)) y.quotes = [];
+    if (!Array.isArray(y.highlights)) y.highlights = [];
+    if (!Array.isArray(y.keywords)) y.keywords = [];
+    if (!Array.isArray(y.wishes)) y.wishes = [];
+
+    const chapterCards = y.chapters.map((chapter, i) => {
+        const months = Array.isArray(chapter.months) ? chapter.months.join("–") : "";
+        return '<div class="card"><div class="card-head">' +
+            '<span class="card-title">章节 0' + (i + 1) + ' · ' + esc(chapter.title || "") + '</span>' +
+            '<span class="card-ops"><i>' + esc(months) + ' 月</i></span></div>' +
+            fieldText("章节标题", chapter.title, (v) => { chapter.title = v; }) +
+            fieldArea("章节说明（note）", chapter.note, (v) => { chapter.note = v; }, 2) +
+            '</div>';
+    }).join("");
+
+    return '<h2>年度总结 yearbook</h2>' +
+        '<div class="desc">独立页面 yearbook.html（跨年夜放映）。故事内容自动从「恋爱故事」按月份归章，空章节会自动隐藏。</div>' +
+        '<div class="card">' +
+        '<div class="field-row">' +
+        fieldText("年份（year）", y.year, (v) => { y.year = parseInt(v, 10) || 2026; }, { type: "number" }) +
+        fieldText("每页自动播放秒数（autoSeconds）", y.autoSeconds, (v) => { y.autoSeconds = parseInt(v, 10) || 9; }, { type: "number" }) +
+        '</div>' +
+        fieldText("封面标题（title）", y.title, (v) => { y.title = v; }) +
+        fieldText("封面副标题（subtitle）", y.subtitle, (v) => { y.subtitle = v; }) +
+        fieldText("开始按钮文字（openButton）", y.openButton, (v) => { y.openButton = v; }) +
+        fieldArea("引言（intro，一行一段）", y.intro.join("\n"), (v) => {
+            y.intro = v.split("\n").map((line) => line.trim()).filter(Boolean);
+        }, 3) +
+        '</div>' +
+        '<div class="card"><h3 class="card-title">章节标题（月份区间固定）</h3>' + chapterCards + '</div>' +
+        '<div class="card"><h3 class="card-title">年度照片</h3>' +
+        '<div class="desc">留空时自动从 2026 年的照片里按时间抽 9 张。</div>' +
+        fieldImageList("手动指定（最多 9 张）", y.photoStrip, 9, (arr) => { y.photoStrip = arr; }) +
+        '</div>' +
+        '<div class="card"><h3 class="card-title">我们说过的话</h3>' +
+        renderList(null, y.quotes, (item) => {
+            return fieldArea("语录", item.text, (v) => { item.text = v; }, 2) +
+                fieldText("出处", item.from, (v) => { item.from = v; });
+        }, () => ({ text: "", from: "" }), "新增一条语录") +
+        '</div>' +
+        '<div class="card"><h3 class="card-title">年度之最</h3>' +
+        renderList(null, y.highlights, (item) => {
+            return '<div class="field-row">' +
+                fieldText("标签（label）", item.label, (v) => { item.label = v; }) +
+                fieldText("标题", item.title, (v) => { item.title = v; }) +
+                '</div>' +
+                fieldArea("说明", item.text, (v) => { item.text = v; }, 3) +
+                fieldImage("配图", item.img, (v) => { item.img = v; });
+        }, () => ({ label: "", title: "", text: "", img: "" }), "新增一条") +
+        '</div>' +
+        '<div class="card"><h3 class="card-title">年度关键词</h3>' +
+        renderList(null, y.keywords, (item) => {
+            return fieldText("关键词", item.word, (v) => { item.word = v; }) +
+                fieldArea("解释", item.note, (v) => { item.note = v; }, 2);
+        }, () => ({ word: "", note: "" }), "新增关键词") +
+        '</div>' +
+        '<div class="card"><h3 class="card-title">2027 想一起做</h3>' +
+        renderList(null, y.wishes, (item, i) => {
+            return fieldText("计划", item, (v) => { y.wishes[i] = v; });
+        }, () => "", "新增一条计划") +
+        '</div>' +
+        '<div class="card"><h3 class="card-title">终章</h3>' +
+        '<div class="field-row">' +
+        fieldText("大标题（finale.title）", y.finale.title, (v) => { y.finale.title = v; }) +
+        fieldText("副标题（finale.subtitle）", y.finale.subtitle, (v) => { y.finale.subtitle = v; }) +
+        '</div>' +
+        fieldArea("信（finale.letter，一行一段）", y.finale.letter, (v) => { y.finale.letter = v; }, 10) +
+        fieldText("署名（finale.signature）", y.finale.signature, (v) => { y.finale.signature = v; }) +
+        '</div>' +
+        '<div class="card"><h3 class="card-title">倒计时</h3>' +
+        '<div class="desc">按本机时间。unlockAt 留空表示随时可看；填了则在此之前封面显示“封存中”。</div>' +
+        '<div class="field-row">' +
+        fieldText("零点时刻（countdown.target）", y.countdown.target, (v) => { y.countdown.target = v; }) +
+        fieldText("封存结束（countdown.unlockAt，可留空）", y.countdown.unlockAt, (v) => { y.countdown.unlockAt = v; }) +
+        '</div>' +
+        fieldText("背景音乐路径（music，留空用主站音乐）", y.music, (v) => { y.music = v; }) +
         '</div>';
 }
 
@@ -693,11 +783,15 @@ document.getElementById("saveBtn").addEventListener("click", saveConfig);
 // 预览：不写入配置，直接带主题参数打开前台
 const previewAnnivBtn = document.getElementById("previewAnnivBtn");
 const previewBirthdayBtn = document.getElementById("previewBirthdayBtn");
+const previewYearbookBtn = document.getElementById("previewYearbookBtn");
 if (previewAnnivBtn) {
     previewAnnivBtn.addEventListener("click", () => window.open("index.html?theme=anniversary", "_blank"));
 }
 if (previewBirthdayBtn) {
     previewBirthdayBtn.addEventListener("click", () => window.open("index.html?theme=birthday", "_blank"));
+}
+if (previewYearbookBtn) {
+    previewYearbookBtn.addEventListener("click", () => window.open("yearbook.html?preview=1", "_blank"));
 }
 
 window.addEventListener("beforeunload", (e) => {

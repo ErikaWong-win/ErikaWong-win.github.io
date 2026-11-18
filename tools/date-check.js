@@ -45,6 +45,31 @@ if (isNaN(anniv.getTime())) {
     console.log("FAIL  一周年日期解析失败");
 }
 
+// ==================== 年度总结（yearbook）口径 ====================
+console.log("\n年度总结口径：");
+const yearCases = [
+    ["2026-02-28", "2026-12-31", 306, "初见 → 跨年"],
+    ["2026-03-13", "2026-12-31", 293, "告白 → 跨年（年报里的“在一起 N 天”）"],
+    ["2027-01-01", "2027-12-31", 364, "2027 全年（不是闰年）"]
+];
+for (const [from, to, expected, label] of yearCases) {
+    const actual = dayDiff(parseDate(from), parseDate(to));
+    const ok = actual === expected;
+    if (!ok) failed++;
+    console.log(`${ok ? "OK  " : "FAIL"}  ${from} → ${to}  ${actual} 天（期望 ${expected}）  ${label}`);
+}
+
+// 跨年夜倒计时：23:59:50 → 00:00:00 应剩 10 秒
+const beforeMidnight = new Date(2026, 11, 31, 23, 59, 50);
+const midnight = new Date(2027, 0, 1, 0, 0, 0);
+const left = Math.round((midnight - beforeMidnight) / 1000);
+if (left !== 10) {
+    failed++;
+    console.log(`FAIL  跨年夜倒计时剩余秒数应为 10，实际 ${left}`);
+} else {
+    console.log("OK    跨年夜倒计时 23:59:50 → 00:00:00 剩 10 秒");
+}
+
 if (failed > 0) {
     console.error(`\n${failed} 项检查未通过`);
     process.exit(1);

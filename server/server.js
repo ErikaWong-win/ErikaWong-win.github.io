@@ -90,6 +90,19 @@ function validate(data) {
         !/^\d{4}-\d{2}-\d{2}$/.test(CONFIG.anniversary.date || "")) {
         return "CONFIG.anniversary.date 必须是 YYYY-MM-DD 格式";
     }
+    if (CONFIG.yearbook) {
+        const yb = CONFIG.yearbook;
+        if (yb.year !== undefined && !Number.isFinite(Number(yb.year))) {
+            return "CONFIG.yearbook.year 必须是数字";
+        }
+        if (yb.chapters !== undefined && !Array.isArray(yb.chapters)) {
+            return "CONFIG.yearbook.chapters 必须是数组";
+        }
+        const target = yb.countdown && yb.countdown.target;
+        if (target && !/^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2})?)?$/.test(target)) {
+            return "CONFIG.yearbook.countdown.target 格式应为 YYYY-MM-DDTHH:mm:ss";
+        }
+    }
     const arrayFields = ["photos", "story", "footprints", "loveLetters", "heartbeatMoments", "meaningToMe", "milestones"];
     for (const field of arrayFields) {
         if (!Array.isArray(CONFIG[field])) {
