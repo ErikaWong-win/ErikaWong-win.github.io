@@ -86,6 +86,17 @@ function fieldSelect(label, value, options, onInput) {
         '<select data-h="' + reg(onInput) + '">' + opts + '</select></label>';
 }
 
+// 复选框：用于「草稿」这类开关，回调收到 (checked, element)
+function fieldCheck(label, checked, onChange, hint) {
+    const hid = reg((value, el) => {
+        onChange(!!(el && el.checked));
+        if (hint) markDirty();
+    });
+    return '<label class="field field-check"><span>' + esc(label) + '</span>' +
+        '<span class="check-row"><input type="checkbox"' + (checked ? " checked" : "") +
+        ' data-h="' + hid + '"><i>' + esc(hint || "") + '</i></span></label>';
+}
+
 // 单个图片字段：路径输入框 + 选择按钮 + 预览
 function fieldImage(label, value, onChange) {
     const inputHid = reg((v) => onChange(v));
@@ -187,21 +198,31 @@ const SECTIONS = [
     { id: "heartbeatMoments", title: "心动瞬间", render: renderHeartbeat },
     { id: "meaningToMe", title: "她对我的意义", render: renderMeaning },
     { id: "milestones", title: "里程碑 milestones", render: renderMilestones },
+    { id: "anniversary", title: "周年页 anniversary", render: renderAnniversary },
     { id: "birthday", title: "生日页 birthday", render: renderBirthday }
 ];
 
 function renderBasics() {
     const c = state.CONFIG;
-    c.music = c.music && typeof c.music === "object" ? c.music : { main: "", birthday: "" };
+    c.music = c.music && typeof c.music === "object" ? c.music : { main: "", birthday: "", celebration: "" };
     c.github = c.github || {};
     return '<h2>基础信息</h2>' +
-        '<div class="desc">在一起的开始日期、背景音乐路径和 GitHub 仓库信息。</div>' +
+        '<div class="desc">站点主题、在一起的开始日期、背景音乐路径和 GitHub 仓库信息。</div>' +
+        '<div class="card">' +
+        fieldSelect("站点主题（siteTheme）", c.siteTheme || "anniversary", [
+            { value: "anniversary", label: "周年纪念版「第一年」（默认）" },
+            { value: "birthday", label: "生日版（原版视觉与文案）" }
+        ], (v) => { c.siteTheme = v; }) +
+        '<div class="desc">保存后刷新前台生效。也可以直接用 index.html?theme=anniversary 或 ?theme=birthday 预览，不影响线上配置。</div>' +
+        '</div>' +
         '<div class="card">' +
         fieldText("在一起的开始日期（startDate，格式 YYYY-MM-DD）", c.startDate, (v) => { c.startDate = v; }, { type: "date" }) +
         '<div class="field-row">' +
         fieldText("主背景音乐路径（music.main）", c.music.main, (v) => { c.music.main = v; }) +
         fieldText("生日页音乐路径（music.birthday）", c.music.birthday, (v) => { c.music.birthday = v; }) +
-        '</div></div>' +
+        '</div>' +
+        fieldText("周年页音乐路径（music.celebration，留空则用生日页音乐）", c.music.celebration, (v) => { c.music.celebration = v; }) +
+        '</div>' +
         '<div class="card">' +
         fieldText("GitHub 仓库地址（repoUrl，留空则不显示按钮）", c.github.repoUrl, (v) => { c.github.repoUrl = v; }) +
         '<div class="field-row">' +
@@ -309,8 +330,9 @@ function renderStory() {
                 '</div>' +
                 fieldText("标题", item.title, (v) => { item.title = v; }) +
                 fieldArea("描述（支持 &lt;/br&gt; 换行）", item.desc, (v) => { item.desc = v; }, 4) +
-                fieldImageList("图片", imgs, 4, commitImg);
-        }, () => ({ date: "", title: "", desc: "", img: "", theme: themeOptions.length ? themeOptions[0].value : "" }), "新增故事");
+                fieldImageList("图片", imgs, 4, commitImg) +
+                fieldCheck("草稿（前台不展示）", !!item.draft, (v) => { item.draft = v; }, "内容还没写好时先勾上，填完再取消");
+        }, () => ({ date: "", title: "", desc: "", img: "", theme: themeOptions.length ? themeOptions[0].value : "", draft: false }), "新增故事");
 }
 
 function renderFootprints() {
@@ -385,19 +407,111 @@ function renderMilestones() {
         }, () => ({ icon: "⭐", title: "", desc: "", quote: "", img: "" }), "新增里程碑");
 }
 
-function renderBirthday() {
-    const b = state.CONFIG.birthday = state.CONFIG.birthday || {};
-    return '<h2>生日页 birthday</h2>' +
-        '<div class="desc">生日专属页的全部文案。</div>' +
-        '<div class="card">' +
-        fieldText("蛋糕上方小字（pretitle）", b.pretitle, (v) => { b.pretitle = v; }) +
-        fieldText("大标题（title）", b.title, (v) => { b.title = v; }) +
-        fieldText("蛋糕下方提示（subtitle）", b.subtitle, (v) => { b.subtitle = v; }) +
-        fieldArea("蜡烛熄灭后的祝福语（message）", b.message, (v) => { b.message = v; }, 4) +
-        fieldArea("手写信件内容（letter）", b.letter, (v) => { b.letter = v; }, 12) +
-        fieldText("信件署名（letterSignature）", b.letterSignature, (v) => { b.letterSignature = v; }) +
-        fieldText("吹蜡烛后蛋糕下方文案（afterBlowHint）", b.afterBlowHint, (v) => { b.afterBlowHint = v; }) +
+/* ---------------- 文案包共用的字段 ---------------- */
+
+function ensurePack(name) {
+    const c = state.CONFIG;
+    const pack = c[name] = c[name] || {};
+    pack.hero = pack.hero || {};
+    pack.sections = pack.sections || {};
+    pack.transition = pack.transition || {};
+    pack.celebration = pack.celebration || {};
+    return pack;
+}
+
+function heroFields(pack) {
+    return fieldText("页面标题（浏览器标签，title）", pack.title, (v) => { pack.title = v; }) +
+        fieldText("首屏大标题（hero.h1）", pack.hero.h1, (v) => { pack.hero.h1 = v; }) +
+        fieldText("首屏副标题（hero.subtitle）", pack.hero.subtitle, (v) => { pack.hero.subtitle = v; }) +
+        fieldArea("首屏小字（hero.note，可换行）", pack.hero.note, (v) => { pack.hero.note = v; }, 3);
+}
+
+function sectionTitleFields(pack) {
+    return '<div class="field-row">' +
+        fieldText("故事时间轴（sections.story）", pack.sections.story, (v) => { pack.sections.story = v; }) +
+        fieldText("足迹地图（sections.footprints）", pack.sections.footprints, (v) => { pack.sections.footprints = v; }) +
+        '</div>' +
+        '<div class="field-row">' +
+        fieldText("心动瞬间（sections.heartbeat）", pack.sections.heartbeat, (v) => { pack.sections.heartbeat = v; }) +
+        fieldText("情书（sections.letters）", pack.sections.letters, (v) => { pack.sections.letters = v; }) +
+        '</div>' +
+        '<div class="field-row">' +
+        fieldText("你对我的意义（sections.meaning）", pack.sections.meaning, (v) => { pack.sections.meaning = v; }) +
+        fieldText("里程碑（sections.milestones）", pack.sections.milestones, (v) => { pack.sections.milestones = v; }) +
+        '</div>' +
+        '<div class="field-row">' +
+        fieldText("过渡页小字（transition.pretitle）", pack.transition.pretitle, (v) => { pack.transition.pretitle = v; }) +
+        fieldText("过渡页标题（transition.headline）", pack.transition.headline, (v) => { pack.transition.headline = v; }) +
+        '</div>' +
+        fieldText("页脚文案（footer）", pack.footer, (v) => { pack.footer = v; });
+}
+
+function celebrationFields(pack, isAnniv) {
+    const cel = pack.celebration;
+    return '<div class="field-row">' +
+        fieldText("背景巨型数字（bigNumber）", pack.bigNumber, (v) => { pack.bigNumber = v; }) +
+        fieldText("蛋糕上的数字牌（cakeNumber）", pack.cakeNumber, (v) => { pack.cakeNumber = v; }) +
+        '</div>' +
+        fieldText("庆祝页顶部小字（celebration.pretitle）", cel.pretitle, (v) => { cel.pretitle = v; }) +
+        fieldText(isAnniv ? "大标题（celebration.title，必须 4 个字）" : "大标题（celebration.title）", cel.title, (v) => { cel.title = v; }) +
+        fieldText("标题下小字（celebration.subtitle）", cel.subtitle, (v) => { cel.subtitle = v; }) +
+        fieldArea("证书开头的寄语（celebration.message）", cel.message, (v) => { cel.message = v; }, 3) +
+        fieldArea("手写信正文（celebration.letter）", cel.letter, (v) => { cel.letter = v; }, 14) +
+        fieldText("信件署名（celebration.letterSignature）", cel.letterSignature, (v) => { cel.letterSignature = v; }) +
+        '<div class="field-row">' +
+        fieldText("吹灭蜡烛后文案（celebration.afterBlowHint）", cel.afterBlowHint, (v) => { cel.afterBlowHint = v; }) +
+        fieldText("收藏提示文案（celebration.wishText）", cel.wishText, (v) => { cel.wishText = v; }) +
         '</div>';
+}
+
+function renderAnniversary() {
+    const a = ensurePack("anniversary");
+    const cel = a.celebration;
+    cel.certificate = cel.certificate || {};
+
+    const labels = cel.candleLabels = Array.isArray(cel.candleLabels) ? cel.candleLabels : [];
+    for (let i = 0; i < 3; i++) {
+        if (typeof labels[i] !== "string") labels[i] = "";
+    }
+    if (!Array.isArray(a.secondYear)) a.secondYear = [];
+
+    return '<h2>周年页 anniversary</h2>' +
+        '<div class="desc">一周年纪念版（默认主题）的全部文案。改动后保存，前台刷新即可看到。</div>' +
+        '<div class="card">' +
+        '<div class="field-row">' +
+        fieldText("一周年日期（date，YYYY-MM-DD）", a.date, (v) => { a.date = v; }) +
+        fieldText("页面标题（title）", a.title, (v) => { a.title = v; }) +
+        '</div>' +
+        '</div>' +
+        '<div class="card"><h3 class="card-title">首屏</h3>' + heroFields(a) + '</div>' +
+        '<div class="card"><h3 class="card-title">板块标题</h3>' + sectionTitleFields(a) + '</div>' +
+        '<div class="card"><h3 class="card-title">周年夜（星空页）</h3>' + celebrationFields(a, true) +
+        '<div class="field-row">' +
+        fieldText("蜡烛约定 01", labels[0], (v) => { labels[0] = v; }) +
+        fieldText("蜡烛约定 02", labels[1], (v) => { labels[1] = v; }) +
+        fieldText("蜡烛约定 03", labels[2], (v) => { labels[2] = v; }) +
+        '</div>' +
+        '<div class="field-row">' +
+        fieldText("证书标题（certificate.title）", cel.certificate.title, (v) => { cel.certificate.title = v; }) +
+        fieldText("证书说明（certificate.note）", cel.certificate.note, (v) => { cel.certificate.note = v; }) +
+        '</div>' +
+        fieldText("证书落款（certificate.signature）", cel.certificate.signature, (v) => { cel.certificate.signature = v; }) +
+        '</div>' +
+        '<div class="card"><h3 class="card-title">给第二年（可勾选清单）</h3>' +
+        '<div class="desc">勾选状态保存在对方浏览器本地，不需要服务器。</div>' +
+        renderList(null, a.secondYear, (item) => {
+            return fieldText("计划内容", item.text, (v) => { item.text = v; });
+        }, () => ({ text: "" }), "新增一条计划") +
+        '</div>';
+}
+
+function renderBirthday() {
+    const b = ensurePack("birthday");
+    return '<h2>生日页 birthday</h2>' +
+        '<div class="desc">原版生日主题的全部文案。把「基础信息 → 站点主题」切到生日版时使用这些内容。</div>' +
+        '<div class="card">' + heroFields(b) + '</div>' +
+        '<div class="card"><h3 class="card-title">板块标题</h3>' + sectionTitleFields(b) + '</div>' +
+        '<div class="card"><h3 class="card-title">生日夜（星空页）</h3>' + celebrationFields(b, false) + '</div>';
 }
 
 /* ---------------- 渲染框架 ---------------- */
@@ -544,7 +658,10 @@ async function loadConfig() {
         state.THEMES = data.THEMES || {};
         state.CONFIG = data.CONFIG || {};
         dirty = false;
-        renderSection("basics");
+        // 支持 ?section=anniversary 直接打开某个区块
+        const wanted = new URLSearchParams(location.search).get("section");
+        const target = wanted && SECTIONS.some((s) => s.id === wanted) ? wanted : "basics";
+        renderSection(target);
     } catch (err) {
         contentEl.innerHTML = '<div class="loading">配置加载失败：' + esc(err.message) +
             '<br><br>请确认是通过 <b>npm start</b> 启动后访问 http://127.0.0.1:3000/admin.html</div>';
@@ -572,6 +689,16 @@ async function saveConfig() {
 }
 
 document.getElementById("saveBtn").addEventListener("click", saveConfig);
+
+// 预览：不写入配置，直接带主题参数打开前台
+const previewAnnivBtn = document.getElementById("previewAnnivBtn");
+const previewBirthdayBtn = document.getElementById("previewBirthdayBtn");
+if (previewAnnivBtn) {
+    previewAnnivBtn.addEventListener("click", () => window.open("index.html?theme=anniversary", "_blank"));
+}
+if (previewBirthdayBtn) {
+    previewBirthdayBtn.addEventListener("click", () => window.open("index.html?theme=birthday", "_blank"));
+}
 
 window.addEventListener("beforeunload", (e) => {
     if (dirty) {

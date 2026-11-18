@@ -82,6 +82,14 @@ function validate(data) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(CONFIG.startDate || "")) {
         return "CONFIG.startDate 必须是 YYYY-MM-DD 格式";
     }
+    if (CONFIG.siteTheme !== undefined &&
+        CONFIG.siteTheme !== "anniversary" && CONFIG.siteTheme !== "birthday") {
+        return 'CONFIG.siteTheme 只能是 "anniversary" 或 "birthday"';
+    }
+    if (CONFIG.anniversary && CONFIG.anniversary.date !== undefined &&
+        !/^\d{4}-\d{2}-\d{2}$/.test(CONFIG.anniversary.date || "")) {
+        return "CONFIG.anniversary.date 必须是 YYYY-MM-DD 格式";
+    }
     const arrayFields = ["photos", "story", "footprints", "loveLetters", "heartbeatMoments", "meaningToMe", "milestones"];
     for (const field of arrayFields) {
         if (!Array.isArray(CONFIG[field])) {

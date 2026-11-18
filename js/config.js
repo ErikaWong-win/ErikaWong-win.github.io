@@ -1,6 +1,11 @@
 /**
  * 站点配置文件
  * 修改下面的内容来换成你们自己的信息
+ *
+ * 站点主题：CONFIG.siteTheme
+ *   "anniversary" —— 一周年纪念版「第一年 · 手写档案」（默认）
+ *   "birthday"    —— 生日版（原版视觉与文案）
+ * 也可以在地址栏用 ?theme=anniversary / ?theme=birthday 临时预览
  */
 
 // 时光轴主题定义（正序故事线仍可复用主题色）
@@ -108,10 +113,53 @@ const THEMES = {
         color: "#e91e63",
         glow: "rgba(233, 30, 99, 0.28)",
         desc: "城堡旁盛开的玫瑰"
+    },
+    spring: {
+        key: "spring",
+        label: "春",
+        emoji: "🌱",
+        color: "#d98fa6",
+        glow: "rgba(217, 143, 166, 0.28)",
+        desc: "春天开始的我们"
+    },
+    summer: {
+        key: "summer",
+        label: "夏",
+        emoji: "☀️",
+        color: "#4f93a8",
+        glow: "rgba(79, 147, 168, 0.28)",
+        desc: "盛夏的白天与夜晚"
+    },
+    autumn: {
+        key: "autumn",
+        label: "秋",
+        emoji: "🍂",
+        color: "#c08a4e",
+        glow: "rgba(192, 138, 78, 0.28)",
+        desc: "秋天一起走过的路"
+    },
+    winter: {
+        key: "winter",
+        label: "冬",
+        emoji: "❄️",
+        color: "#8e9aa6",
+        glow: "rgba(142, 154, 166, 0.28)",
+        desc: "第一次一起过冬"
+    },
+    firstYear: {
+        key: "firstYear",
+        label: "第一年",
+        emoji: "🎞️",
+        color: "#b4462f",
+        glow: "rgba(180, 70, 47, 0.28)",
+        desc: "第 365 天，我们的一周年"
     }
 };
 
 const CONFIG = {
+    // 站点主题："anniversary"（一周年，默认） / "birthday"（生日版）
+    siteTheme: "anniversary",
+
     // 在一起的开始日期，格式：YYYY-MM-DD
     // 你提到 3 月 13 日正式告白并被接受，所以改为这一天
     startDate: "2026-03-13",
@@ -156,14 +204,15 @@ const CONFIG = {
         { src: "images/IMG_20260425_183654.jpg", thumb: "images/thumbs/IMG_20260425_183654.jpg" },
         { src: "images/IMG_20260501_162444.jpg", thumb: "images/thumbs/IMG_20260501_162444.jpg" },
         { src: "images/IMG_20260501_211441.jpg", thumb: "images/thumbs/IMG_20260501_211441.jpg" },
-        { src: "images/IMG_20260505_162002.jpg", thumb: "images/thumbs/IMG_20260505_162002.jpg" },
-
+        { src: "images/IMG_20260505_162002.jpg", thumb: "images/thumbs/IMG_20260505_162002.jpg" }
     ],
 
     // 背景音乐（可选）
+    // celebration 为周年/生日专属页音乐，留空则回退到 birthday
     music: {
         main: "audio/beauty_and_the_beast.mp3",
-        birthday: "audio/blessing_world_edition.mp3"
+        birthday: "audio/blessing_world_edition.mp3",
+        celebration: ""
     },
 
     // 双面情书（可选）
@@ -186,12 +235,22 @@ const CONFIG = {
             content: "散步，吹风，看日落。\n这些在遇上你之前。\n叫做\n走路，刮风，和天要黑了。",
             signature: "周蕊蕊",
             seal: "💕"
+        },
+        {
+            title: "写在我们一周年",
+            date: "2027-03-13",
+            from: "我",
+            to: "宝宝",
+            content: "一年前的今天，我在樱花树下把话说得磕磕绊绊，手心全是汗。\n今天我想把这一年的账，一笔一笔念给你听：\n\n顾村公园的樱花、上理的红砖、辰山的草坪；动物园里被我们讨论出的一百种鸭子做法；水族馆里你说想变成长生不老的水母；田子坊的夜、无锡的花、迪士尼的城堡与烟花；还有花鸟岛的海风，把你草帽吹得晃来晃去。\n\n这一年我们把别人的好几年，过成了自己的一个四季。\n\n第二年，我想继续和你做这些普通的事：一起吃饭，一起散步，一起为鸡毛蒜皮吵架，再一起和好。\n\n周年快乐，我的宝宝。\n谢谢你愿意和我一起，把日子过成纪念日。",
+            signature: "爱你的我",
+            seal: "❤"
         }
     ],
 
     // 恋爱故事时间轴（正序叙事）
     // 你可以按真实经历修改日期、标题、描述和照片
     // img 支持单张图片字符串，或多张图片数组（最多展示 4 张，超出会自动截断）
+    // draft: true 的条目只在后台可见，前台不展示（填好内容后再取消勾选）
     story: [
         {
             date: "2026-02-28",
@@ -218,28 +277,28 @@ const CONFIG = {
             date: "2026-03-14",
             title: "我想紧握你的手",
             desc: "至于为什么提前告白，是因为我想在樱花树下，以你男朋友的身份，和你一起欣赏这美丽的春色。春天真美好啊，仿佛一切的温暖走向了我们，那天我十分害羞，怕着急牵你的手让你不喜欢，没想到你最后主动牵起了我的手，让我受宠若惊。",
-            img: ["images/IMG_20260314_153548.jpg","images/IMG_20260314_182751.jpg"],
+            img: ["images/IMG_20260314_153548.jpg", "images/IMG_20260314_182751.jpg"],
             theme: "sakura"
         },
         {
             date: "2026-03-21",
             title: "谁会在逛动物园时讨论鸭子的一百种做法啊",
             desc: "正常人逛动物园：好美丽/可爱的动物宝宝呀</br>我们：湖里游的鸭子怎么做才好吃，感谢你的认可by李斌",
-            img: ["images/zoo1.jpg","images/zoo2.jpg","images/zoo3.jpg","images/zoo4.jpg"],
+            img: ["images/zoo1.jpg", "images/zoo2.jpg", "images/zoo3.jpg", "images/zoo4.jpg"],
             theme: "zoo"
         },
         {
             date: "2026-03-28",
             title: "想成为长生不老的水母",
             desc: "永远和你在一起！",
-            img: ["images/IMG_20260328_142819.jpg","images/IMG_20260328_143034.jpg","images/IMG_20260328_143040.jpg"],
+            img: ["images/IMG_20260328_142819.jpg", "images/IMG_20260328_143034.jpg", "images/IMG_20260328_143040.jpg"],
             theme: "aquarium"
         },
         {
             date: "2026-03-28",
             title: "循此苦旅，终抵群星",
             desc: "希望我们去看更广阔的世界，而不是困在鸡毛蒜皮的小事里</br>愿我们的血脉永远鼓动，旅途永远坦荡",
-            img:["images/tz1.jpg","images/tz2.jpg"],
+            img: ["images/tz1.jpg", "images/tz2.jpg"],
             theme: "tianzifang"
         },
         {
@@ -253,14 +312,14 @@ const CONFIG = {
             date: "2026-04-05",
             title: "韭菜不是这样割的！",
             desc: "可是我们都花了钱啊为什么不让我们快乐割韭菜呜呜呜",
-            img: ["images/farming1.jpg","images/farming2.jpg"],
+            img: ["images/farming1.jpg", "images/farming2.jpg"],
             theme: "farmstay"
         },
-      {
+        {
             date: "2026-04-11",
             title: "红红火火恍恍惚惚",
             desc: "在南京路甩一碗米线，看一场脱口秀，太chill啦",
-            img: ["images/talkshow1.jpg","images/talkshow2.jpg"],
+            img: ["images/talkshow1.jpg", "images/talkshow2.jpg"],
             theme: "talkshow"
         },
         {
@@ -274,7 +333,7 @@ const CONFIG = {
             date: "2026-05-06",
             title: "每个人都想成为公主，那为什么不能是我呢",
             desc: "周蕊蕊陛下抵达了她忠实的迪士尼城堡",
-            img: ["images/disney.jpg","images/thumbs/IMG_20260506_150445.jpg","images/thumbs/IMG_20260505_180710.jpg","images/thumbs/IMG_20260505_172925.jpg"],
+            img: ["images/disney.jpg", "images/thumbs/IMG_20260506_150445.jpg", "images/thumbs/IMG_20260505_180710.jpg", "images/thumbs/IMG_20260505_172925.jpg"],
             theme: "disney"
         },
         {
@@ -288,15 +347,63 @@ const CONFIG = {
             date: "2026-05-06",
             title: "烟花易逝，人情长存",
             desc: "对我来说，真正的烟花是你眼瞳中的光亮",
-            img: ["images/thumbs/IMG_20260505_213656.jpg","images/firework2.jpg","images/firework3.jpg"],
+            img: ["images/thumbs/IMG_20260505_213656.jpg", "images/firework2.jpg", "images/firework3.jpg"],
             theme: "fireworks"
         },
         {
             date: "2026-05-29",
             title: "让我们前往山海之间",
             desc: "那边太美了，蓝天白云，海风吹着你的草帽。你站在海边，我觉得画面就该停在那里。",
-            img: ["images/island1.jpg","images/island2.jpg","images/island3.jpg","images/island4.jpg"],
+            img: ["images/island1.jpg", "images/island2.jpg", "images/island3.jpg", "images/island4.jpg"],
             theme: "island"
+        },
+        {
+            date: "2026-06-20",
+            title: "（待补）六月的第一个夏天",
+            desc: "TODO：写下六月发生的这件事——去了哪里、那天你穿了什么、有什么好笑的细节。</br>写好后回到配置后台，把这条的「草稿」取消勾选，它就会出现在时间轴里。",
+            img: "",
+            theme: "summer",
+            draft: true
+        },
+        {
+            date: "2026-07-20",
+            title: "（待补）她的 23 岁生日",
+            desc: "TODO：生日那天我们做了什么、蛋糕是什么味道、她许了什么愿望。</br>这条也可以留到 7 月 20 日当天再补。",
+            img: "",
+            theme: "summer",
+            draft: true
+        },
+        {
+            date: "2026-08-19",
+            title: "（待补）七夕",
+            desc: "TODO：这一天有没有见面？送了什么？说了什么？",
+            img: "",
+            theme: "autumn",
+            draft: true
+        },
+        {
+            date: "2026-10-01",
+            title: "（待补）秋天的一次远行",
+            desc: "TODO：国庆假期去了哪里，路上有没有吵一架又和好。",
+            img: "",
+            theme: "autumn",
+            draft: true
+        },
+        {
+            date: "2027-01-01",
+            title: "（待补）第一次一起跨年",
+            desc: "TODO：跨年的那一秒你们在哪里，说了什么。",
+            img: "",
+            theme: "winter",
+            draft: true
+        },
+        {
+            date: "2027-03-13",
+            title: "（待补）第 365 天，一周年",
+            desc: "TODO：写在这一天，就像一年前那个磕磕绊绊的下午一样。",
+            img: "",
+            theme: "firstYear",
+            draft: true
         }
     ],
 
@@ -429,24 +536,6 @@ const CONFIG = {
         }
     ],
 
-    // 生日专属页配置
-    birthday: {
-        // 蛋糕上方的小字
-        pretitle: "致我 23 岁的女孩",
-        // 大标题
-        title: "生日快乐",
-        // 蛋糕下方的提示
-        subtitle: "愿你眼里有星河，笑里有清风",
-        // 蜡烛全部熄灭后，简短祝福语（保留原有打字机效果）
-        message: "23 岁的你，比星光更温柔，比时间更珍贵。\n谢谢你出现在我的生命里，让我的每一天都有了期待。",
-        // 手写信件内容（吹完蜡烛后展开）
-        letter: `亲爱的宝宝：\n\n今天是你的生日，我坐在电脑前想给你写点什么，却发现所有文字都太轻。\n\n我想起迪士尼那晚，你抱着拼图对我说"我就知道我没选错"，其实我更想告诉你，我也一样。从顾村公园到辰山植物园，从无锡的樱花到花鸟岛的海风，每一次和你出门，我都偷偷觉得幸运。\n\n你总说自己不够完美，但在我眼里，你认真吃饭的样子、工作学习累了皱眉的样子、懒懒地躺在床上的样子，全都很好。\n\n新的一岁，愿你继续被这个世界温柔以待。如果生活偶尔不够温柔，那就换我来。\n\n生日快乐，我的女孩。\n\n永远爱你的我`,
-        // 信件署名
-        letterSignature: "永远爱你的我",
-        // 蜡烛全部熄灭后，蛋糕下方显示的文案
-        afterBlowHint: "✨ May all the good things come to you✨"
-    },
-
     // 那些被记录的里程碑：她已经为我做过的、让我感动的事
     milestones: [
         {
@@ -460,17 +549,138 @@ const CONFIG = {
             icon: "🌹",
             title: "幸福是一朵永不凋零的花",
             desc: "你花了很多时间，为我做了好多手工，写了好多卡片",
-            quote:"你花了很多时间，为我折纸、画画、写卡片。这些看似小小的手工，填满了我生活中所有可能的空隙。如果说程序员的浪漫是写代码，那我的浪漫，就是一遍遍地翻看你留下的这些印记。纸会泛黄，但被你在意过的感觉，永远崭新。",
+            quote: "你花了很多时间，为我折纸、画画、写卡片。这些看似小小的手工，填满了我生活中所有可能的空隙。如果说程序员的浪漫是写代码，那我的浪漫，就是一遍遍地翻看你留下的这些印记。纸会泛黄，但被你在意过的感觉，永远崭新。",
             img: "images/flower.jpg"
         },
         {
             icon: "💌",
             title: "最初的情书",
             desc: "我收到的第一份情书，一直在我书桌上最显眼的位置",
-            quote:"你写给我的第一张卡片，我放在书桌上最显眼的位置。后来你又写了很多，每一张我都收着。再后来，你把我的名字写进了毕业论文致谢——那是我这辈子，收到过最重的情书。从一张卡片，到一篇致谢，你一步步，把我写进了你的人生里.",
+            quote: "你写给我的第一张卡片，我放在书桌上最显眼的位置。后来你又写了很多，每一张我都收着。再后来，你把我的名字写进了毕业论文致谢——那是我这辈子，收到过最重的情书。从一张卡片，到一篇致谢，你一步步，把我写进了你的人生里.",
             img: "images/lovecard.jpg"
         }
     ],
+
+    // ==================== 一周年纪念版（默认主题） ====================
+    anniversary: {
+        // 一周年当天（告白开始日的次年同月同日）
+        date: "2027-03-13",
+
+        // 页面标题（浏览器标签）
+        title: "我们的第一年 · 一周年快乐",
+
+        // 周年夜：巨型背景数字 & 蛋糕上的数字牌
+        bigNumber: "365",
+        cakeNumber: "1",
+
+        // 首屏
+        hero: {
+            h1: "致我们的第一年",
+            subtitle: "365 天，把喜欢过成了习惯",
+            note: "我们的开头，是一份简历，一间会议室，和一个认真回答问题的女孩\n从 2026.03.13 到 2027.03.13，我们一起走过了上面的一整个四季。"
+        },
+
+        // 各板块标题
+        sections: {
+            story: "我们的第一年",
+            footprints: "这一年，我们走过的地方",
+            heartbeat: "这一年，让我心动的瞬间",
+            letters: "写在一周年的信",
+            meaning: "这一年，你给我的",
+            milestones: "这一年被记录的证据"
+        },
+
+        // 从回忆到庆祝的过渡页
+        transition: {
+            pretitle: "回忆翻完了",
+            headline: "现在，把这一年交给你"
+        },
+
+        // 周年夜（星空页）全部文案
+        celebration: {
+            pretitle: "THE FIRST YEAR · 365 DAYS",
+            // 动效按 4 个字符拆分，请保持 4 个字
+            title: "周年快乐",
+            subtitle: "愿我们的第二年，比第一年更甜",
+            message: "365 天，从樱花到海浪，从简历到未来。\n谢谢你愿意和我一起，把普通的日子过成纪念日。",
+            letter: `亲爱的宝宝：\n\n周年快乐。\n\n一年前的今天，我在樱花树下把一句话说得磕磕绊绊，手心全是汗。那时候我只知道喜欢你，还不知道我们可以一起走这么远。\n\n这一年，我们去了很多地方：顾村的樱花、上理的红砖、辰山的草坪，动物园里被我们讨论出的一百种鸭子做法，水族馆里你说想变成长生不老的水母，田子坊的夜、无锡的花、迪士尼的城堡和烟花，还有花鸟岛的海风，把你草帽吹得晃来晃去。\n\n这一年，你也把我写进了论文致谢，给我折了很多纸、写了很多卡片。你把人生里最重要的几个时刻，都留了一个位置给我。\n\n我常常觉得，我们好像把别人好几年才能走完的路，浓缩进了这短短的一年。不是因为我们在赶时间，是因为每一步，都走得特别确定。\n\n第二年，我不想许什么宏大的愿望。\n只想继续和你做那些普通的事：一起吃饭，一起散步，一起为鸡毛蒜皮吵架，再一起和好。\n\n谢谢你愿意和我一起，把日子过成纪念日。\n\n周年快乐，我的宝宝。`,
+            letterSignature: "爱你的我",
+            afterBlowHint: "✨ 第一年，圆满 ✨",
+            wishText: "✨ 第一年，已收进档案 ✨",
+            // 三根蜡烛 = 第二年的三个约定
+            candleLabels: ["一起走更远的路", "一起把日子过成诗", "一起慢慢变老"],
+            // 吹灭蜡烛后落下的「第一年结业证书」（数字由站点自动统计）
+            certificate: {
+                title: "第一年 · 结业证书",
+                note: "以下数据由这个网站自动统计，永久有效。",
+                signature: "我们的第一年 · 2026.03.13 — 2027.03.13"
+            }
+        },
+
+        // 给第二年：可勾选的清单
+        secondYear: [
+            { text: "一起去看一次海上的日出" },
+            { text: "一起搬进一个有阳光的房子" },
+            { text: "一起学会一道新菜，做给对方吃" },
+            { text: "一起去一次没去过的城市" },
+            { text: "一起拍一组正式的合照" },
+            { text: "一起把第二年也记录进这个网站" },
+            { text: "一起熬夜看完一部剧" },
+            { text: "一起过第二个生日、第二个周年" }
+        ],
+
+        // 页脚
+        footer: "Made with ❤️ · 2026.03.13 — 2027.03.13"
+    },
+
+    // ==================== 生日版（原版） ====================
+    birthday: {
+        // 页面标题（浏览器标签）
+        title: "周蕊蕊天下第一！ 💕",
+
+        // 生日页：巨型背景数字 & 蛋糕上的数字牌
+        bigNumber: "23",
+        cakeNumber: "23",
+
+        // 首屏
+        hero: {
+            h1: "你好呀，我的宝宝！",
+            subtitle: "正如所有伟大的故事，都有一个看似寻常的开头",
+            note: "而我们的开头，是一份简历，一间会议室，和一个认真回答问题的女孩\n从 {startDate} 起，我们一起走过了上面的每一分每一秒。"
+        },
+
+        // 各板块标题
+        sections: {
+            story: "我们的恋爱故事",
+            footprints: "我们的足迹地图",
+            heartbeat: "那些让我心动的瞬间",
+            letters: "情书手札",
+            meaning: "你对我来说",
+            milestones: "那些被记录的里程碑"
+        },
+
+        // 从回忆到庆祝的过渡页
+        transition: {
+            pretitle: "好了，回忆翻完了",
+            headline: "现在轮到今天的主角了"
+        },
+
+        // 生日页（星空页）全部文案
+        celebration: {
+            pretitle: "致我 23 岁的女孩",
+            title: "生日快乐",
+            subtitle: "愿你眼里有星河，笑里有清风",
+            message: "23 岁的你，比星光更温柔，比时间更珍贵。\n谢谢你出现在我的生命里，让我的每一天都有了期待。",
+            letter: `亲爱的宝宝：\n\n今天是你的生日，我坐在电脑前想给你写点什么，却发现所有文字都太轻。\n\n我想起迪士尼那晚，你抱着拼图对我说"我就知道我没选错"，其实我更想告诉你，我也一样。从顾村公园到辰山植物园，从无锡的樱花到花鸟岛的海风，每一次和你出门，我都偷偷觉得幸运。\n\n你总说自己不够完美，但在我眼里，你认真吃饭的样子、工作学习累了皱眉的样子、懒懒地躺在床上的样子，全都很好。\n\n新的一岁，愿你继续被这个世界温柔以待。如果生活偶尔不够温柔，那就换我来。\n\n生日快乐，我的女孩。\n\n永远爱你的我`,
+            letterSignature: "永远爱你的我",
+            afterBlowHint: "✨ May all the good things come to you✨",
+            wishText: "✨ 愿望已送达星空 ✨",
+            candleLabels: []
+        },
+
+        // 页脚
+        footer: "Made with ❤️ for you · Open source on GitHub"
+    },
 
     // GitHub 仓库与共同维护邀请
     github: {

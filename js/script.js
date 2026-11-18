@@ -3,16 +3,131 @@
  */
 (function () {
     const photoWall = document.getElementById("photoWall");
-    const startDateText = document.getElementById("startDateText");
     const timeline = document.getElementById("timeline");
 
-    // 显示开始日期
-    startDateText.textContent = CONFIG.startDate;
+    // ==================== 主题模式 / 日期模型 / 文案注入 ====================
+    const PARAMS = new URLSearchParams(location.search);
+    const MODE = document.documentElement.dataset.siteTheme === "birthday" ? "birthday" : "anniversary";
+    const IS_ANNIV = MODE === "anniversary";
+
+    // 两套文案包：anniversary（默认）/ birthday（原版）
+    const PACK = (IS_ANNIV ? CONFIG.anniversary : CONFIG.birthday) || {};
+    // 周年夜配置：兼容旧版把字段平铺在包里的写法
+    const CELEBRATION = PACK.celebration || PACK;
+
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const START = parseDate(CONFIG.startDate);
+    const DEBUG_NOW = parseDebugDate();
+
+    function parseDate(str) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || ""));
+        if (!m) return new Date(NaN);
+        return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    }
+
+    // ?d=YYYY-MM-DD 用于预览某个日期的状态（不写入任何内容）
+    function parseDebugDate() {
+        const raw = PARAMS.get("d");
+        if (!raw) return null;
+        const d = parseDate(raw);
+        return isNaN(d.getTime()) ? null : d;
+    }
+
+    function getNow() {
+        return DEBUG_NOW ? new Date(DEBUG_NOW.getTime()) : new Date();
+    }
+
+    // 按“自然日”相减，避开夏令时导致的 23/25 小时
+    function dayDiff(from, to) {
+        const a = Date.UTC(from.getFullYear(), from.getMonth(), from.getDate());
+        const b = Date.UTC(to.getFullYear(), to.getMonth(), to.getDate());
+        return Math.round((b - a) / DAY_MS);
+    }
+
+    // D+N：告白当天为 D+0，一周年当天为 D+365
+    function daysTogether() {
+        if (isNaN(START.getTime())) return 0;
+        return Math.max(0, dayDiff(START, getNow()));
+    }
+
+    function nextAnniversaryDate() {
+        const base = parseDate(PACK.date) || (() => {
+            const d = new Date(START.getTime());
+            d.setFullYear(d.getFullYear() + 1);
+            return d;
+        })();
+        if (isNaN(base.getTime())) return null;
+        const now = getNow();
+        const target = new Date(base.getTime());
+        while (dayDiff(now, target) < 0) {
+            target.setFullYear(target.getFullYear() + 1);
+        }
+        return target;
+    }
+
+    function seasonOf(date) {
+        const m = date.getMonth();
+        if (m >= 2 && m <= 4) return "spring";
+        if (m >= 5 && m <= 7) return "summer";
+        if (m >= 8 && m <= 10) return "autumn";
+        return "winter";
+    }
+
+    function escapeHtml(str) {
+        return String(str == null ? "" : str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    function formatCopy(text) {
+        if (text == null) return "";
+        const withDate = String(text).replace(/\{startDate\}/g, CONFIG.startDate || "");
+        return escapeHtml(withDate).replace(/\n/g, "<br>");
+    }
+
+    function getPath(obj, path) {
+        return String(path || "").split(".").reduce((acc, key) => {
+            return acc && typeof acc === "object" ? acc[key] : undefined;
+        }, obj);
+    }
+
+    // 把当前文案包写进带 data-copy 的节点；配置缺失时保留 HTML 里的默认文字
+    function applyCopy() {
+        document.querySelectorAll("[data-copy]").forEach((el) => {
+            const value = getPath(PACK, el.dataset.copy);
+            if (typeof value === "string" && value.trim() !== "") {
+                el.innerHTML = formatCopy(value);
+            }
+        });
+        if (typeof PACK.title === "string" && PACK.title.trim() !== "") {
+            document.title = PACK.title;
+        }
+        document.body.dataset.season = seasonOf(getNow());
+    }
+
+    function safeColor(value, fallback) {
+        const v = String(value || "").trim();
+        if (/^#[0-9a-f]{3,8}$/i.test(v)) return v;
+        if (/^rgba?\([\d\s.,%]+\)$/i.test(v)) return v;
+        return fallback;
+    }
+
+    // 先把当前主题的文案写进页面，再做其余初始化
+    applyCopy();
 
     // ==================== 全屏星空与流星雨（Canvas）====================
     function initStarfield() {
         const canvas = document.getElementById("starfield");
         if (!canvas) return;
+
+        // 周年版用「纸面」主视觉，全局星空只在周年夜出现，这里直接跳过省性能
+        if (IS_ANNIV) {
+            canvas.style.display = "none";
+            return;
+        }
 
         const ctx = canvas.getContext("2d");
         let width, height;
@@ -350,7 +465,7 @@
     // ==================== 倒计时 ====================
     function updateCounter() {
         const start = new Date(CONFIG.startDate + "T00:00:00");
-        const now = new Date();
+        const now = getNow();
 
         if (isNaN(start.getTime())) {
             console.error("开始日期格式错误，请使用 YYYY-MM-DD");
@@ -375,6 +490,9 @@
         if (months < 0) { months += 12; years -= 1; }
 
         document.getElementById("years").textContent = years;
+        // 还没满一年时不显示「0 年」这一格（周年版视觉更干净）
+        const yearsCell = document.getElementById("years").parentElement;
+        if (yearsCell) yearsCell.classList.toggle("zero", years === 0);
         document.getElementById("months").textContent = months;
         document.getElementById("days").textContent = days;
         document.getElementById("hours").textContent = String(hours).padStart(2, "0");
@@ -405,7 +523,9 @@
     }
 
     function renderTimeline() {
-        const story = Array.isArray(CONFIG.story) ? CONFIG.story : [];
+        const allStory = Array.isArray(CONFIG.story) ? CONFIG.story : [];
+        // 草稿只在后台可见，前台不展示
+        const story = allStory.filter(item => item && !item.draft);
 
         if (story.length === 0) {
             timeline.innerHTML = `
@@ -415,7 +535,7 @@
                         <div class="timeline-text">
                             <span class="date">现在</span>
                             <h3>写下你们的第一件小事</h3>
-                            <p>在 js/config.js 的 story 里添加日期、标题、描述和照片，故事时间轴就会图文并茂地展示出来。</p>
+                            <p>在配置后台的「恋爱故事」里添加日期、标题、描述和照片，故事时间轴就会图文并茂地展示出来。</p>
                         </div>
                     </li>
                 </ul>
@@ -429,15 +549,26 @@
 
         sorted.forEach((item) => {
             const themeKey = (item.theme && THEMES[item.theme]) ? item.theme : "sakura";
-            const theme = THEMES[themeKey];
+            const theme = THEMES[themeKey] || {};
             const imageCount = Array.isArray(item.img) ? Math.min(item.img.length, 4) : (item.img ? 1 : 0);
 
+            // 主题色写在行内变量上，新增主题不必再改样式表
+            const themeStyle = `--theme-color:${safeColor(theme.color, "#c98b9f")};--theme-glow:${safeColor(theme.glow, "rgba(201, 139, 159, 0.35)")};`;
+
+            // D+N：告白当天为 D+0，一周年当天为 D+365；告白前的日子显示 D-N
+            // 只在周年版显示，生日版保持原样
+            const itemDate = parseDate(item.date);
+            const dayNo = isNaN(itemDate.getTime()) ? null : dayDiff(START, itemDate);
+            const dayStamp = (IS_ANNIV && dayNo !== null)
+                ? `<span class="day-stamp">D${dayNo >= 0 ? "+" : "−"}${Math.abs(dayNo)}</span>`
+                : "";
+
             html += `
-                <li class="timeline-item" data-theme="${themeKey}">
+                <li class="timeline-item" data-theme="${themeKey}" style="${themeStyle}">
                     <div class="timeline-img" data-count="${imageCount}">${renderImages(item.img)}</div>
                     <div class="timeline-text">
-                        <span class="theme-badge" data-theme="${themeKey}">${theme.emoji} ${theme.label}</span>
-                        <span class="date">${item.date}</span>
+                        <span class="theme-badge" data-theme="${themeKey}">${theme.emoji || ""} ${theme.label || ""}</span>
+                        <span class="date">${dayStamp}<span class="date-text">${item.date}</span></span>
                         <h3>${item.title}</h3>
                         <p>${item.desc}</p>
                     </div>
@@ -527,33 +658,66 @@
         });
     }
 
-    // ==================== 恋爱数据统计 ====================
+    // ==================== 这一年 · 数据统计 ====================
+    // 只统计真实存在的内容：天数 / 地点 / 照片 / 写下的字
+    function collectStats() {
+        const story = (Array.isArray(CONFIG.story) ? CONFIG.story : []).filter(item => item && !item.draft);
+
+        // 照片：所有被引用到的图片去重
+        const imageSet = new Set();
+        const addImage = (src) => {
+            if (typeof src === "string" && src.trim()) imageSet.add(src.trim());
+        };
+        (Array.isArray(CONFIG.photos) ? CONFIG.photos : []).forEach(p => addImage(p && (p.src || p)));
+        story.forEach(item => {
+            if (Array.isArray(item.img)) item.img.forEach(addImage);
+            else addImage(item.img);
+        });
+        (Array.isArray(CONFIG.heartbeatMoments) ? CONFIG.heartbeatMoments : []).forEach(m => addImage(m && m.img));
+        (Array.isArray(CONFIG.footprints) ? CONFIG.footprints : []).forEach(f => {
+            (Array.isArray(f && f.photos) ? f.photos : []).forEach(addImage);
+        });
+
+        // 写下的字：故事正文 + 情书 + 意义 + 里程碑引言 + 周年信（去掉标记与空白）
+        const texts = [];
+        const pushText = (value) => {
+            if (typeof value === "string" && value.trim()) texts.push(value);
+        };
+        story.forEach(item => pushText(item.desc));
+        (Array.isArray(CONFIG.loveLetters) ? CONFIG.loveLetters : []).forEach(l => pushText(l && l.content));
+        (Array.isArray(CONFIG.meaningToMe) ? CONFIG.meaningToMe : []).forEach(m => pushText(m && m.content));
+        (Array.isArray(CONFIG.milestones) ? CONFIG.milestones : []).forEach(m => {
+            pushText(m && m.quote);
+            pushText(m && m.desc);
+        });
+        pushText(CELEBRATION && CELEBRATION.letter);
+        const words = texts.join("")
+            .replace(/<[^>]+>/g, "")
+            .replace(/[\s\u3000]/g, "")
+            .length;
+
+        return {
+            days: daysTogether(),
+            places: (Array.isArray(CONFIG.footprints) ? CONFIG.footprints.length : 0),
+            photos: imageSet.size,
+            words: words
+        };
+    }
+
     function initStats() {
+        if (!IS_ANNIV) return;
         const section = document.getElementById("statsSection");
         if (!section) return;
 
-        const start = new Date(CONFIG.startDate + "T00:00:00");
-        const now = new Date();
-        const diffMs = now - start;
-        const totalDays = Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
-
-        const photos = Array.isArray(CONFIG.photos) ? CONFIG.photos.length : 0;
-        const memories = Array.isArray(CONFIG.memories) ? CONFIG.memories.length : 0;
-        // 心动瞬间：按在一起天数 × 每天 3 次估算，也可以自己改
-        const heartbeats = totalDays * 3 + memories * 10;
-
-        const targets = {
-            days: totalDays,
-            photos: photos,
-            memories: memories,
-            heartbeat: heartbeats
-        };
+        const stats = collectStats();
 
         // 设置最终值到 data-value，方便后续动画读取
+        // 同时先把数字写进页面：即使 IntersectionObserver 没触发，也不会显示 0
         section.querySelectorAll(".stat-number").forEach(el => {
             const key = el.dataset.target;
-            if (targets[key] !== undefined) {
-                el.dataset.value = targets[key];
+            if (stats[key] !== undefined) {
+                el.dataset.value = stats[key];
+                el.textContent = Number(stats[key]).toLocaleString();
             }
         });
 
@@ -592,82 +756,176 @@
         requestAnimationFrame(step);
     }
 
-    // ==================== 下一个纪念日倒计时 ====================
-    function initAnniversaryCountdown() {
-        const labelEl = document.getElementById("anniversaryLabel");
-        const dateEl = document.getElementById("anniversaryDate");
-        if (!labelEl || !dateEl) return;
+    // ==================== 首屏 365 环 ====================
+    function initYearRing() {
+        if (!IS_ANNIV) return;
+        const ring = document.getElementById("yearRing");
+        if (!ring) return;
 
-        const start = new Date(CONFIG.startDate + "T00:00:00");
-        const now = new Date();
+        const days = daysTogether();
+        const progressEl = document.getElementById("yearRingProgress");
+        const daysEl = document.getElementById("daysTogether");
+        const noteEl = document.getElementById("ringNote");
 
-        // 找到下一个有意义的纪念日：周年、100天、520天、1314天
-        const milestones = [];
-        const totalDays = Math.floor((now - start) / (1000 * 60 * 60 * 24));
+        const total = 365;
+        const ratio = Math.max(0, Math.min(1, days / total));
 
-        // 下一个周年
-        const years = Math.floor(totalDays / 365);
-        const nextYearDate = new Date(start);
-        nextYearDate.setFullYear(start.getFullYear() + years + 1);
-        milestones.push({ name: `${years + 1} 周年纪念日`, date: nextYearDate });
-
-        // 100 天倍数（100, 200, 300...）
-        const nextHundred = Math.ceil((totalDays + 1) / 100) * 100;
-        const hundredDate = new Date(start.getTime() + nextHundred * 24 * 60 * 60 * 1000);
-        milestones.push({ name: `第 ${nextHundred} 天`, date: hundredDate });
-
-        // 520 天
-        if (totalDays < 520) {
-            milestones.push({ name: "第 520 天", date: new Date(start.getTime() + 520 * 24 * 60 * 60 * 1000) });
+        if (daysEl) daysEl.textContent = days;
+        if (progressEl) {
+            const r = Number(progressEl.getAttribute("r")) || 56;
+            const circumference = 2 * Math.PI * r;
+            progressEl.style.strokeDasharray = `${circumference}`;
+            progressEl.style.strokeDashoffset = `${circumference * (1 - ratio)}`;
         }
 
-        // 1314 天
-        if (totalDays < 1314) {
-            milestones.push({ name: "第 1314 天", date: new Date(start.getTime() + 1314 * 24 * 60 * 60 * 1000) });
-        }
-
-        // 情人节（每年 2 月 14）
-        let valentine = new Date(now.getFullYear(), 1, 14);
-        if (valentine <= now) {
-            valentine = new Date(now.getFullYear() + 1, 1, 14);
-        }
-        milestones.push({ name: "情人节", date: valentine });
-
-        // 取最近的未来纪念日
-        const future = milestones
-            .filter(m => m.date > now)
-            .sort((a, b) => a.date - b.date);
-
-        const next = future.length > 0 ? future[0] : { name: "明天", date: new Date(now.getTime() + 24 * 60 * 60 * 1000) };
-
-        labelEl.textContent = `距离我们的 ${next.name}还有`;
-        dateEl.textContent = `纪念日：${next.date.toLocaleDateString("zh-CN")}`;
-
-        function updateCountdown() {
-            const current = new Date();
-            const diff = next.date - current;
-
-            if (diff <= 0) {
-                document.getElementById("annDays").textContent = "0";
-                document.getElementById("annHours").textContent = "00";
-                document.getElementById("annMinutes").textContent = "00";
-                document.getElementById("annSeconds").textContent = "00";
-                return;
+        if (noteEl) {
+            const next = nextAnniversaryDate();
+            const daysLeft = next ? dayDiff(getNow(), next) : 0;
+            const percent = Math.round(ratio * 100);
+            if (days < total) {
+                noteEl.textContent = `距一周年还有 ${daysLeft} 天 · 一年已走过 ${percent}%`;
+            } else if (next) {
+                const yearNo = next.getFullYear() - START.getFullYear();
+                noteEl.textContent = `我们已经一起走过一整年 · 距离${yearNo === 2 ? "两" : yearNo + ""}周年还有 ${daysLeft} 天`;
+            } else {
+                noteEl.textContent = "我们已经一起走过一整年";
             }
-
-            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-
-            document.getElementById("annDays").textContent = days;
-            document.getElementById("annHours").textContent = String(hours).padStart(2, "0");
-            document.getElementById("annMinutes").textContent = String(minutes).padStart(2, "0");
-            document.getElementById("annSeconds").textContent = String(seconds).padStart(2, "0");
         }
 
-        updateCountdown();
-        setInterval(updateCountdown, 1000);
+        // 每天零点刷新一次
+        const now = getNow();
+        const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 5);
+        setTimeout(initYearRing, Math.max(1000, nextMidnight - now));
+    }
+
+    // ==================== 给第二年：可勾选清单 ====================
+    const SECOND_YEAR_KEY = "our_story_second_year";
+
+    function readSecondYearState() {
+        try {
+            const raw = localStorage.getItem(SECOND_YEAR_KEY);
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+            return [];
+        }
+    }
+
+    function writeSecondYearState(list) {
+        try {
+            localStorage.setItem(SECOND_YEAR_KEY, JSON.stringify(list));
+        } catch (err) {
+            // 隐私模式下写入会失败，忽略即可，勾选只在本次有效
+        }
+    }
+
+    function initSecondYear() {
+        if (!IS_ANNIV) return;
+        const listEl = document.getElementById("secondYearList");
+        if (!listEl) return;
+
+        const items = Array.isArray(PACK.secondYear) ? PACK.secondYear : [];
+        const done = readSecondYearState();
+        if (items.length === 0) {
+            listEl.innerHTML = '<li class="secondyear-empty">还没有写下的计划，去配置后台的「周年页」添加吧。</li>';
+            return;
+        }
+
+        listEl.innerHTML = items.map((item, index) => {
+            const text = typeof item === "string" ? item : (item && item.text) || "";
+            const checked = done.indexOf(index) !== -1 ? " checked" : "";
+            const id = `secondYearItem${index}`;
+            return `<li class="secondyear-item">
+                <label for="${id}">
+                    <input type="checkbox" id="${id}" data-index="${index}"${checked}>
+                    <span class="secondyear-box" aria-hidden="true"></span>
+                    <span class="secondyear-text">${escapeHtml(text)}</span>
+                </label>
+            </li>`;
+        }).join("");
+
+        const syncStyle = () => {
+            listEl.querySelectorAll('input[type="checkbox"]').forEach(input => {
+                input.closest(".secondyear-item").classList.toggle("done", input.checked);
+            });
+        };
+        syncStyle();
+
+        listEl.addEventListener("change", (event) => {
+            const input = event.target;
+            if (!input || input.type !== "checkbox") return;
+            const index = Number(input.dataset.index);
+            const current = readSecondYearState();
+            const pos = current.indexOf(index);
+            if (input.checked && pos === -1) current.push(index);
+            if (!input.checked && pos !== -1) current.splice(pos, 1);
+            writeSecondYearState(current);
+            syncStyle();
+        });
+    }
+
+    // ==================== 一周年彩蛋（一年只弹一次） ====================
+    function initAnnivPopup() {
+        if (!IS_ANNIV) return;
+        const popup = document.getElementById("annivPopup");
+        if (!popup) return;
+
+        const now = getNow();
+        const startYear = isNaN(START.getTime()) ? now.getFullYear() : START.getFullYear();
+        const isAnnivDay = now.getMonth() === 2 && now.getDate() === 13 && now.getFullYear() > startYear;
+        const forced = PARAMS.get("celebrate") === "1";
+        if (!isAnnivDay && !forced) return;
+
+        const storageKey = `our_story_anniv_popup_${now.getFullYear()}`;
+        try {
+            if (!forced && localStorage.getItem(storageKey) === "1") return;
+        } catch (err) {
+            // localStorage 不可用时每次都弹，不影响阅读
+        }
+
+        // 补一点信息：日期区间 / 文案
+        const kicker = document.getElementById("annivPopupKicker");
+        if (kicker && PACK.date) {
+            const end = parseDate(PACK.date);
+            if (!isNaN(end.getTime())) {
+                kicker.textContent = `${CONFIG.startDate.replace(/-/g, ".")} — ${PACK.date.replace(/-/g, ".")}`;
+            }
+        }
+        const popupText = document.getElementById("annivPopupText");
+        if (popupText) {
+            const days = daysTogether();
+            popupText.textContent = `${days} 天前的那句「愿意试试」，今天有一整年可以回答了。`;
+        }
+
+        const close = () => {
+            popup.classList.remove("show");
+            popup.setAttribute("aria-hidden", "true");
+            // 调试参数（?d= / ?celebrate=1）不写入本地记录，避免把当天的真彩蛋吃掉
+            if (DEBUG_NOW || forced) return;
+            try { localStorage.setItem(storageKey, "1"); } catch (err) { /* ignore */ }
+        };
+
+        setTimeout(() => {
+            popup.classList.add("show");
+            popup.setAttribute("aria-hidden", "false");
+        }, 900);
+
+        const closeBtn = document.getElementById("annivPopupClose");
+        const goBtn = document.getElementById("annivPopupGo");
+        if (closeBtn) closeBtn.addEventListener("click", close);
+        if (goBtn) {
+            goBtn.addEventListener("click", () => {
+                close();
+                const target = document.getElementById("birthdayTransition") || document.getElementById("birthdaySection");
+                if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+            });
+        }
+        popup.addEventListener("click", (event) => {
+            if (event.target === popup) close();
+        });
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") close();
+        });
     }
 
     // ==================== 情书手札 ====================
@@ -1277,26 +1535,44 @@
         observer.observe(content);
     }
 
-    // ==================== 生日专属页 ====================
-    function initBirthdaySection() {
+    // ==================== 生日页 / 周年之夜 ====================
+    function initCelebration() {
         const section = document.getElementById("birthdaySection");
         if (!section) return;
 
-        const birthdayConfig = CONFIG.birthday || {};
+        const cel = CELEBRATION;
 
         // 应用配置文案
         const pretitle = document.getElementById("birthdayPretitle");
         const title = document.getElementById("birthdayTitle");
         const subtitle = document.getElementById("birthdaySubtitle");
         const cakeHint = document.getElementById("cakeHint");
+        const bigNumberEl = document.getElementById("bigNumber");
+        const cakeAgeText = document.getElementById("cakeAgeText");
 
-        if (pretitle) pretitle.textContent = birthdayConfig.pretitle || "致我 23 岁的女孩";
+        if (pretitle) pretitle.textContent = cel.pretitle || pretitle.textContent;
         if (title) {
-            // 保持 span 包裹的结构
-            const chars = (birthdayConfig.title || "生日快乐").split("");
-            title.innerHTML = chars.map(ch => `<span>${ch}</span>`).join("");
+            // 保持 span 包裹的结构（背景数字动效依赖 4 段 span）
+            const chars = (cel.title || "生日快乐").split("");
+            title.innerHTML = chars.map(ch => `<span>${escapeHtml(ch)}</span>`).join("");
         }
-        if (subtitle) subtitle.textContent = birthdayConfig.subtitle || "愿你眼里有星河，笑里有清风";
+        if (subtitle) subtitle.textContent = cel.subtitle || subtitle.textContent;
+
+        // 巨型背景数字 & 蛋糕数字牌
+        const bigNumber = PACK.bigNumber || (IS_ANNIV ? "365" : "23");
+        const cakeNumber = PACK.cakeNumber || bigNumber;
+        if (bigNumberEl) bigNumberEl.textContent = bigNumber;
+        if (bigNumberEl) bigNumberEl.dataset.numberLength = String(bigNumber).length;
+        if (cakeAgeText) cakeAgeText.textContent = cakeNumber;
+
+        // 蜡烛上的三个约定（仅周年版会配置）
+        const candleLabelWrap = document.getElementById("candleLabels");
+        if (candleLabelWrap) {
+            const labels = Array.isArray(cel.candleLabels) ? cel.candleLabels : [];
+            candleLabelWrap.innerHTML = labels.map((text, i) =>
+                `<span class="candle-label"><i>${String(i + 1).padStart(2, "0")}</i>${escapeHtml(text)}</span>`
+            ).join("");
+        }
 
         // ==================== 星空背景生成 ====================
         const starsContainer = document.getElementById("birthdayStars");
@@ -1406,7 +1682,7 @@
             window.addEventListener("resize", resizeMeteor);
         }
 
-        // ==================== 生日页进入视口动画 + 音乐切换 ====================
+        // ==================== 生日/周年页进入视口动画 + 音乐切换 ====================
         const sectionObserver = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
@@ -1415,21 +1691,48 @@
                         window.switchBirthdayMusic();
                     }
                 }
-                // 离开生日板块时不切回主音乐，保持生日歌延续到结尾
+                // 离开庆祝板块时不切回主音乐，保持这首曲子延续到结尾
             });
         }, { threshold: 0.25 });
 
         sectionObserver.observe(section);
 
-        // ==================== 生日手写信 ====================
+        // ==================== 手写信 ====================
         const birthdayLetter = document.getElementById("birthdayLetter");
         const birthdayLetterContent = document.getElementById("birthdayLetterContent");
         const birthdayLetterSignature = document.getElementById("birthdayLetterSignature");
         if (birthdayLetterContent) {
-            birthdayLetterContent.textContent = birthdayConfig.letter || "";
+            birthdayLetterContent.textContent = cel.letter || "";
         }
         if (birthdayLetterSignature) {
-            birthdayLetterSignature.textContent = birthdayConfig.letterSignature || "";
+            birthdayLetterSignature.textContent = cel.letterSignature || "";
+        }
+
+        // ==================== 第一年结业证书 ====================
+        const yearCertificate = document.getElementById("yearCertificate");
+        if (yearCertificate && IS_ANNIV) {
+            const stats = collectStats();
+            const certTitle = document.getElementById("certTitle");
+            const certIntro = document.getElementById("certIntro");
+            const certLines = document.getElementById("certLines");
+            const certNote = document.getElementById("certNote");
+            const certSign = document.getElementById("certSign");
+            const cert = cel.certificate || {};
+
+            if (certTitle) certTitle.textContent = cert.title || "第一年 · 结业证书";
+            if (certIntro) certIntro.textContent = cel.message || "";
+            if (certLines) {
+                certLines.innerHTML = [
+                    ["在一起", `${stats.days} 天`],
+                    ["走过", `${stats.places} 个地方`],
+                    ["拍下", `${stats.photos} 张照片`],
+                    ["写下", `${stats.words.toLocaleString()} 个字`]
+                ].map(([label, value]) =>
+                    `<li><span>${escapeHtml(label)}</span><b>${escapeHtml(value)}</b></li>`
+                ).join("");
+            }
+            if (certNote) certNote.textContent = cert.note || "";
+            if (certSign) certSign.textContent = cert.signature || "";
         }
 
         // ==================== 蜡烛交互 ====================
@@ -1483,9 +1786,19 @@
 
         function onAllCandlesOut() {
             if (cakeContainer) cakeContainer.classList.add("all-out");
-            if (cakeHint) cakeHint.textContent = birthdayConfig.afterBlowHint || "愿望已实现 ✨";
+            if (cakeHint) cakeHint.textContent = cel.afterBlowHint || "愿望已实现 ✨";
 
-            // 吹灭蜡烛后，缓缓展开手写信
+            // 先把「第一年结业证书」落下来，稍后再展开手写信
+            if (yearCertificate && IS_ANNIV) {
+                setTimeout(() => {
+                    yearCertificate.classList.add("show");
+                    setTimeout(() => {
+                        yearCertificate.scrollIntoView({ behavior: "smooth", block: "center" });
+                    }, 700);
+                }, 500);
+            }
+
+            // 吹灭蜡烛后，缓缓展开手写信（证书先落，信稍后展开）
             if (birthdayLetter && !letterShown) {
                 letterShown = true;
                 setTimeout(() => {
@@ -1494,12 +1807,14 @@
                     setTimeout(() => {
                         birthdayLetter.scrollIntoView({ behavior: "smooth", block: "center" });
                     }, 700);
-                }, 500);
+                }, 2600);
             }
 
             // 显示“愿望已送达”
             if (wishDelivered) {
-                setTimeout(() => wishDelivered.classList.add("show"), 2200);
+                const wishText = wishDelivered.querySelector("span");
+                if (wishText && cel.wishText) wishText.textContent = cel.wishText;
+                setTimeout(() => wishDelivered.classList.add("show"), 3600);
             }
 
             // 触发烟花
@@ -1688,14 +2003,15 @@
         const audio = document.getElementById("bgMusic");
         if (!btn || !audio) return;
 
-        // 兼容旧配置：字符串形式；新配置：对象 { main, birthday }
+        // 兼容旧配置：字符串形式；新配置：对象 { main, birthday, celebration }
         let mainSrc = "";
         let birthdaySrc = "";
         if (typeof CONFIG.music === "string") {
             mainSrc = CONFIG.music;
         } else if (CONFIG.music && typeof CONFIG.music === "object") {
             mainSrc = CONFIG.music.main || "";
-            birthdaySrc = CONFIG.music.birthday || "";
+            // celebration 未配置时回退到生日页音乐，老配置无需改动
+            birthdaySrc = CONFIG.music.celebration || CONFIG.music.birthday || "";
         }
 
         if (!mainSrc && !birthdaySrc) {
@@ -2016,8 +2332,12 @@
     renderHeartbeatMoments();
     initLoveLetter();
     initMeaningSection();
+    initStats();
+    initYearRing();
     initBirthdayTransition();
-    initBirthdaySection();
+    initCelebration();
+    initSecondYear();
+    initAnnivPopup();
     initFireworks();
     initMilestones();
     initMusicPlayer();

@@ -1,13 +1,27 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-site-theme="anniversary">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>周蕊蕊天下第一！ 💕</title>
+    <title>我们的第一年 · 一周年快乐</title>
+
+    <!-- 先加载配置并决定主题，避免首屏闪一下生日版样式 -->
+    <script src="js/config.js"></script>
+    <script>
+        (function () {
+            var wanted = new URLSearchParams(location.search).get("theme");
+            var mode = (wanted === "birthday" || wanted === "anniversary")
+                ? wanted
+                : ((window.CONFIG && CONFIG.siteTheme) || "anniversary");
+            document.documentElement.dataset.siteTheme = mode;
+        })();
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/anniversary.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
 </head>
 <body>
@@ -25,18 +39,34 @@
         <div class="photo-wall" id="photoWall"></div>
 
         <div class="hero-overlay">
-            <h1>你好呀，我的宝宝！</h1>
-            <p class="subtitle">正如所有伟大的故事，都有一个看似寻常的开头</p>
+            <h1 data-copy="hero.h1">致我们的第一年</h1>
+            <p class="subtitle" data-copy="hero.subtitle">365 天，把喜欢过成了习惯</p>
 
-            <div class="counter" id="counter">
-                <div><span id="years">0</span><small>年</small></div>
-                <div><span id="months">0</span><small>个月</small></div>
-                <div><span id="days">0</span><small>天</small></div>
-                <div><span id="hours">0</span><small>时</small></div>
-                <div><span id="minutes">0</span><small>分</small></div>
-                <div><span id="seconds">0</span><small>秒</small></div>
+            <div class="hero-stats">
+                <!-- 一周年：365 天进度环 -->
+                <div class="year-ring" id="yearRing" data-mode-only="anniversary">
+                    <svg class="ring-svg" viewBox="0 0 128 128" aria-hidden="true">
+                        <circle class="ring-track" cx="64" cy="64" r="56"></circle>
+                        <circle class="ring-progress" id="yearRingProgress" cx="64" cy="64" r="56"></circle>
+                    </svg>
+                    <div class="ring-inner">
+                        <span class="ring-days"><b id="daysTogether">0</b><i>天</i></span>
+                        <span class="ring-sub">在一起</span>
+                    </div>
+                </div>
+
+                <div class="counter" id="counter">
+                    <div><span id="years">0</span><small>年</small></div>
+                    <div><span id="months">0</span><small>个月</small></div>
+                    <div><span id="days">0</span><small>天</small></div>
+                    <div><span id="hours">0</span><small>时</small></div>
+                    <div><span id="minutes">0</span><small>分</small></div>
+                    <div><span id="seconds">0</span><small>秒</small></div>
+                </div>
             </div>
-            <p class="start-date">而我们的开头，是一份简历，一间会议室，和一个认真回答问题的女孩</br>从 <span id="startDateText"></span> 起，我们一起走过了上面的每一分每一秒。</p>
+
+            <p class="ring-note" id="ringNote" data-mode-only="anniversary">距一周年还有 0 天</p>
+            <p class="start-date" data-copy="hero.note">我们的开头，是一份简历，一间会议室，和一个认真回答问题的女孩<br>从 2026.03.13 到 2027.03.13，我们一起走过了上面的一整个四季。</p>
         </div>
 
         <div class="scroll-hint">
@@ -49,15 +79,40 @@
 
     <!-- 恋爱故事时间轴 -->
     <main class="timeline-section">
-        <h2>我们的恋爱故事</h2>
+        <h2 data-label="OUR FIRST YEAR" data-copy="sections.story">我们的第一年</h2>
         <div class="timeline-wrap" id="timeline"></div>
     </main>
 
     <div class="section-divider"><span>•</span></div>
 
+    <!-- 这一年 · 数据（仅周年版） -->
+    <section class="stats-section" id="statsSection" data-mode-only="anniversary">
+        <h2 data-label="THE NUMBERS">这一年，数字记得</h2>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-number" data-target="days">0</span>
+                <span class="stat-label">在一起（天）</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" data-target="places">0</span>
+                <span class="stat-label">去过的地方</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" data-target="photos">0</span>
+                <span class="stat-label">拍下的照片</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" data-target="words">0</span>
+                <span class="stat-label">写下的字</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider" data-mode-only="anniversary"><span>•</span></div>
+
     <!-- 足迹地图 -->
     <section class="footprint-section" id="footprintSection">
-        <h2>我们的足迹地图</h2>
+        <h2 data-label="WHERE WE WENT" data-copy="sections.footprints">这一年，我们走过的地方</h2>
         <div class="footprint-card">
             <div class="handdrawn-map" id="handdrawnMap">
                 <div class="leaflet-map" id="leafletMap"></div>
@@ -77,7 +132,7 @@
 
     <!-- 那些让我心动的瞬间 -->
     <section class="heartbeat-section" id="heartbeatSection">
-        <h2>那些让我心动的瞬间</h2>
+        <h2 data-label="LITTLE MOMENTS" data-copy="sections.heartbeat">这一年，让我心动的瞬间</h2>
         <div class="heartbeat-grid" id="heartbeatGrid"></div>
     </section>
 
@@ -86,6 +141,7 @@
     <!-- 情书手札 -->
     <section class="love-letter-section" id="loveLetterSection">
         <div class="love-letter-scene">
+            <h2 data-label="A LETTER FOR US" data-copy="sections.letters" data-mode-only="anniversary">写在一周年的信</h2>
             <div class="letter-tabs" id="letterTabs"></div>
 
             <div class="letter-stage" id="letterStage">
@@ -133,26 +189,36 @@
 
     <!-- 她对我的意义 -->
     <section class="meaning-section" id="meaningSection">
-        <h2>你对我来说</h2>
+        <h2 data-label="WHAT YOU GAVE ME" data-copy="sections.meaning">这一年，你给我的</h2>
         <div class="meaning-grid" id="meaningGrid"></div>
     </section>
 
     <!-- 那些被记录的里程碑 -->
     <section class="milestones-section" id="milestonesSection">
-        <h2>那些被记录的里程碑</h2>
+        <h2 data-label="ON RECORD" data-copy="sections.milestones">这一年被记录的证据</h2>
         <div class="milestones-grid" id="milestonesGrid"></div>
+    </section>
+
+    <div class="section-divider" data-mode-only="anniversary"><span>•</span></div>
+
+    <!-- 给第二年（仅周年版） -->
+    <section class="secondyear-section" id="secondYearSection" data-mode-only="anniversary">
+        <h2 data-label="YEAR TWO">给第二年</h2>
+        <p class="secondyear-lead">这些是我们说好要一起做的事。做到了，就打个勾。</p>
+        <ul class="secondyear-list" id="secondYearList"></ul>
+        <p class="secondyear-foot">勾选只保存在你打开它的这台设备上。</p>
     </section>
 
     <!-- 生日过渡页 -->
     <section class="birthday-transition" id="birthdayTransition">
         <div class="transition-content">
-            <p>好了，回忆翻完了</p>
-            <h2>现在轮到今天的主角了</h2>
+            <p data-copy="transition.pretitle">回忆翻完了</p>
+            <h2 data-copy="transition.headline">现在，把这一年交给你</h2>
             <div class="arrow-hint">↓</div>
         </div>
     </section>
 
-    <!-- 生日专属页 -->
+    <!-- 生日专属页 / 周年之夜 -->
     <section class="birthday-section" id="birthdaySection">
         <!-- 星空背景层 -->
         <div class="birthday-stars" id="birthdayStars"></div>
@@ -163,21 +229,21 @@
         </div>
         <canvas class="birthday-meteors" id="birthdayMeteors"></canvas>
 
-        <!-- 巨型 23 背景数字 -->
-        <div class="birthday-age" id="birthdayAge">23</div>
+        <!-- 巨型背景数字 -->
+        <div class="birthday-age" id="bigNumber">365</div>
 
         <!-- 聚光灯 -->
         <div class="spotlight"></div>
 
         <div class="birthday-content">
-            <p class="birthday-pretitle" id="birthdayPretitle">致我 23 岁的女孩</p>
+            <p class="birthday-pretitle" id="birthdayPretitle">THE FIRST YEAR · 365 DAYS</p>
             <h2 class="birthday-title" id="birthdayTitle">
-                <span>生</span><span>日</span><span>快</span><span>乐</span>
+                <span>周</span><span>年</span><span>快</span><span>乐</span>
             </h2>
-            <p class="birthday-subtitle" id="birthdaySubtitle">愿你眼里有星河，笑里有清风</p>
+            <p class="birthday-subtitle" id="birthdaySubtitle">愿我们的第二年，比第一年更甜</p>
 
             <div class="cake-container" id="cakeContainer">
-                <svg class="cake" viewBox="0 -60 360 360" aria-label="生日蛋糕">
+                <svg class="cake" viewBox="0 -60 360 360" aria-label="周年蛋糕">
                     <defs>
                         <linearGradient id="plateGradient" x1="0%" y1="0%" x2="100%" y2="0%">
                             <stop offset="0%" stop-color="#d4af37" stop-opacity="0.3"/>
@@ -258,10 +324,10 @@
                     <circle cx="150" cy="205" r="6" fill="#fff" opacity="0.9"/>
                     <circle cx="210" cy="205" r="6" fill="#fff" opacity="0.9"/>
 
-                    <!-- 23 数字牌 -->
+                    <!-- 数字牌：由 JS 按主题写入 -->
                     <g transform="translate(180, -28)">
                         <rect x="-24" y="-22" width="48" height="30" rx="6" fill="rgba(255,255,255,0.15)" stroke="url(#goldGradient)" stroke-width="1.5"/>
-                        <text x="0" y="-2" text-anchor="middle" font-size="20" font-family="'Noto Serif SC', serif" fill="url(#goldGradient)" font-weight="700" filter="url(#textGlow)">23</text>
+                        <text id="cakeAgeText" x="0" y="-2" text-anchor="middle" font-size="20" font-family="'Noto Serif SC', serif" fill="url(#goldGradient)" font-weight="700" filter="url(#textGlow)">1</text>
                     </g>
 
                     <!-- 蜡烛 1 -->
@@ -296,18 +362,33 @@
                 <p class="cake-hint" id="cakeHint">👆 点击蜡烛，吹灭它</p>
             </div>
 
-            <!-- 生日手写信：吹灭蜡烛后展开 -->
+            <!-- 三根蜡烛 = 第二年的三个约定（仅周年版） -->
+            <div class="candle-labels" id="candleLabels" data-mode-only="anniversary"></div>
+
+            <!-- 第一年结业证书：吹灭蜡烛后落下（仅周年版会出现） -->
+            <div class="year-certificate" id="yearCertificate">
+                <div class="cert-paper">
+                    <span class="cert-stamp">第一年</span>
+                    <h3 id="certTitle">第一年 · 结业证书</h3>
+                    <p class="cert-intro" id="certIntro"></p>
+                    <ul class="cert-lines" id="certLines"></ul>
+                    <p class="cert-note" id="certNote"></p>
+                    <p class="cert-sign" id="certSign"></p>
+                </div>
+            </div>
+
+            <!-- 手写信：吹灭蜡烛后展开 -->
             <div class="birthday-letter" id="birthdayLetter">
                 <div class="birthday-letter-paper">
                     <div class="birthday-letter-seal">✉</div>
-                    <h3>写给你的生日信</h3>
+                    <h3>写给你的一周年信</h3>
                     <div class="birthday-letter-content" id="birthdayLetterContent"></div>
                     <div class="birthday-letter-signature" id="birthdayLetterSignature"></div>
                 </div>
             </div>
 
             <div class="wish-delivered" id="wishDelivered">
-                <span>✨ 愿望已送达星空 ✨</span>
+                <span>✨ 第一年，已收进档案 ✨</span>
             </div>
         </div>
 
@@ -357,8 +438,20 @@
     </section>
 
     <footer>
-        <p>Made with ❤️ for you · Open source on GitHub</p>
+        <p data-copy="footer">Made with ❤️ · 2026.03.13 — 2027.03.13</p>
     </footer>
+
+    <!-- 一周年彩蛋（仅纪念日当天或 ?celebrate=1 触发） -->
+    <div class="anniv-popup" id="annivPopup" aria-hidden="true">
+        <div class="anniv-popup-card" role="dialog" aria-modal="true" aria-labelledby="annivPopupTitle">
+            <button class="anniv-popup-close" id="annivPopupClose" aria-label="关闭">×</button>
+            <span class="anniv-popup-seal">周年</span>
+            <p class="anniv-popup-kicker" id="annivPopupKicker">2026.03.13 — 2027.03.13</p>
+            <h2 id="annivPopupTitle">一周年快乐</h2>
+            <p class="anniv-popup-text" id="annivPopupText">365 天前那句「愿意试试」，今天有一整年可以回答了。</p>
+            <button class="anniv-popup-btn" id="annivPopupGo">进去看看这一年</button>
+        </div>
+    </div>
 
     <!-- 图片灯箱 -->
     <div class="lightbox" id="lightbox">
@@ -385,7 +478,6 @@
     </button>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-    <script src="js/config.js"></script>
     <script src="js/script.js"></script>
 </body>
 </html>

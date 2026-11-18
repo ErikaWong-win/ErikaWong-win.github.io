@@ -37,6 +37,39 @@ body {
     margin-left: 12px;
 }
 
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+}
+
+/* 复选框字段（草稿等开关） */
+.field.field-check > span {
+    display: flex;
+    align-items: center;
+}
+
+.check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 4px;
+}
+
+.check-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #4a6cf7;
+    cursor: pointer;
+}
+
+.check-row i {
+    font-style: normal;
+    font-size: 12px;
+    color: #999;
+}
+
 .btn {
     border: 1px solid #d0d3d9;
     background: #fff;
