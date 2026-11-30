@@ -91,6 +91,22 @@
         hint.addEventListener("click", goTimeline);
     }
 
+    // ==================== 聚焦注记（3D / 海报模式共用） ====================
+    var noteEl = document.getElementById("cinemaNote");
+    var noteDate = noteEl ? noteEl.querySelector(".cinema-note-date") : null;
+    var noteText = noteEl ? noteEl.querySelector(".cinema-note-text") : null;
+
+    function showNote(data) {
+        if (!noteEl || !data) return;
+        if (noteDate) noteDate.textContent = data.caption || "";
+        if (noteText) noteText.textContent = data.note || "";
+        root.classList.add("has-focus");
+    }
+
+    function hideNote() {
+        root.classList.remove("has-focus");
+    }
+
     // ==================== 是否支持 WebGL ====================
     function hasWebGL() {
         try {
@@ -103,11 +119,87 @@
     }
 
     function fallback() {
+        if (CARDS.length) {
+            posterMode();
+            return;
+        }
         root.classList.add("is-fallback");
         root.classList.add("is-ready");
     }
 
-    if (!hasWebGL()) {
+    // ==================== 海报模式（file:// / 无 WebGL / 减少动态时使用） ====================
+    // 本地双击打开时，file:// 的图片会污染 canvas，3D 贴图会变黑；
+    // 这里直接用真实 <img> 拼一面拍立得墙，保证照片一定能看见。
+    var POSTER_SPOTS = [
+        { x: 24, y: 21, r: -4.5, s: 1.00 },
+        { x: 45, y: 16, r: 2.5, s: 1.06 },
+        { x: 67, y: 21, r: 4.5, s: 0.98 },
+        { x: 31, y: 45, r: 3.0, s: 0.96 },
+        { x: 54, y: 39, r: -3.2, s: 1.02 },
+        { x: 74, y: 46, r: 5.0, s: 0.92 }
+    ];
+
+    function posterMode() {
+        if (!root.classList.contains("is-poster")) {
+            var wrap = document.createElement("div");
+            wrap.className = "cinema-posters";
+            wrap.setAttribute("aria-hidden", "true");
+
+            CARDS.forEach(function (card, i) {
+                var spot = POSTER_SPOTS[i % POSTER_SPOTS.length];
+                var figure = document.createElement("figure");
+                figure.className = "cinema-poster";
+                figure.style.setProperty("--x", spot.x);
+                figure.style.setProperty("--y", spot.y);
+                figure.style.setProperty("--r", spot.r);
+                figure.style.setProperty("--s", spot.s);
+                figure.style.setProperty("--d", (i * 0.09).toFixed(2) + "s");
+
+                var img = document.createElement("img");
+                img.src = card.src;
+                img.alt = card.note || "回忆";
+                img.loading = i < 3 ? "eager" : "lazy";
+                img.decoding = "async";
+
+                var cap = document.createElement("figcaption");
+                cap.textContent = card.caption || "";
+
+                figure.appendChild(img);
+                figure.appendChild(cap);
+                figure.addEventListener("click", function (event) {
+                    event.stopPropagation();
+                    var isActive = figure.classList.contains("is-active");
+                    clearPosterFocus();
+                    if (!isActive) {
+                        figure.classList.add("is-active");
+                        showNote(card);
+                    }
+                });
+
+                wrap.appendChild(figure);
+            });
+
+            root.insertBefore(wrap, root.querySelector(".cinema-scrim") || null);
+            root.addEventListener("click", function (event) {
+                if (!event.target.closest(".cinema-poster")) clearPosterFocus();
+            });
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") clearPosterFocus();
+            });
+        }
+
+        root.classList.add("is-poster");
+        root.classList.add("is-ready");
+    }
+
+    function clearPosterFocus() {
+        var active = root.querySelector(".cinema-poster.is-active");
+        if (active) active.classList.remove("is-active");
+        hideNote();
+    }
+
+    // file:// 下 canvas 会被判定为跨域污染，纹理上传后是黑的，直接走海报模式
+    if (location.protocol === "file:" || !hasWebGL()) {
         fallback();
         return;
     }
@@ -155,9 +247,13 @@
             };
         }
 
+        var RENDER_N = 0;
+
         function cameraBaseZ() {
             var aspect = window.innerWidth / window.innerHeight;
-            return aspect < 0.85 ? 12.6 : 12.2;
+            var many = (RENDER_N || CARDS.length) > 3;
+            if (aspect < 0.85) return many ? 13.6 : 12.6;
+            return many ? 14.6 : 12.2;
         }
 
         function resize() {
@@ -369,24 +465,57 @@
         var cards = [];
         var cardMeshes = [];
         var raycaster = new THREE.Raycaster();
-        var pointer = new THREE.Vector2(-10, -10);
+        var pointer = new THREE.Vector2(0, 0);
         var hovered = null;
         var focused = null;
         var dragging = false;
         var pointerDownAt = null;
 
         function layoutFor(i, n) {
-            var t = n === 1 ? 0 : (i / (n - 1)) * 2 - 1;
             var narrow = window.innerWidth / window.innerHeight < 0.85;
-            // 两张时并排；竖屏收窄成错落堆叠，避免左右出框
-            var angle = t * (n <= 2 ? (narrow ? 0.34 : 0.6) : 1.4);
-            var radius = (narrow ? 3.5 : 4.6) - Math.abs(t) * 0.35;
+            var many = n > 3;
+            var t = n === 1 ? 0 : (i / (n - 1)) * 2 - 1;
+
+            // 竖屏 + 多张：2×2 照片墙，带一点前后景深
+            if (many && narrow) {
+                var col = i % 2;
+                var row = Math.floor(i / 2);
+                return {
+                    x: (col ? 1 : -1) * 1.12,
+                    y: row ? -1.05 : 1.5,
+                    z: row ? 1.6 : 2.2,
+                    rotZ: (col ? 2.2 : -2.2) / 57.3,
+                    scale: 0.58,
+                    zoom: 1 + (i % 3) * 0.05,
+                    focusX: 0.5 + (i % 2 ? 0.04 : -0.04),
+                    focusY: 0.44
+                };
+            }
+
+            // 桌面 + 多张：等距铺开的长卷
+            if (many) {
+                return {
+                    x: t * 5.7,
+                    y: 1.2 + Math.sin(i * 1.9) * 0.22 - Math.abs(t) * 0.05,
+                    z: 2.6 - Math.abs(t) * 1.5,
+                    rotZ: -t * 0.07,
+                    scale: 0.7 * (1 - Math.abs(t) * 0.04),
+                    zoom: 1 + (i % 3) * 0.05,
+                    focusX: 0.5 + (i % 2 ? 0.04 : -0.04),
+                    focusY: 0.44
+                };
+            }
+
+            // 两张：并排
+            var spread = narrow ? 0.34 : 0.6;
+            var radius = narrow ? 3.5 : 4.6;
+            var angle = t * spread;
             return {
                 x: Math.sin(angle) * radius,
                 y: (narrow ? 1.06 : 1.28) + (i % 2 ? (narrow ? 0.32 : 0.18) : (narrow ? -0.2 : -0.1)),
                 z: Math.cos(angle) * radius - 1.9,
                 rotZ: -angle * (narrow ? 0.3 : 0.13),
-                scale: (1 - Math.abs(t) * 0.1) * (narrow ? 0.92 : 1),
+                scale: (narrow ? 0.92 : 1) * (1 - Math.abs(t) * 0.1),
                 zoom: 1 + (i % 3) * 0.05,
                 focusX: 0.5 + (i % 2 ? 0.04 : -0.04),
                 focusY: 0.44
@@ -410,6 +539,11 @@
                 if (images[i]) valid.push({ card: card, img: images[i] });
             });
             if (!valid.length) return fallback();
+
+            // 竖屏放不下 6 张，只取前 4 张；桌面 6 张全上
+            var narrowScreen = window.innerWidth / window.innerHeight < 0.85;
+            if (narrowScreen && valid.length > 4) valid = valid.slice(0, 4);
+            RENDER_N = valid.length;
 
             var n = valid.length;
             valid.forEach(function (item, i) {
@@ -580,21 +714,6 @@
             hideNote();
         }
 
-        var noteEl = document.getElementById("cinemaNote");
-        var noteDate = noteEl ? noteEl.querySelector(".cinema-note-date") : null;
-        var noteText = noteEl ? noteEl.querySelector(".cinema-note-text") : null;
-
-        function showNote(data) {
-            if (!noteEl) return;
-            if (noteDate) noteDate.textContent = data.caption || "";
-            if (noteText) noteText.textContent = data.note || "";
-            root.classList.add("has-focus");
-        }
-
-        function hideNote() {
-            root.classList.remove("has-focus");
-        }
-
         renderer.domElement.addEventListener("pointermove", function (event) {
             updatePointer(event);
             if (reduceMotion) return;
@@ -607,7 +726,7 @@
 
         renderer.domElement.addEventListener("pointerleave", function () {
             hovered = null;
-            pointer.set(-10, -10);
+            pointer.set(0, 0);
         });
 
         renderer.domElement.addEventListener("pointerdown", function (event) {
@@ -659,7 +778,7 @@
 
             // 相机
             var aspect = window.innerWidth / window.innerHeight;
-            var baseZ = aspect < 0.85 ? 12.6 : 12.2;
+            var baseZ = cameraBaseZ();
             var introT = Math.min(1, time / 3.2);
             var ease = introT < 0.5 ? 2 * introT * introT : 1 - Math.pow(-2 * introT + 2, 2) / 2;
             var z = 17 - (17 - baseZ) * ease;

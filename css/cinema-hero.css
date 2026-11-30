@@ -299,10 +299,109 @@ html[data-site-theme="anniversary"] .autoplay-prompt {
         linear-gradient(0deg, rgba(8, 6, 4, 0.8) 0%, rgba(8, 6, 4, 0) 60%);
 }
 
-/* ---------- 移动端 ---------- */
+/* ---------- 海报模式（file:// / 无 WebGL / 减少动态） ---------- */
+.cinema-hero.is-poster .cinema-stage {
+    display: none;
+}
+
+.cinema-posters {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.cinema-poster {
+    position: absolute;
+    left: calc(var(--x, 50) * 1%);
+    top: calc(var(--y, 30) * 1%);
+    width: clamp(126px, 14vw, 196px);
+    margin: 0;
+    padding: 7px 7px 24px;
+    background: linear-gradient(180deg, #fbf7ee 0%, #efe6d5 100%);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5);
+    transform: translate(-50%, -50%) rotate(calc(var(--r, 0) * 1deg)) scale(var(--s, 1));
+    transform-origin: center;
+    pointer-events: auto;
+    cursor: pointer;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease, opacity 0.4s ease, filter 0.4s ease;
+    animation: posterFloat 7s ease-in-out infinite;
+    animation-delay: var(--d, 0s);
+}
+
+.cinema-poster img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    filter: sepia(6%) saturate(94%) contrast(97%);
+}
+
+.cinema-poster figcaption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 6px;
+    text-align: center;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    color: #5a4a36;
+}
+
+.cinema-poster:hover {
+    transform: translate(-50%, -52%) rotate(0deg) scale(calc(var(--s, 1) * 1.05));
+    box-shadow: 0 28px 60px rgba(0, 0, 0, 0.6);
+    z-index: 6;
+}
+
+.cinema-poster.is-active {
+    transform: translate(-50%, -50%) rotate(0deg) scale(calc(var(--s, 1) * 1.18));
+    box-shadow: 0 34px 74px rgba(0, 0, 0, 0.68);
+    z-index: 7;
+}
+
+.cinema-hero.has-focus .cinema-poster:not(.is-active) {
+    opacity: 0.2;
+    filter: grayscale(0.4) blur(1px);
+}
+
+@keyframes posterFloat {
+    0%, 100% { margin-top: 0; }
+    50% { margin-top: -7px; }
+}
+
 @media (max-width: 720px) {
     .cinema-hero {
         min-height: 620px;
+    }
+
+    /* 海报模式：手机上收成 2×2 照片墙 */
+    .cinema-posters {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        inset: 4% 6% auto;
+    }
+
+    .cinema-poster {
+        position: relative;
+        left: auto;
+        top: auto;
+        width: 100%;
+        transform: rotate(calc(var(--r, 0) * 0.6deg));
+        animation: none;
+    }
+
+    .cinema-poster:nth-child(n + 5) {
+        display: none;
+    }
+
+    .cinema-poster:hover,
+    .cinema-poster.is-active {
+        transform: rotate(0deg) scale(1.03);
+        z-index: 6;
     }
 
     .cinema-copy {

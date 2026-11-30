@@ -43,9 +43,11 @@
 - 两张（或多张）拍立得从光核里浮出，朝向镜头缓慢漂浮，鼠标/手指移动会有轻微视差
 - 点任意一张照片，它会移到镜头前，底部浮出那天的手写注记；点空白或按 Esc 返回
 - 「开启回忆录」滚动到时间轴
-- 照片与注记在 `js/config.js` 的 `anniversary.hero.cards` 里改（`src / caption / note`），建议用 `images/thumbs/` 下的缩略图
+- 照片与注记在 `js/config.js` 的 `anniversary.hero.cards` 里改（`src / caption / note`），建议用 `images/thumbs/` 下的缩略图；默认放了 6 张
+- 桌面 6 张铺成一条长卷，竖屏自动收成 2×2 照片墙（只取前 4 张）
+- **本地直接双击打开（file://）时**，浏览器会把图片判成跨域污染，3D 贴图会全黑；页面会自动切换成「海报模式」——同一批照片用 CSS 拍立得墙展示，点击同样能看注记
 - 调试参数：`?cinema=static`（跳过入场，直接看定格画面）、`?cinema=focus`（预置第一张的聚焦态）
-- 兜底：WebGL 不可用、three.js 加载失败、`prefers-reduced-motion` 时，自动退回纯 CSS 封面（大号 2026 水印 + 同一套文案）
+- 兜底：WebGL 不可用、three.js 加载失败、`prefers-reduced-motion` 时都走海报模式或纯 CSS 封面
 
 调试参数（只在本地看效果，不影响线上）：
 

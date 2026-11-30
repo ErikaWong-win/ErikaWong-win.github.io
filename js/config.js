@@ -592,9 +592,29 @@ const CONFIG = {
                     note: "风把你的头发吹起来"
                 },
                 {
+                    src: "images/thumbs/IMG_20260401_150906.jpg",
+                    caption: "2026.04.01",
+                    note: "樱花落了你满身"
+                },
+                {
+                    src: "images/thumbs/IMG_20260328_143034.jpg",
+                    caption: "2026.03.28",
+                    note: "想成为长生不老的水母"
+                },
+                {
                     src: "images/thumbs/island2.jpg",
                     caption: "2026.05.06",
                     note: "花开的时候，你正好回头"
+                },
+                {
+                    src: "images/thumbs/IMG_20260505_213656.jpg",
+                    caption: "2026.05.05",
+                    note: "等烟花亮起来的那个晚上"
+                },
+                {
+                    src: "images/thumbs/together.jpg",
+                    caption: "2026.05.29",
+                    note: "花鸟岛，海风很大"
                 }
             ]
         },
