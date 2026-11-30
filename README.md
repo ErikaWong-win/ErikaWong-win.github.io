@@ -36,6 +36,17 @@
 2. **地址栏预览**（不写入配置）：`index.html?theme=anniversary` / `index.html?theme=birthday`。
 3. **后台顶栏**：「预览周年版」「预览生日版」两个按钮，直接用对应主题打开新窗口。
 
+### 周年版首屏：电影感 3D 回忆
+
+周年版首屏是一块 three.js 场景（`js/cinema-hero.js` + `css/cinema-hero.css`），生日版不加载、不显示：
+
+- 两张（或多张）拍立得从光核里浮出，朝向镜头缓慢漂浮，鼠标/手指移动会有轻微视差
+- 点任意一张照片，它会移到镜头前，底部浮出那天的手写注记；点空白或按 Esc 返回
+- 「开启回忆录」滚动到时间轴
+- 照片与注记在 `js/config.js` 的 `anniversary.hero.cards` 里改（`src / caption / note`），建议用 `images/thumbs/` 下的缩略图
+- 调试参数：`?cinema=static`（跳过入场，直接看定格画面）、`?cinema=focus`（预置第一张的聚焦态）
+- 兜底：WebGL 不可用、three.js 加载失败、`prefers-reduced-motion` 时，自动退回纯 CSS 封面（大号 2026 水印 + 同一套文案）
+
 调试参数（只在本地看效果，不影响线上）：
 
 | 参数 | 作用 | 例子 |

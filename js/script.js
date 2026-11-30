@@ -367,6 +367,8 @@
 
     // ==================== 照片墙 ====================
     function renderWall() {
+        // 周年版首屏换成了 3D 放映厅，照片墙只给生日版用
+        if (!photoWall || IS_ANNIV) return;
         const photos = Array.isArray(CONFIG.photos) ? CONFIG.photos : [];
         const totalPhotos = photos.length;
 

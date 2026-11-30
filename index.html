@@ -22,6 +22,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/anniversary.css">
+    <link rel="stylesheet" href="css/cinema-hero.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
 </head>
 <body>
@@ -33,6 +34,29 @@
 
     <!-- 主题氛围过渡层 -->
     <div class="theme-transition-layer" id="themeTransitionLayer"></div>
+
+    <!-- 周年版首屏：电影感 3D 回忆（生日版不显示） -->
+    <section class="cinema-hero" id="cinemaHero" data-mode-only="anniversary" aria-label="首屏">
+        <div class="cinema-stage" id="cinemaStage" aria-hidden="true"></div>
+        <div class="cinema-scrim" aria-hidden="true"></div>
+
+        <div class="cinema-copy">
+            <p class="cinema-kicker">THE FIRST YEAR · 2026 / 2027</p>
+            <h1 class="cinema-title" data-copy="hero.h1">致我们的第一年</h1>
+            <p class="cinema-sub" data-copy="hero.subtitle">365 天，把喜欢过成了习惯</p>
+            <p class="cinema-days">
+                <span id="cinemaDays">0</span> 天在一起<span class="cinema-dot">·</span>距一周年 <span id="cinemaLeft">0</span> 天
+            </p>
+            <button type="button" class="cinema-cta" id="cinemaEnter">开启回忆录</button>
+        </div>
+
+        <div class="cinema-note" id="cinemaNote" aria-live="polite">
+            <span class="cinema-note-date"></span>
+            <p class="cinema-note-text"></p>
+        </div>
+
+        <div class="cinema-hint">向下滑动，看看我们的故事</div>
+    </section>
 
     <!-- 首屏：照片墙背景 -->
     <section class="hero">
@@ -479,5 +503,6 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="js/script.js"></script>
+    <script src="js/cinema-hero.js" defer></script>
 </body>
 </html>
