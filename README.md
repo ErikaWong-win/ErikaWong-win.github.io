@@ -1,12 +1,13 @@
 # 我们的小世界 💕
 
-一个记录恋爱点滴的纯静态网站。现在有**两套主题**（主站）+ **一个年度放映页**（跨年夜用）：
+一个记录恋爱点滴的纯静态网站。
 
-- 🗓️ **周年纪念版「第一年」**（默认）：纸·墨·朱印·四季的档案质感，首屏 365 天进度环、D+N 时间轴、这一年数据、给第二年的清单、3/13 当天的一周年彩蛋
+- 📖 **私人手作相册**（默认首页）：按月阅读年度故事、放大照片、翻看珍藏小物、拆开年末来信。后台「私人手作相册」可编辑封面和信件，在「恋爱故事」发布对应年份的记录后会自动归入相册。
+- 🗓️ **周年纪念版「第一年」**：纸·墨·朱印·四季的档案质感，首屏 365 天进度环、D+N 时间轴、这一年数据、给第二年的清单、3/13 当天的一周年彩蛋
 - 🎂 **生日版**（原版）：粉色 + 深空星空 + 巨型 23 + 蛋糕吹蜡烛 + 烟花
 - 🎞️ **年度总结版**（独立页 `yearbook.html`）：放映厅质感的年度报告，按月份自动分章，跨年夜倒计时 + 零点烟花
 
-两套主题共用同一份回忆内容（照片、故事、地图、心动瞬间、情书、里程碑），只切换视觉与节日文案。
+各页面共用同一份回忆配置。
 
 ## 内容一览
 
@@ -28,13 +29,13 @@
 
 > 直接双击 `index.html` 时后台用不了（后台需要本地服务），但前台页面完全可用。
 
-## 主题切换（周年版 ⇄ 生日版）
+## 主题切换
 
 三种方式，任选：
 
-1. **配置后台**：`基础信息 → 站点主题`，选「周年纪念版」或「生日版」，保存后刷新前台。
-2. **地址栏预览**（不写入配置）：`index.html?theme=anniversary` / `index.html?theme=birthday`。
-3. **后台顶栏**：「预览周年版」「预览生日版」两个按钮，直接用对应主题打开新窗口。
+1. 在配置后台的「基础信息 → 站点主题」选择默认首页并保存。
+2. 用 `index.html?theme=album`、`index.html?theme=anniversary` 或 `index.html?theme=birthday` 直接预览对应主题。
+3. 在后台顶栏点击相应预览按钮。
 
 ### 周年版首屏：电影感 3D 回忆
 
@@ -77,7 +78,7 @@ node tools/date-check.js
 
 1. 在项目根目录运行 `npm start`。
 2. 浏览器打开 <http://127.0.0.1:3000/admin.html>。
-3. 在左侧导航里编辑基础信息、主题、照片墙、恋爱故事、足迹地图、情书、心动瞬间、她对我的意义、里程碑、周年页、生日页共 11 个区块；列表项支持增删和上下移动。
+3. 在左侧导航里选择相册、恋爱故事或其他要编辑的内容。列表支持增删和调整顺序。
 4. 图片可以从 `images/` 图库挑选（网格显示缩略图，加载很快），也可以直接上传——上传时会自动生成 400px 缩略图存入 `images/thumbs/`。
 5. 点右上角 **保存**，内容会写入 `js/config.js`。
 6. `git add . && git commit && git push`，推上去后线上生效。
@@ -93,13 +94,13 @@ node tools/date-check.js
 两个常量：
 
 - `THEMES`：故事主题定义（key / 名称 / emoji / 颜色 / 描述），故事的 `theme` 字段引用这里的 key。除了原来的 13 个，还新增了 `spring / summer / autumn / winter / firstYear` 四季与周年主题，给 6 月之后的新故事用。
-- `CONFIG`：站点内容。按主题分成两个文案包：`CONFIG.anniversary`（周年版）和 `CONFIG.birthday`（生日版），`CONFIG.siteTheme` 决定用哪个。两个包里都有 `title / hero / sections / transition / celebration / footer`（生日包多一个 `bigNumber`、周年包多 `secondYear` 与 `certificate`）。
+- `CONFIG` 保存站点内容。`album` 包含相册年份、封面、题签、落款与年末来信。`anniversary`、`birthday` 和 `yearbook` 分别配置周年版、生日版与跨年放映页。
 
 共享内容字段：
 
 | 字段 | 说明 |
 |---|---|
-| `siteTheme` | `"anniversary"` 或 `"birthday"`，站点当前主题 |
+| `siteTheme` | 默认首页主题，可选 `"album"`、`"anniversary"`、`"birthday"` |
 | `startDate` | 在一起的开始日期，格式 `YYYY-MM-DD`（告白当天 = D+0） |
 | `photos` | 首屏照片墙，`src` 原图 + `thumb` 缩略图 |
 | `music` | 背景音乐：`main` 主音乐、`birthday` 生日页音乐、`celebration` 周年页音乐（留空回退到 birthday） |
@@ -185,7 +186,8 @@ python tools/make-thumbs.py   # 需要 Pillow，只补 config 引用到但 thumb
 ## 目录结构
 
 ```
-├── index.html          # 主站（周年版 / 生日版两套主题共用）
+├── index.html          # 年度手作相册和默认主题入口
+├── celebration.html    # 周年版 / 生日版
 ├── yearbook.html       # 年度总结放映页（跨年夜用）
 ├── admin.html          # 配置后台（本地用）
 ├── css/                # style.css 基础样式（生日版原样保存）；anniversary.css 周年视觉；

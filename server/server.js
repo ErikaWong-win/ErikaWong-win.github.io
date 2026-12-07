@@ -83,8 +83,11 @@ function validate(data) {
         return "CONFIG.startDate 必须是 YYYY-MM-DD 格式";
     }
     if (CONFIG.siteTheme !== undefined &&
-        CONFIG.siteTheme !== "anniversary" && CONFIG.siteTheme !== "birthday") {
-        return 'CONFIG.siteTheme 只能是 "anniversary" 或 "birthday"';
+        !["yearbook", "album", "anniversary", "birthday"].includes(CONFIG.siteTheme)) {
+        return 'CONFIG.siteTheme 只能是 "yearbook"、"album"、"anniversary" 或 "birthday"';
+    }
+    if (CONFIG.album && !/^\d{4}$/.test(String(CONFIG.album.year || ""))) {
+        return "年度相册的年份必须为四位数";
     }
     if (CONFIG.anniversary && CONFIG.anniversary.date !== undefined &&
         !/^\d{4}-\d{2}-\d{2}$/.test(CONFIG.anniversary.date || "")) {

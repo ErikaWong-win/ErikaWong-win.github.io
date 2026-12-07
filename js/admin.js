@@ -190,6 +190,7 @@ function renderList(container, items, itemCard, makeNew, addLabel) {
 
 const SECTIONS = [
     { id: "basics", title: "基础信息", render: renderBasics },
+    { id: "album", title: "私人手作相册", render: renderAlbum },
     { id: "themes", title: "主题 THEMES", render: renderThemes },
     { id: "photos", title: "照片墙 photos", render: renderPhotos },
     { id: "story", title: "恋爱故事 story", render: renderStory },
@@ -210,8 +211,10 @@ function renderBasics() {
     return '<h2>基础信息</h2>' +
         '<div class="desc">站点主题、在一起的开始日期、背景音乐路径和 GitHub 仓库信息。</div>' +
         '<div class="card">' +
-        fieldSelect("站点主题（siteTheme）", c.siteTheme || "anniversary", [
-            { value: "anniversary", label: "周年纪念版「第一年」（默认）" },
+        fieldSelect("站点主题（siteTheme）", c.siteTheme || "yearbook", [
+            { value: "yearbook", label: "2026 年度放映「星尘与四季」" },
+            { value: "album", label: "私人手作相册" },
+            { value: "anniversary", label: "周年纪念版「第一年」" },
             { value: "birthday", label: "生日版（原版视觉与文案）" }
         ], (v) => { c.siteTheme = v; }) +
         '<div class="desc">保存后刷新前台生效。也可以直接用 index.html?theme=anniversary 或 ?theme=birthday 预览，不影响线上配置。</div>' +
@@ -232,6 +235,25 @@ function renderBasics() {
         '</div>' +
         fieldText("commit 主题（commitMessage）", c.github.commitMessage, (v) => { c.github.commitMessage = v; }) +
         '</div>';
+}
+
+function renderAlbum() {
+    const a = state.CONFIG.album ||= {
+        year: state.CONFIG.yearbook?.year || new Date().getFullYear(),
+        title: "和你一起的", dedication: "", signature: "", coverPhoto: "images/together.jpg",
+        photoCaption: "", letterTo: "亲启", letter: ""
+    };
+    return '<h2>私人手作相册</h2><div class="desc">回忆取自当年已发布的「恋爱故事」，珍藏小物取自「里程碑」。</div>' +
+        '<div class="card"><h3>相册封面</h3>' +
+        fieldText("年份", a.year, (v) => { a.year = Number(v); }, { type: "number" }) +
+        fieldText("封面标题（年份自动排在下一行）", a.title, (v) => { a.title = v; }) +
+        fieldText("题签", a.dedication, (v) => { a.dedication = v; }) +
+        fieldText("落款", a.signature, (v) => { a.signature = v; }) +
+        fieldImage("封面照片", a.coverPhoto, (v) => { a.coverPhoto = v; markDirty(); }) +
+        fieldText("照片注记", a.photoCaption, (v) => { a.photoCaption = v; }) + '</div>' +
+        '<div class="card"><h3>年末来信</h3>' +
+        fieldText("信封题字", a.letterTo, (v) => { a.letterTo = v; }) +
+        fieldArea("信件全文", a.letter, (v) => { a.letter = v; }, 12) + '</div>';
 }
 
 function renderThemes() {

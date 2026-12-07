@@ -1,508 +1,113 @@
-<!DOCTYPE html>
-<html lang="zh-CN" data-site-theme="anniversary">
+<!doctype html>
+<html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>我们的第一年 · 一周年快乐</title>
-
-    <!-- 先加载配置并决定主题，避免首屏闪一下生日版样式 -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#f6f2e9">
+    <title>蕊蕊，和你一起的 2026｜我们的手记</title>
     <script src="js/config.js"></script>
     <script>
-        (function () {
-            var wanted = new URLSearchParams(location.search).get("theme");
-            var mode = (wanted === "birthday" || wanted === "anniversary")
-                ? wanted
-                : ((window.CONFIG && CONFIG.siteTheme) || "anniversary");
-            document.documentElement.dataset.siteTheme = mode;
+        (() => {
+            const params = new URLSearchParams(location.search);
+            const requested = params.get("theme");
+            const legacy = ["anniversary", "birthday"];
+            const allowed = ["yearbook", "album", ...legacy];
+            const theme = allowed.includes(requested) ? requested : (CONFIG.siteTheme || "yearbook");
+            const oldPreview = !requested && ["cinema", "celebrate", "d"].some(key => params.has(key));
+            if (legacy.includes(theme) || oldPreview) {
+                document.documentElement.style.visibility = "hidden";
+                const target = new URL("celebration.html", location.href);
+                target.search = location.search;
+                target.searchParams.set("theme", legacy.includes(theme) ? theme : "anniversary");
+                target.hash = location.hash;
+                location.replace(target.href);
+                return;
+            }
+            if (theme === "yearbook") {
+                document.documentElement.style.background = "#07060c";
+                document.documentElement.style.visibility = "hidden";
+                const target = new URL("yearbook.html", location.href);
+                target.search = location.search;
+                target.searchParams.delete("theme");
+                target.hash = location.hash;
+                location.replace(target.href);
+            }
         })();
     </script>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/anniversary.css">
-    <link rel="stylesheet" href="css/cinema-hero.css">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="stylesheet" href="css/album.css">
+    <script src="js/album-photos.js" defer></script>
+    <script src="js/album.js" defer></script>
 </head>
 <body>
-    <!-- 顶部滚动进度条 -->
-    <div class="scroll-progress" id="scrollProgress"></div>
-
-    <!-- 全屏星空与流星雨画布 -->
-    <canvas class="starfield" id="starfield"></canvas>
-
-    <!-- 主题氛围过渡层 -->
-    <div class="theme-transition-layer" id="themeTransitionLayer"></div>
-
-    <!-- 周年版首屏：电影感 3D 回忆（生日版不显示） -->
-    <section class="cinema-hero" id="cinemaHero" data-mode-only="anniversary" aria-label="首屏">
-        <div class="cinema-stage" id="cinemaStage" aria-hidden="true"></div>
-        <div class="cinema-scrim" aria-hidden="true"></div>
-
-        <div class="cinema-copy">
-            <p class="cinema-kicker">THE FIRST YEAR · 2026 / 2027</p>
-            <h1 class="cinema-title" data-copy="hero.h1">致我们的第一年</h1>
-            <p class="cinema-sub" data-copy="hero.subtitle">365 天，把喜欢过成了习惯</p>
-            <p class="cinema-days">
-                <span id="cinemaDays">0</span> 天在一起<span class="cinema-dot">·</span>距一周年 <span id="cinemaLeft">0</span> 天
-            </p>
-            <button type="button" class="cinema-cta" id="cinemaEnter">开启回忆录</button>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 4.5c3.5-1 6.5-.5 9 1.3 2.5-1.8 5.5-2.3 9-1.3v14c-3.5-1-6.5-.5-9 1.3-2.5-1.8-5.5-2.3-9-1.3zM12 6v13"/></symbol>
+        <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17V6l10-2v11M9 9l10-2"/><ellipse cx="6.5" cy="17.8" rx="2.6" ry="2"/><ellipse cx="16.5" cy="15.8" rx="2.6" ry="2"/></symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+        <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1"/></symbol>
+        <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+        <symbol id="i-heart" viewBox="0 0 48 42"><path d="M22 36C18 31 3 20 4 12 5 1 19 4 22 14 24 3 37 0 41 7c5 9-9 22-19 29Z"/></symbol>
+        <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m4 6 8 7 8-7"/></symbol>
+    </svg>
+    <header class="mast" id="top">
+        <div class="mast-inner">
+            <a class="brand" href="#top"><span class="brand-icon"><svg class="icon"><use href="#i-book"/></svg></span>我们的手记</a>
+            <nav class="main-nav" aria-label="相册导航">
+                <a href="#memories">回忆手记</a><a href="#keepsakes">珍藏小物</a><a href="#letter">年末来信</a>
+            </nav>
+            <button class="mobile-directory icon-button" id="mobileDirectory" aria-label="打开相册目录"><svg class="icon"><use href="#i-list"/></svg></button>
+            <button type="button" class="music" id="music" aria-label="播放背景音乐" aria-pressed="false"><svg class="icon"><use href="#i-music"/></svg><span id="musicLabel">背景音乐</span></button>
+            <span class="sr-only" id="audioStatus" role="status"></span>
         </div>
-
-        <div class="cinema-note" id="cinemaNote" aria-live="polite">
-            <span class="cinema-note-date"></span>
-            <p class="cinema-note-text"></p>
-        </div>
-
-        <div class="cinema-hint">向下滑动，看看我们的故事</div>
-    </section>
-
-    <!-- 首屏：照片墙背景 -->
-    <section class="hero">
-        <div class="photo-wall" id="photoWall"></div>
-
-        <div class="hero-overlay">
-            <h1 data-copy="hero.h1">致我们的第一年</h1>
-            <p class="subtitle" data-copy="hero.subtitle">365 天，把喜欢过成了习惯</p>
-
-            <div class="hero-stats">
-                <!-- 一周年：365 天进度环 -->
-                <div class="year-ring" id="yearRing" data-mode-only="anniversary">
-                    <svg class="ring-svg" viewBox="0 0 128 128" aria-hidden="true">
-                        <circle class="ring-track" cx="64" cy="64" r="56"></circle>
-                        <circle class="ring-progress" id="yearRingProgress" cx="64" cy="64" r="56"></circle>
-                    </svg>
-                    <div class="ring-inner">
-                        <span class="ring-days"><b id="daysTogether">0</b><i>天</i></span>
-                        <span class="ring-sub">在一起</span>
-                    </div>
-                </div>
-
-                <div class="counter" id="counter">
-                    <div><span id="years">0</span><small>年</small></div>
-                    <div><span id="months">0</span><small>个月</small></div>
-                    <div><span id="days">0</span><small>天</small></div>
-                    <div><span id="hours">0</span><small>时</small></div>
-                    <div><span id="minutes">0</span><small>分</small></div>
-                    <div><span id="seconds">0</span><small>秒</small></div>
-                </div>
+    </header>
+    <main class="wrap">
+        <section class="cover" aria-labelledby="coverHeading">
+            <div class="ribbon" aria-hidden="true"></div>
+            <div class="cover-copy">
+                <p class="overline cover-label" lang="en">Our year in photographs</p>
+                <h1 id="coverHeading"><span id="albumTitle"></span><span class="year-line"><em id="coverYear"></em><svg class="ink-heart" aria-hidden="true"><use href="#i-heart"/></svg></span></h1>
+                <p class="cover-quote">和你在一起的每个普通日子，<br class="mobile-break">都成了好日子。</p>
+                <a class="primary-action" id="openAlbum" href="#memories"><svg class="icon"><use href="#i-book"/></svg>翻开相册<svg class="icon arrow"><use href="#i-arrow"/></svg></a>
             </div>
-
-            <p class="ring-note" id="ringNote" data-mode-only="anniversary">距一周年还有 0 天</p>
-            <p class="start-date" data-copy="hero.note">我们的开头，是一份简历，一间会议室，和一个认真回答问题的女孩<br>从 2026.03.13 到 2027.03.13，我们一起走过了上面的一整个四季。</p>
-        </div>
-
-        <div class="scroll-hint">
-            <span>向下滑动，看看我们的故事</span>
-            <div class="arrow">↓</div>
-        </div>
-    </section>
-
-    <div class="section-divider"><span>•</span></div>
-
-    <!-- 恋爱故事时间轴 -->
-    <main class="timeline-section">
-        <h2 data-label="OUR FIRST YEAR" data-copy="sections.story">我们的第一年</h2>
-        <div class="timeline-wrap" id="timeline"></div>
-    </main>
-
-    <div class="section-divider"><span>•</span></div>
-
-    <!-- 这一年 · 数据（仅周年版） -->
-    <section class="stats-section" id="statsSection" data-mode-only="anniversary">
-        <h2 data-label="THE NUMBERS">这一年，数字记得</h2>
-        <div class="stats-grid">
-            <div class="stat-card">
-                <span class="stat-number" data-target="days">0</span>
-                <span class="stat-label">在一起（天）</span>
-            </div>
-            <div class="stat-card">
-                <span class="stat-number" data-target="places">0</span>
-                <span class="stat-label">去过的地方</span>
-            </div>
-            <div class="stat-card">
-                <span class="stat-number" data-target="photos">0</span>
-                <span class="stat-label">拍下的照片</span>
-            </div>
-            <div class="stat-card">
-                <span class="stat-number" data-target="words">0</span>
-                <span class="stat-label">写下的字</span>
-            </div>
-        </div>
-    </section>
-
-    <div class="section-divider" data-mode-only="anniversary"><span>•</span></div>
-
-    <!-- 足迹地图 -->
-    <section class="footprint-section" id="footprintSection">
-        <h2 data-label="WHERE WE WENT" data-copy="sections.footprints">这一年，我们走过的地方</h2>
-        <div class="footprint-card">
-            <div class="handdrawn-map" id="handdrawnMap">
-                <div class="leaflet-map" id="leafletMap"></div>
-                <div class="map-tooltip" id="mapTooltip">
-                    <strong class="tooltip-name"></strong>
-                    <span class="tooltip-time"></span>
-                    <div class="tooltip-photos"></div>
-                </div>
-            </div>
-            <div class="footprint-legend" id="footprintLegend">
-                <!-- 图例由 JS 注入 -->
-            </div>
-        </div>
-    </section>
-
-    <div class="section-divider"><span>•</span></div>
-
-    <!-- 那些让我心动的瞬间 -->
-    <section class="heartbeat-section" id="heartbeatSection">
-        <h2 data-label="LITTLE MOMENTS" data-copy="sections.heartbeat">这一年，让我心动的瞬间</h2>
-        <div class="heartbeat-grid" id="heartbeatGrid"></div>
-    </section>
-
-    <div class="section-divider"><span>•</span></div>
-
-    <!-- 情书手札 -->
-    <section class="love-letter-section" id="loveLetterSection">
-        <div class="love-letter-scene">
-            <h2 data-label="A LETTER FOR US" data-copy="sections.letters" data-mode-only="anniversary">写在一周年的信</h2>
-            <div class="letter-tabs" id="letterTabs"></div>
-
-            <div class="letter-stage" id="letterStage">
-                <button class="letter-nav letter-prev" id="letterPrev" aria-label="上一封">‹</button>
-
-                <div class="envelope-wrap" id="envelopeWrap">
-                    <div class="envelope" id="envelope">
-                        <div class="envelope-flap envelope-flap-top"></div>
-                        <div class="envelope-flap envelope-flap-left"></div>
-                        <div class="envelope-flap envelope-flap-right"></div>
-                        <div class="envelope-flap envelope-flap-bottom"></div>
-                        <div class="envelope-body">
-                            <div class="envelope-label">
-                                <span class="envelope-title" id="envelopeTitle"></span>
-                                <span class="envelope-meta" id="envelopeMeta"></span>
-                            </div>
-                            <div class="envelope-seal" id="envelopeSeal"></div>
-                        </div>
-                    </div>
-
-                    <div class="letter-paper" id="letterPaper">
-                        <div class="paper-lines"></div>
-                        <div class="letter-header">
-                            <span class="letter-to" id="letterTo"></span>
-                            <span class="letter-date" id="letterDate"></span>
-                        </div>
-                        <h2 class="letter-title" id="letterTitle"></h2>
-                        <div class="letter-content typewriter" id="letterContent"></div>
-                        <div class="letter-signature" id="letterSignature"></div>
-                    </div>
-                </div>
-
-                <button class="letter-nav letter-next" id="letterNext" aria-label="下一封">›</button>
-            </div>
-
-            <div class="letter-actions" id="letterActions">
-                <button class="open-btn" id="openLetterBtn">✉ 拆开这封信</button>
-                <button class="close-btn hidden" id="closeLetterBtn"><span>✉</span> 放回信封</button>
-                <button class="replay-btn hidden" id="replayLetterBtn"><span>↻</span> 再读一遍</button>
-            </div>
-        </div>
-    </section>
-
-    <div class="section-divider"><span>•</span></div>
-
-    <!-- 她对我的意义 -->
-    <section class="meaning-section" id="meaningSection">
-        <h2 data-label="WHAT YOU GAVE ME" data-copy="sections.meaning">这一年，你给我的</h2>
-        <div class="meaning-grid" id="meaningGrid"></div>
-    </section>
-
-    <!-- 那些被记录的里程碑 -->
-    <section class="milestones-section" id="milestonesSection">
-        <h2 data-label="ON RECORD" data-copy="sections.milestones">这一年被记录的证据</h2>
-        <div class="milestones-grid" id="milestonesGrid"></div>
-    </section>
-
-    <div class="section-divider" data-mode-only="anniversary"><span>•</span></div>
-
-    <!-- 给第二年（仅周年版） -->
-    <section class="secondyear-section" id="secondYearSection" data-mode-only="anniversary">
-        <h2 data-label="YEAR TWO">给第二年</h2>
-        <p class="secondyear-lead">这些是我们说好要一起做的事。做到了，就打个勾。</p>
-        <ul class="secondyear-list" id="secondYearList"></ul>
-        <p class="secondyear-foot">勾选只保存在你打开它的这台设备上。</p>
-    </section>
-
-    <!-- 生日过渡页 -->
-    <section class="birthday-transition" id="birthdayTransition">
-        <div class="transition-content">
-            <p data-copy="transition.pretitle">回忆翻完了</p>
-            <h2 data-copy="transition.headline">现在，把这一年交给你</h2>
-            <div class="arrow-hint">↓</div>
-        </div>
-    </section>
-
-    <!-- 生日专属页 / 周年之夜 -->
-    <section class="birthday-section" id="birthdaySection">
-        <!-- 星空背景层 -->
-        <div class="birthday-stars" id="birthdayStars"></div>
-        <div class="birthday-nebula">
-            <div class="nebula nebula-1"></div>
-            <div class="nebula nebula-2"></div>
-            <div class="nebula nebula-3"></div>
-        </div>
-        <canvas class="birthday-meteors" id="birthdayMeteors"></canvas>
-
-        <!-- 巨型背景数字 -->
-        <div class="birthday-age" id="bigNumber">365</div>
-
-        <!-- 聚光灯 -->
-        <div class="spotlight"></div>
-
-        <div class="birthday-content">
-            <p class="birthday-pretitle" id="birthdayPretitle">THE FIRST YEAR · 365 DAYS</p>
-            <h2 class="birthday-title" id="birthdayTitle">
-                <span>周</span><span>年</span><span>快</span><span>乐</span>
-            </h2>
-            <p class="birthday-subtitle" id="birthdaySubtitle">愿我们的第二年，比第一年更甜</p>
-
-            <div class="cake-container" id="cakeContainer">
-                <svg class="cake" viewBox="0 -60 360 360" aria-label="周年蛋糕">
-                    <defs>
-                        <linearGradient id="plateGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                            <stop offset="0%" stop-color="#d4af37" stop-opacity="0.3"/>
-                            <stop offset="50%" stop-color="#ffd700" stop-opacity="0.55"/>
-                            <stop offset="100%" stop-color="#d4af37" stop-opacity="0.3"/>
-                        </linearGradient>
-                        <linearGradient id="cakeBaseGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                            <stop offset="0%" stop-color="#f8d7d7"/>
-                            <stop offset="100%" stop-color="#e8a8a8"/>
-                        </linearGradient>
-                        <linearGradient id="cakeSideGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                            <stop offset="0%" stop-color="#e8a8a8"/>
-                            <stop offset="100%" stop-color="#d48686"/>
-                        </linearGradient>
-                        <linearGradient id="cakeMidGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                            <stop offset="0%" stop-color="#ffe4e1"/>
-                            <stop offset="100%" stop-color="#f0c0c0"/>
-                        </linearGradient>
-                        <linearGradient id="cakeTopGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                            <stop offset="0%" stop-color="#fff0f0"/>
-                            <stop offset="100%" stop-color="#ffe4e1"/>
-                        </linearGradient>
-                        <linearGradient id="candleGradient1" x1="0%" y1="0%" x2="0%" y2="100%">
-                            <stop offset="0%" stop-color="#c4b5e0"/>
-                            <stop offset="100%" stop-color="#a18cd1"/>
-                        </linearGradient>
-                        <linearGradient id="candleGradient2" x1="0%" y1="0%" x2="0%" y2="100%">
-                            <stop offset="0%" stop-color="#b8e3f5"/>
-                            <stop offset="100%" stop-color="#8fd3f4"/>
-                        </linearGradient>
-                        <linearGradient id="candleGradient3" x1="0%" y1="0%" x2="0%" y2="100%">
-                            <stop offset="0%" stop-color="#ffd6f0"/>
-                            <stop offset="100%" stop-color="#fbc2eb"/>
-                        </linearGradient>
-                        <radialGradient id="flameGlow">
-                            <stop offset="0%" stop-color="#ffcc4d" stop-opacity="0.8"/>
-                            <stop offset="100%" stop-color="#ff9f43" stop-opacity="0"/>
-                        </radialGradient>
-                        <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#fff8db"/>
-                            <stop offset="30%" stop-color="#ffd700"/>
-                            <stop offset="70%" stop-color="#d4af37"/>
-                            <stop offset="100%" stop-color="#fff8db"/>
-                        </linearGradient>
-                        <filter id="textGlow" x="-50%" y="-50%" width="200%" height="200%">
-                            <feGaussianBlur stdDeviation="2" result="blur"/>
-                            <feMerge>
-                                <feMergeNode in="blur"/>
-                                <feMergeNode in="SourceGraphic"/>
-                            </feMerge>
-                        </filter>
-                    </defs>
-
-                    <!-- 蛋糕托盘 -->
-                    <ellipse cx="180" cy="278" rx="150" ry="24" fill="url(#plateGradient)"/>
-                    <!-- 蛋糕底层 -->
-                    <path d="M50 200 Q50 260 180 260 Q310 260 310 200 L310 140 Q310 200 180 200 Q50 200 50 140 Z" fill="url(#cakeBaseGradient)"/>
-                    <path d="M50 140 Q50 200 180 200 Q310 200 310 140 Q310 180 180 180 Q50 180 50 140" fill="url(#cakeSideGradient)"/>
-                    <!-- 蛋糕中层 -->
-                    <path d="M75 140 Q75 185 180 185 Q285 185 285 140 L285 90 Q285 135 180 135 Q75 135 75 90 Z" fill="url(#cakeMidGradient)"/>
-                    <path d="M75 90 Q75 135 180 135 Q285 135 285 90 Q285 120 180 120 Q75 120 75 90" fill="url(#cakeSideGradient)" opacity="0.7"/>
-                    <!-- 蛋糕顶层 -->
-                    <path d="M100 90 Q100 125 180 125 Q260 125 260 90 L260 50 Q260 85 180 85 Q100 85 100 50 Z" fill="url(#cakeTopGradient)"/>
-                    <!-- 顶层糖霜 -->
-                    <ellipse cx="180" cy="50" rx="82" ry="20" fill="#fff5f5"/>
-
-                    <!-- 装饰草莓 -->
-                    <circle cx="95" cy="55" r="9" fill="#e74c3c"/>
-                    <circle cx="265" cy="55" r="9" fill="#e74c3c"/>
-                    <circle cx="180" cy="68" r="9" fill="#e74c3c"/>
-                    <circle cx="130" cy="95" r="7" fill="#e74c3c"/>
-                    <circle cx="230" cy="95" r="7" fill="#e74c3c"/>
-
-                    <!-- 珍珠装饰 -->
-                    <circle cx="120" cy="155" r="5" fill="#fff" opacity="0.9"/>
-                    <circle cx="180" cy="155" r="5" fill="#fff" opacity="0.9"/>
-                    <circle cx="240" cy="155" r="5" fill="#fff" opacity="0.9"/>
-                    <circle cx="150" cy="205" r="6" fill="#fff" opacity="0.9"/>
-                    <circle cx="210" cy="205" r="6" fill="#fff" opacity="0.9"/>
-
-                    <!-- 数字牌：由 JS 按主题写入 -->
-                    <g transform="translate(180, -28)">
-                        <rect x="-24" y="-22" width="48" height="30" rx="6" fill="rgba(255,255,255,0.15)" stroke="url(#goldGradient)" stroke-width="1.5"/>
-                        <text id="cakeAgeText" x="0" y="-2" text-anchor="middle" font-size="20" font-family="'Noto Serif SC', serif" fill="url(#goldGradient)" font-weight="700" filter="url(#textGlow)">1</text>
-                    </g>
-
-                    <!-- 蜡烛 1 -->
-                    <g class="candle" data-index="0" transform="translate(145, 5)">
-                        <rect class="candle-hit" x="-22" y="-55" width="44" height="110" fill="transparent"/>
-                        <rect x="-7" y="0" width="14" height="42" rx="3" fill="url(#candleGradient1)"/>
-                        <rect x="-7" y="0" width="14" height="10" rx="3" fill="#fff" opacity="0.35"/>
-                        <circle class="flame-glow" cx="0" cy="-20" r="20" fill="url(#flameGlow)" opacity="0.75"/>
-                        <path class="flame" d="M0 -5 Q-7 -22 0 -38 Q7 -22 0 -5" fill="#fff0a0"/>
-                        <circle class="flame-core" cx="0" cy="-20" r="6" fill="#ffcc4d"/>
-                    </g>
-                    <!-- 蜡烛 2 -->
-                    <g class="candle" data-index="1" transform="translate(180, -5)">
-                        <rect class="candle-hit" x="-22" y="-55" width="44" height="110" fill="transparent"/>
-                        <rect x="-7" y="0" width="14" height="42" rx="3" fill="url(#candleGradient2)"/>
-                        <rect x="-7" y="0" width="14" height="10" rx="3" fill="#fff" opacity="0.35"/>
-                        <circle class="flame-glow" cx="0" cy="-20" r="20" fill="url(#flameGlow)" opacity="0.75"/>
-                        <path class="flame" d="M0 -5 Q-7 -22 0 -38 Q7 -22 0 -5" fill="#fff0a0"/>
-                        <circle class="flame-core" cx="0" cy="-20" r="6" fill="#ffcc4d"/>
-                    </g>
-                    <!-- 蜡烛 3 -->
-                    <g class="candle" data-index="2" transform="translate(215, 5)">
-                        <rect class="candle-hit" x="-22" y="-55" width="44" height="110" fill="transparent"/>
-                        <rect x="-7" y="0" width="14" height="42" rx="3" fill="url(#candleGradient3)"/>
-                        <rect x="-7" y="0" width="14" height="10" rx="3" fill="#fff" opacity="0.35"/>
-                        <circle class="flame-glow" cx="0" cy="-20" r="20" fill="url(#flameGlow)" opacity="0.75"/>
-                        <path class="flame" d="M0 -5 Q-7 -22 0 -38 Q7 -22 0 -5" fill="#fff0a0"/>
-                        <circle class="flame-core" cx="0" cy="-20" r="6" fill="#ffcc4d"/>
-                    </g>
-                </svg>
-                <div class="cake-glow"></div>
-                <p class="cake-hint" id="cakeHint">👆 点击蜡烛，吹灭它</p>
-            </div>
-
-            <!-- 三根蜡烛 = 第二年的三个约定（仅周年版） -->
-            <div class="candle-labels" id="candleLabels" data-mode-only="anniversary"></div>
-
-            <!-- 第一年结业证书：吹灭蜡烛后落下（仅周年版会出现） -->
-            <div class="year-certificate" id="yearCertificate">
-                <div class="cert-paper">
-                    <span class="cert-stamp">第一年</span>
-                    <h3 id="certTitle">第一年 · 结业证书</h3>
-                    <p class="cert-intro" id="certIntro"></p>
-                    <ul class="cert-lines" id="certLines"></ul>
-                    <p class="cert-note" id="certNote"></p>
-                    <p class="cert-sign" id="certSign"></p>
-                </div>
-            </div>
-
-            <!-- 手写信：吹灭蜡烛后展开 -->
-            <div class="birthday-letter" id="birthdayLetter">
-                <div class="birthday-letter-paper">
-                    <div class="birthday-letter-seal">✉</div>
-                    <h3>写给你的一周年信</h3>
-                    <div class="birthday-letter-content" id="birthdayLetterContent"></div>
-                    <div class="birthday-letter-signature" id="birthdayLetterSignature"></div>
-                </div>
-            </div>
-
-            <div class="wish-delivered" id="wishDelivered">
-                <span>✨ 第一年，已收进档案 ✨</span>
-            </div>
-        </div>
-
-        <!-- 粒子容器 -->
-        <div class="stardust-container" id="stardustContainer"></div>
-        <div class="smoke-container" id="smokeContainer"></div>
-
-        <!-- 烟花画布 -->
-        <canvas class="fireworks" id="fireworks"></canvas>
-    </section>
-
-    <!-- 共同维护邀请 -->
-    <section class="invite-section" id="inviteSection">
-        <div class="invite-card">
-            <div class="invite-window">
-                <span></span><span></span><span></span>
-                <code>invite.md</code>
-            </div>
-            <div class="commit-block">
-                <p><span class="commit-key">commit</span> <span class="commit-hash">a1b2c3d</span></p>
-                <p><span class="commit-key">Author:</span> <span id="commitAuthor">你</span> &lt;<span class="commit-email">me@our-story.dev</span>&gt;</p>
-                <p><span class="commit-key">Co-author:</span> <span id="commitCoAuthor">她</span> &lt;<span class="commit-email">you@our-story.dev</span>&gt;</p>
-                <br>
-                <p class="commit-title" id="commitMessage">feat: invite you to co-maintain our story</p>
-                <br>
-                <p class="commit-body">
-                    这个项目已经开源在 GitHub 上。<br>
-                    但我想让它不只是我的项目，而是我们的项目。<br>
-                    未来的每一次 commit，都想和你一起去写。
-                </p>
-            </div>
-            <div class="invite-actions">
-                <a class="invite-repo-btn" id="inviteRepoBtn" href="#" target="_blank" rel="noopener noreferrer">
-                    <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-                    查看 GitHub 仓库
-                </a>
-                <button class="invite-accept-btn" id="inviteAcceptBtn">
-                    <span class="invite-accept-text">接受邀请</span>
-                    <span class="invite-accept-check">✓ 已接受</span>
+            <div class="collage">
+                <div class="grid-paper" aria-hidden="true"></div>
+                <div class="back-print" id="backPrint" aria-hidden="true"><img alt="" id="backPhoto"></div>
+                <button type="button" class="cover-print" id="coverPrint" aria-label="放大封面合照">
+                    <span class="tape" aria-hidden="true"></span>
+                    <img id="coverPhoto" alt="封面合照">
+                    <span class="print-caption"><span id="photoCaption"></span><svg class="little-heart" aria-hidden="true"><use href="#i-heart"/></svg></span>
                 </button>
+                <div class="postmark" aria-hidden="true"><span lang="en">MEMORIES</span><i>私藏</i><small id="stampYear"></small></div>
             </div>
-            <div class="invite-response hidden" id="inviteResponse">
-                <p>从这一刻起，这个仓库有了第二位 maintainer。</p>
-                <p class="invite-merge">git merge --no-ff our-future</p>
+            <div class="inscription"><span id="dedication"></span><span class="ink-rule"></span><span id="signature"></span></div>
+        </section>
+
+        <section class="section" id="memories" aria-labelledby="memoriesTitle">
+            <div class="section-head">
+                <div><p class="overline" lang="en">The memory journal</p><h2 id="memoriesTitle">回忆手记</h2></div>
+                <button class="directory-btn" type="button" id="openDirectory"><svg class="icon"><use href="#i-list"/></svg>相册目录</button>
             </div>
-        </div>
-    </section>
+            <div id="journal"></div>
+        </section>
 
-    <footer>
-        <p data-copy="footer">Made with ❤️ · 2026.03.13 — 2027.03.13</p>
-    </footer>
+        <section class="section" id="keepsakes" aria-labelledby="keepsakeTitle">
+            <div class="section-head"><div><p class="overline" lang="en">Little keepsakes</p><h2 id="keepsakeTitle">珍藏小物</h2></div></div>
+            <div class="keepsake-grid" id="keepsakeGrid"></div>
+        </section>
 
-    <!-- 一周年彩蛋（仅纪念日当天或 ?celebrate=1 触发） -->
-    <div class="anniv-popup" id="annivPopup" aria-hidden="true">
-        <div class="anniv-popup-card" role="dialog" aria-modal="true" aria-labelledby="annivPopupTitle">
-            <button class="anniv-popup-close" id="annivPopupClose" aria-label="关闭">×</button>
-            <span class="anniv-popup-seal">周年</span>
-            <p class="anniv-popup-kicker" id="annivPopupKicker">2026.03.13 — 2027.03.13</p>
-            <h2 id="annivPopupTitle">一周年快乐</h2>
-            <p class="anniv-popup-text" id="annivPopupText">365 天前那句「愿意试试」，今天有一整年可以回答了。</p>
-            <button class="anniv-popup-btn" id="annivPopupGo">进去看看这一年</button>
-        </div>
-    </div>
-
-    <!-- 图片灯箱 -->
-    <div class="lightbox" id="lightbox">
-        <button class="lightbox-close" id="lightboxClose" aria-label="关闭">×</button>
-        <button class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="上一张">‹</button>
-        <img src="" alt="回忆" id="lightboxImg">
-        <button class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="下一张">›</button>
-    </div>
-
-    <!-- 背景音乐播放器 -->
-    <button class="music-player" id="musicPlayer" aria-label="播放背景音乐">
-        <span class="music-icon">🎵</span>
-        <span class="music-waves"><i></i><i></i><i></i></span>
-    </button>
-    <audio id="bgMusic" loop></audio>
-
-    <!-- 自动滚动开关 -->
-    <button class="auto-scroll-toggle" id="autoScrollToggle" aria-label="开启自动滚动" title="自动滚动">
-        <span class="auto-scroll-icon">
-            <svg class="icon-play" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
-            <svg class="icon-pause" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
-        </span>
-        <span class="auto-scroll-text">自动滚动</span>
-    </button>
-
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-    <script src="js/script.js"></script>
-    <script src="js/cinema-hero.js" defer></script>
+        <section class="section letter-section" id="letter" aria-labelledby="letterTitle">
+            <div class="section-head"><div><p class="overline" lang="en">A letter for you</p><h2 id="letterTitle">年末来信</h2></div></div>
+            <details class="envelope" id="envelope">
+                <summary><span class="letter-address" id="letterTo"></span><span class="seal" aria-hidden="true">♡</span><span class="envelope-action"><span class="when-closed">拆开这封信</span><span class="when-open">收起这封信</span><svg class="icon"><use href="#i-arrow"/></svg></span></summary>
+                <div class="letter-paper"><div id="letterBody"></div><p class="letter-signature" id="letterSignature"></p></div>
+            </details>
+        </section>
+    </main>
+    <footer class="footer"><a href="#top">回到封面 ↑</a><span aria-hidden="true">·</span><a href="yearbook.html">跨年放映室 ↗</a></footer>
+    <dialog id="viewer" class="viewer" aria-labelledby="viewerTitle">
+        <div class="dialog-heading"><h2 id="viewerTitle"></h2><button class="icon-button" id="closeViewer" aria-label="关闭" autofocus><svg class="icon"><use href="#i-close"/></svg></button></div>
+        <div class="dialog-body" id="viewerBody"></div>
+    </dialog>
+    <audio id="albumAudio" loop preload="none"></audio>
+    <noscript><p>打开浏览器的 JavaScript 即可翻阅这本相册。</p></noscript>
 </body>
 </html>
