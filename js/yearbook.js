@@ -499,16 +499,14 @@
 
     // ==================== 序幕渲染与实时相爱时钟 ====================
     function setupPrologue() {
-        document.title = `${YEAR} · ${String(SETTINGS.title).replace(/^[0-9]{4}\s*[·.]?\s*/, "")}`;
+        const cleanTitle = String(SETTINGS.title || "").replace(/^[0-9]{4}\s*[·.]?\s*/, "").replace(/我们的年度报告/, "从顾村公园开始的日子");
+        document.title = `${YEAR} · ${cleanTitle || "从顾村公园开始的日子"}｜致蕊蕊`;
         const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
 
         setEl("ybBrandText", `${YEAR} · 致蕊蕊的放映厅`);
         setEl("ybKickerYear", String(YEAR));
         setEl("ybHeroYear", String(YEAR));
-        setEl("ybHeroTitle", SETTINGS.title || `${YEAR} · 我们的年度报告`);
-        setEl("ybHeroSub", SETTINGS.subtitle || "");
-        setEl("ybEnterText", "戴上耳机 · 开启我们的 " + YEAR);
-        setEl("ybEnterMeta", `${YEAR}.02.28 — ${YEAR}.12.31${PREVIEW ? " · 预览模式" : " · 建议开启声音沉浸观看"}`);
+        setEl("ybEnterMeta", `${YEAR}.02.28 — 今夜${PREVIEW ? " · 预览模式" : " · 建议开启声音沉浸观看"}`);
 
         const enterWrap = document.getElementById("ybEnterWrap");
         const lockedBox = document.getElementById("ybLockedBox");
@@ -532,13 +530,15 @@
         }
         syncLock();
 
-        // 实时相爱时钟
+        // 实时相爱时钟（直接融进诗行主标题与下方轻盈星尘细字）
         function updateLoveClock() {
             const now = getNow();
             const start = isNaN(START_DATE.getTime()) ? new Date(YEAR, 2, 13) : START_DATE;
             const diffMs = Math.max(0, now.getTime() - start.getTime());
             const totalSec = Math.floor(diffMs / 1000);
-            setEl("ybLiveDays", String(Math.floor(totalSec / 86400)));
+            const daysStr = String(Math.floor(totalSec / 86400));
+            setEl("ybLiveDays", daysStr);
+            setEl("ybEnterDays", daysStr);
             setEl("ybLiveHours", pad(Math.floor((totalSec % 86400) / 3600)));
             setEl("ybLiveMins", pad(Math.floor((totalSec % 3600) / 60)));
             setEl("ybLiveSecs", pad(totalSec % 60));
@@ -670,7 +670,8 @@
 
             const img = document.createElement("img");
             img.alt = item.title || "2026 回忆";
-            applySmartImage(img, item.src, { lazy: idx > 3, smallCard: true });
+            // 3D 星环卡片仅 ~210px 宽，全部懒加载并优先轻量化缩略图，点开放大镜仍看 1600px 高清 WebP
+            applySmartImage(img, item.src, { lazy: true, preferThumb: true, smallCard: true });
 
             const foot = document.createElement("figcaption");
             foot.className = "yb-orbit-card-date";
@@ -858,7 +859,7 @@
                 const imgs = imagesOf(item);
                 if (!imgs.length || !imgEl) return;
                 subPhotoIdx = Math.max(0, Math.min(imgs.length - 1, idx));
-                applySmartImage(imgEl, imgs[subPhotoIdx], { noSize: true });
+                applySmartImage(imgEl, imgs[subPhotoIdx], { noSize: true, lazy: true });
                 if (photoDotsEl) {
                     Array.from(photoDotsEl.children).forEach((b, i) => b.classList.toggle("is-active", i === subPhotoIdx));
                 }
@@ -1580,7 +1581,7 @@
             if (hasPhoto) {
                 if (img) {
                     img.hidden = false;
-                    applySmartImage(img, f.photos[0], { noSize: true });
+                    applySmartImage(img, f.photos[0], { noSize: true, lazy: true });
                 }
                 if (artEl) artEl.hidden = true;
                 if (photoBtn) photoBtn.dataset.cursor = "放大";
@@ -2897,7 +2898,7 @@
 
             if (hasPhoto) {
                 const rImg = document.getElementById("ybMagicReaderImg");
-                if (rImg) applySmartImage(rImg, item.img, { noSize: true });
+                if (rImg) applySmartImage(rImg, item.img, { noSize: true, lazy: true });
                 const photoPayload = deckCards.filter((d) => d.img).map((d) => ({ src: d.img, date: d.badge, title: d.title }));
                 const pIdx = Math.max(0, photoPayload.findIndex((p) => p.title === item.title));
                 document.getElementById("ybMagicReaderVisual")?.addEventListener("click", () => {
@@ -3665,27 +3666,40 @@
         const railDots = Array.from(document.querySelectorAll(".yb-rail-dot"));
         const acts = Array.from(document.querySelectorAll(".yb-act"));
 
-        // 滚动显现（支持后续动态插入元素）
+        // 滚动显现（支持分片异步挂载后增量纳管）
+        let revealIO = null;
         function observeReveals() {
-            const nodes = document.querySelectorAll(".yb-reveal");
+            const nodes = document.querySelectorAll(".yb-reveal:not(.is-visible)");
             if (!("IntersectionObserver" in window) || REDUCED) {
                 nodes.forEach((n) => n.classList.add("is-visible"));
                 return;
             }
-            const io = new IntersectionObserver((entries) => {
-                entries.forEach((en) => {
-                    if (en.isIntersecting) {
-                        en.target.classList.add("is-visible");
-                        io.unobserve(en.target);
-                    }
-                });
-            }, { threshold: 0.08, rootMargin: "0px 0px -6% 0px" });
-            nodes.forEach((n) => io.observe(n));
+            if (!revealIO) {
+                revealIO = new IntersectionObserver((entries) => {
+                    entries.forEach((en) => {
+                        if (en.isIntersecting) {
+                            en.target.classList.add("is-visible");
+                            revealIO.unobserve(en.target);
+                        }
+                    });
+                }, { threshold: 0.08, rootMargin: "0px 0px -6% 0px" });
+            }
+            nodes.forEach((n) => {
+                if (!n.dataset.revealObserved) {
+                    n.dataset.revealObserved = "1";
+                    revealIO.observe(n);
+                }
+            });
         }
 
         // 缓存情绪与导览节点列表 + rAF 合并滚动计算，避免长卷滑动触发布局抖动
-        const moodNodes = Array.from(document.querySelectorAll(".yb-story-card[data-mood], .yb-reel-projector[data-mood], .yb-birthday-bridge[data-mood], .yb-triumph-section[data-mood], .yb-act[data-mood]"));
-        const railTargets = Array.from(document.querySelectorAll(".yb-act, #act-triumph"));
+        let moodNodes = [];
+        let railTargets = [];
+        function refreshScrollNodes() {
+            moodNodes = Array.from(document.querySelectorAll(".yb-story-card[data-mood], .yb-reel-projector[data-mood], .yb-birthday-bridge[data-mood], .yb-triumph-section[data-mood], .yb-act[data-mood]"));
+            railTargets = Array.from(document.querySelectorAll(".yb-act, #act-triumph"));
+            observeReveals();
+        }
 
         // 实时依据视口中线判定当前章节 & 情绪色谱
         function syncScrollMood() {
@@ -3737,10 +3751,11 @@
             });
         }
 
-        observeReveals();
+        refreshScrollNodes();
         syncScrollMood();
         window.addEventListener("scroll", scheduleScrollSync, { passive: true });
         window.addEventListener("resize", scheduleScrollSync, { passive: true });
+        return { refresh: refreshScrollNodes };
     }
 
     // ==================== 桌面自定义柔光光标 & 星尘拖尾 ====================
@@ -4110,7 +4125,7 @@
                 frame.dataset.cursor = "放大";
                 const img = document.createElement("img");
                 img.alt = stage.heading;
-                applySmartImage(img, photoCfg, { noSize: true });
+                applySmartImage(img, photoCfg, { noSize: true, lazy: true });
                 frame.appendChild(img);
                 frame.addEventListener("click", () => openLightbox([{ src: photoCfg, date: "2026 下半场", title: stage.heading }], 0));
                 visualEl.appendChild(frame);
@@ -4991,6 +5006,537 @@
             p.y += p.vy * dt;
 
             const tw = 0.48 + 0.52 * Math.sin(t * 3.4 + p.phase);
+            ctx.globalAlpha = Math.min(1, prog * 1.4) * tw;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.restore();
+    }
+
+    // ==================== 片尾双彩蛋 II：米兰星夜的幸运珠宝匣（玫瑰金 × 白珍珠母贝四叶草项链） ====================
+    const cloverState = {
+        showcase: null,
+        canvas: null,
+        ctx: null,
+        windowEl: null,
+        width: 1,
+        height: 1,
+        dpr: 1,
+        time: 0,
+        litCount: 0,
+        revealed: false,
+        revealProgress: 0,
+        motes: [],
+        stardust: []
+    };
+
+    function buildCloverStardustTargets() {
+        const pts = [];
+        const add = (nx, ny, kind) => pts.push({ nx, ny, kind });
+
+        // 1. 柔和垂坠的玫瑰金纤细锁骨链（双侧悬链线）
+        for (let i = 0; i <= 76; i++) {
+            const u = -1 + (2 * i) / 76;
+            const nx = u * 0.92;
+            const ny = -0.82 + (1 - u * u) * 0.78;
+            add(nx, ny, "chain");
+        }
+
+        // 2. 吊坠扣环与 4 片对称立体白贝母四叶草花瓣（中心在 (0, 0.34)）
+        const cx = 0;
+        const cy = 0.34;
+        const R = 0.34;
+        for (let leaf = 0; leaf < 4; leaf++) {
+            const baseAng = -Math.PI * 0.5 + (leaf * Math.PI) / 2;
+            for (let k = 0; k < 28; k++) {
+                const t = (k / 28) * Math.PI * 2;
+                // 心形柔美四叶草花瓣参数曲线（绕底座旋转 90° × 4）
+                const lx = Math.sin(t) * 0.56 * R;
+                const ly = -(0.54 - 0.50 * Math.cos(t) - 0.14 * Math.cos(2 * t)) * R * 1.18 - 0.04;
+                const rx = lx * Math.cos(baseAng + Math.PI * 0.5) - ly * Math.sin(baseAng + Math.PI * 0.5);
+                const ry = lx * Math.sin(baseAng + Math.PI * 0.5) + ly * Math.cos(baseAng + Math.PI * 0.5);
+                add(cx + rx, cy + ry, "petal");
+            }
+        }
+        // 花蕊星钻簇
+        for (let i = 0; i < 16; i++) {
+            const a = (i / 16) * Math.PI * 2;
+            const rr = 0.03 + (i % 3) * 0.02;
+            add(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, "core");
+        }
+
+        // 3. 上方微型米兰展翅飞翼暗喻（位于 (0, -0.34)）
+        [-1, 1].forEach((side) => {
+            for (let i = 0; i < 16; i++) {
+                const u = i / 15;
+                const wx = side * (0.07 + u * 0.34);
+                const wy = -0.34 - Math.sin(u * Math.PI * 0.85) * 0.13 + (i % 2) * 0.035;
+                add(wx, wy, "wing");
+            }
+        });
+        return pts;
+    }
+
+    function setupCloverShowcase() {
+        const section = document.getElementById("act-clover");
+        const cueWrap = document.getElementById("ybCloverCue");
+        const cueText = document.getElementById("ybCloverCueText");
+        const showcase = document.getElementById("ybCloverShowcase");
+        const canvas = document.getElementById("ybCloverCanvas");
+        if (!section || !showcase || !canvas) return;
+
+        const cfg = (SETTINGS.cloverGift && typeof SETTINGS.cloverGift === "object") ? SETTINGS.cloverGift : {};
+        if (cfg.enabled === false) {
+            section.hidden = true;
+            if (cueWrap) cueWrap.hidden = true;
+            return;
+        }
+
+        const setEl = (id, val) => { const el = document.getElementById(id); if (el && val) el.textContent = val; };
+        setEl("ybCloverCueText", cfg.teaser);
+        setEl("ybCloverKicker", cfg.dateLabel);
+        setEl("ybCloverTitle", cfg.title);
+        setEl("ybCloverSubtitle", cfg.subtitle);
+        setEl("ybCloverRevealKicker", cfg.revealKicker);
+        setEl("ybCloverRevealLead", cfg.revealLead);
+        setEl("ybCloverRevealCue", cfg.revealCue);
+        setEl("ybCloverRevealSub", cfg.revealSub);
+
+        const defaultClues = [
+            { id: "milan", roman: "I", tagTitle: "1975 · 米兰飞翼", eyebrow: "CLUE 01 · MILANESE WINGS", text: "它来自 1975 年的米兰星夜，带着一对温柔展翅的飞翼，替我守护你往后每一次自由奔赴。" },
+            { id: "clover", roman: "II", tagTitle: "四叶 · 白贝母光", eyebrow: "CLUE 02 · MOTHER OF PEARL", text: "十万株三叶草里才藏着一株四叶草——玫瑰金细框嵌着柔润白贝母，四片花瓣写着平安、顺遂、幸运与偏爱。" },
+            { id: "collarbone", roman: "III", tagTitle: "锁骨 · 贴近心跳", eyebrow: "CLUE 03 · CLOSE TO YOUR HEART", text: "包袋陪你昂首走向新舞台，而这一份，只想静静落在你锁骨与心跳最近的地方，代我日夜陪伴。" },
+            { id: "blessing", roman: "IV", tagTitle: "2027 · 平安顺遂", eyebrow: "CLUE 04 · PEACE & FORTUNE", text: "新的一年，我不求你时刻光芒万丈，只愿这份贴身幸运护你岁岁平安、事事顺遂、所念皆如愿。" }
+        ];
+        const clues = Array.isArray(cfg.clues) && cfg.clues.length >= 4 ? cfg.clues.slice(0, 4) : defaultClues;
+        const tagIcons = ["🪽", "🍀", "🤍", "✨"];
+
+        cloverState.showcase = showcase;
+        cloverState.canvas = canvas;
+        cloverState.ctx = canvas.getContext("2d");
+        cloverState.windowEl = showcase.querySelector(".yb-clover-stardust-window");
+
+        // 初始化珍珠微尘光点池
+        const moteCount = perfTier === "lite" ? 24 : (perfTier === "balanced" ? 36 : 48);
+        cloverState.motes = [];
+        for (let i = 0; i < moteCount; i++) {
+            cloverState.motes.push({
+                x: Math.random(),
+                y: Math.random(),
+                r: 0.9 + Math.random() * 2.1,
+                vy: 0.014 + Math.random() * 0.028,
+                phase: Math.random() * Math.PI * 2,
+                rose: i % 2 === 0
+            });
+        }
+
+        // 初始化玫瑰金 × 白珍珠母贝星尘粒子池
+        const targets = buildCloverStardustTargets();
+        const dustPalette = {
+            chain: "#f4baa9",
+            petal: "#fff9f6",
+            core: "#ffffff",
+            wing: "#e8a090"
+        };
+        cloverState.stardust = targets.map((t, i) => ({
+            target: t,
+            x: 0,
+            y: 0,
+            vx: 0,
+            vy: 0,
+            size: t.kind === "core" ? 2.2 : (t.kind === "petal" ? (1.35 + (i % 3) * 0.45) : (1.05 + (i % 2) * 0.4)),
+            phase: Math.random() * Math.PI * 2,
+            color: i % 5 === 0 ? "#f8d8cc" : (dustPalette[t.kind] || "#fffaf7")
+        }));
+
+        function resizeClover() {
+            if (!cloverState.ctx || !cloverState.showcase) return;
+            const cw = Math.floor(showcase.clientWidth || 0);
+            const ch = Math.floor(showcase.clientHeight || 0);
+            if (!cw || !ch) return;
+            cloverState.dpr = getCanvasDpr();
+            cloverState.width = cw;
+            cloverState.height = ch;
+            canvas.width = Math.floor(cw * cloverState.dpr);
+            canvas.height = Math.floor(ch * cloverState.dpr);
+            cloverState.ctx.setTransform(cloverState.dpr, 0, 0, cloverState.dpr, 0, 0);
+        }
+
+        function scatterCloverStardust(fromCenter) {
+            const w = cloverState.width || 600;
+            const h = cloverState.height || 520;
+            const ox = w * 0.5;
+            const oy = h * 0.34;
+            cloverState.stardust.forEach((p) => {
+                if (fromCenter) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const spd = 95 + Math.random() * 210;
+                    p.x = ox + (Math.random() - 0.5) * 18;
+                    p.y = oy + (Math.random() - 0.5) * 18;
+                    p.vx = Math.cos(ang) * spd;
+                    p.vy = Math.sin(ang) * spd - 45;
+                } else {
+                    p.x = Math.random() * w;
+                    p.y = Math.random() * h * 0.62;
+                    p.vx = (Math.random() - 0.5) * 70;
+                    p.vy = (Math.random() - 0.5) * 70;
+                }
+            });
+            cloverState.revealProgress = 0;
+        }
+
+        const tagsWrap = document.getElementById("ybCloverTags");
+        const eyebrowEl = document.getElementById("ybCloverClueEyebrow");
+        const dotsWrap = document.getElementById("ybCloverClueDots");
+        const textEl = document.getElementById("ybCloverClueText");
+        const boxEl = document.getElementById("ybCloverBox");
+        const claspBtn = document.getElementById("ybCloverClaspBtn");
+        const boxHintEl = document.getElementById("ybCloverBoxHint");
+        const sealedStage = document.getElementById("ybCloverSealedStage");
+        const revealStage = document.getElementById("ybCloverRevealStage");
+        const revealCard = document.getElementById("ybCloverRevealCard");
+        const replayBtn = document.getElementById("ybCloverReplayBtn");
+        const resetBtn = document.getElementById("ybCloverResetBtn");
+
+        const litSet = new Set();
+        let claspNudged = false;
+        let isOpening = false;
+
+        function syncPetalsUI() {
+            for (let i = 0; i < 4; i++) {
+                const petal = document.getElementById(`ybPetal${i}`);
+                if (petal) petal.classList.toggle("is-lit", litSet.has(i));
+            }
+            if (dotsWrap) {
+                Array.from(dotsWrap.children).forEach((d, i) => d.classList.toggle("is-lit", litSet.has(i)));
+            }
+        }
+
+        if (tagsWrap) {
+            tagsWrap.innerHTML = "";
+            clues.forEach((clue, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "yb-clover-tag-btn";
+                btn.style.setProperty("--sway-delay", `${(idx * 0.55).toFixed(2)}s`);
+                btn.dataset.cursor = "点亮";
+                btn.innerHTML = `
+                    <span class="yb-clover-tag-chain" aria-hidden="true"></span>
+                    <span class="yb-clover-tag-body">
+                        <span class="yb-clover-tag-medallion" aria-hidden="true">${tagIcons[idx] || "🍀"}</span>
+                        <span class="yb-clover-tag-roman">PETAL ${esc(clue.roman || String(idx + 1))}</span>
+                        <span class="yb-clover-tag-title">${esc(clue.tagTitle || "")}</span>
+                        <span class="yb-clover-tag-state">轻点点亮</span>
+                    </span>
+                `;
+                btn.addEventListener("click", (e) => {
+                    const firstTime = !litSet.has(idx);
+                    litSet.add(idx);
+                    btn.classList.add("is-lit");
+                    const st = btn.querySelector(".yb-clover-tag-state");
+                    if (st) st.textContent = "✦ 已点亮";
+                    cloverState.litCount = litSet.size;
+                    showcase.dataset.lit = String(litSet.size);
+                    syncPetalsUI();
+
+                    if (eyebrowEl) eyebrowEl.textContent = `${clue.eyebrow || ("LUCKY PETAL 0" + (idx + 1))} · ${litSet.size} / ${clues.length}`;
+                    if (textEl) textEl.textContent = clue.text || "";
+                    if (boxHintEl) {
+                        boxHintEl.textContent = litSet.size >= clues.length
+                            ? "✦ 四片白贝母花瓣已全部点亮！轻点中央玫瑰金四叶草，打开幸运珠宝匣 ✦"
+                            : `已点亮 ${litSet.size} / ${clues.length} 片幸运花瓣，继续轻点其余珍珠母贝叶签`;
+                    }
+                    if (firstTime && atmoEngine) {
+                        const r = e.currentTarget.getBoundingClientRect();
+                        atmoEngine.burstAt(r.left + r.width / 2, r.top + r.height / 2, {
+                            count: 26,
+                            colors: ["#fffaf7", "#f6c4b6", "#e69c8e", "#e8eff8"]
+                        });
+                    }
+                });
+                tagsWrap.appendChild(btn);
+            });
+        }
+
+        function triggerOpenClover() {
+            if (isOpening) return;
+            if (litSet.size < clues.length && !claspNudged) {
+                claspNudged = true;
+                const left = clues.length - litSet.size;
+                showToast(`还有 ${left} 片四叶草花瓣未点亮哦～再点一次中央四叶草也可直接打开 🍀`, 3200);
+                if (boxHintEl) boxHintEl.textContent = `还差 ${left} 片花瓣未点亮（再点一次中央玫瑰金四叶草也可直接开启）`;
+                return;
+            }
+            isOpening = true;
+            // 确保打开瞬间 4 片花瓣全亮成白贝母柔光
+            for (let i = 0; i < 4; i++) litSet.add(i);
+            cloverState.litCount = 4;
+            showcase.dataset.lit = "4";
+            syncPetalsUI();
+
+            if (atmoEngine && claspBtn) {
+                const r = claspBtn.getBoundingClientRect();
+                atmoEngine.burstAt(r.left + r.width / 2, r.top + r.height / 2, {
+                    count: 84,
+                    colors: ["#ffffff", "#fff2ec", "#f5bfb0", "#e29586", "#e6f0fa"]
+                });
+            }
+            if (boxEl) boxEl.classList.add("is-unwrapping");
+            if (boxHintEl) boxHintEl.textContent = "✦ 正在绽放玫瑰金白贝母四叶草……";
+
+            setTimeout(() => {
+                if (sealedStage) sealedStage.hidden = true;
+                if (revealStage) revealStage.hidden = false;
+                showcase.dataset.state = "revealed";
+                cloverState.revealed = true;
+                resizeClover();
+                scatterCloverStardust(true);
+
+                setTimeout(() => {
+                    if (revealCard) revealCard.classList.add("is-visible");
+                    if (atmoEngine && revealCard) {
+                        const r = revealCard.getBoundingClientRect();
+                        atmoEngine.burstAt(r.left + r.width / 2, Math.max(80, r.top + 20), {
+                            count: 48,
+                            heart: true,
+                            colors: ["#ffffff", "#f6c6b8", "#e89d8f"]
+                        });
+                    }
+                }, REDUCED ? 80 : 1220);
+            }, REDUCED ? 100 : 720);
+        }
+
+        claspBtn?.addEventListener("click", triggerOpenClover);
+
+        replayBtn?.addEventListener("click", (e) => {
+            scatterCloverStardust(false);
+            if (atmoEngine) {
+                const r = e.currentTarget.getBoundingClientRect();
+                atmoEngine.burstAt(r.left + r.width / 2, r.top, {
+                    count: 42,
+                    colors: ["#ffffff", "#f8d4c8", "#e8a496"]
+                });
+            }
+            showToast("✦ 玫瑰金与白贝母星尘正在重新为你勾勒四叶草项链");
+        });
+
+        resetBtn?.addEventListener("click", () => {
+            isOpening = false;
+            claspNudged = false;
+            cloverState.revealed = false;
+            cloverState.revealProgress = 0;
+            showcase.dataset.state = "sealed";
+            if (boxEl) boxEl.classList.remove("is-unwrapping");
+            if (revealCard) revealCard.classList.remove("is-visible");
+            if (revealStage) revealStage.hidden = true;
+            if (sealedStage) sealedStage.hidden = false;
+            if (boxHintEl) {
+                boxHintEl.textContent = "✦ 四片白贝母花瓣已全部点亮！轻点中央玫瑰金四叶草，打开幸运珠宝匣 ✦";
+            }
+            resizeClover();
+        });
+
+        resizeClover();
+        window.addEventListener("resize", resizeClover);
+        if ("ResizeObserver" in window) {
+            new ResizeObserver(() => resizeClover()).observe(showcase);
+        }
+    }
+
+    function renderCloverCanvas(dt) {
+        const ctx = cloverState.ctx;
+        if (!ctx || !cloverState.showcase) return;
+        const w = cloverState.width;
+        const h = cloverState.height;
+        if (w < 10 || h < 10) return;
+
+        cloverState.time += dt;
+        const t = cloverState.time;
+        ctx.clearRect(0, 0, w, h);
+
+        // 1. 顶部玫瑰金 × 白珍珠母贝柔晕（随点亮花瓣层层提亮）
+        const glowStrength = cloverState.revealed ? 0.25 : (0.07 + cloverState.litCount * 0.04);
+        const topGlow = ctx.createRadialGradient(w * 0.5, h * 0.16, 12, w * 0.5, h * 0.28, Math.max(w, h) * 0.62);
+        topGlow.addColorStop(0, `rgba(255, 232, 224, ${glowStrength})`);
+        topGlow.addColorStop(0.52, `rgba(226, 152, 142, ${glowStrength * 0.48})`);
+        topGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = topGlow;
+        ctx.fillRect(0, 0, w, h);
+
+        // 2. 珠宝匣内上升的玫瑰金与月白微尘
+        for (let i = 0; i < cloverState.motes.length; i++) {
+            const m = cloverState.motes[i];
+            if (!REDUCED) {
+                m.y -= m.vy * dt;
+                m.x += Math.sin(t * 0.8 + m.phase) * 0.01 * dt;
+                if (m.y < -0.05) { m.y = 1.05; m.x = Math.random(); }
+            }
+            const tw = 0.4 + 0.6 * Math.sin(t * 2.3 + m.phase);
+            ctx.fillStyle = m.rose
+                ? `rgba(244, 186, 174, ${0.42 * tw})`
+                : `rgba(255, 250, 248, ${0.44 * tw})`;
+            ctx.beginPath();
+            ctx.arc(m.x * w, m.y * h, m.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // 3. 启匣后：星尘磁吸汇聚成「玫瑰金细锁骨链 + 白珍珠母贝四叶草吊坠 + 米兰飞翼微标」
+        if (!cloverState.revealed) return;
+        cloverState.revealProgress = Math.min(1, cloverState.revealProgress + dt * (REDUCED ? 2 : 0.52));
+        const prog = cloverState.revealProgress;
+
+        let cx = w * 0.5;
+        let cy = h * 0.28;
+        let scale = Math.min(w * 0.30, 128);
+        if (cloverState.windowEl) {
+            const sr = cloverState.showcase.getBoundingClientRect();
+            const wr = cloverState.windowEl.getBoundingClientRect();
+            if (wr.width > 40 && wr.height > 40) {
+                cx = (wr.left - sr.left) + wr.width * 0.5;
+                cy = (wr.top - sr.top) + wr.height * 0.50;
+                scale = Math.min(wr.width * 0.36, wr.height * 0.48, 134);
+            }
+        }
+
+        // 珍珠母贝柔美虹彩底晕
+        const halo = ctx.createRadialGradient(cx, cy + scale * 0.30, 6, cx, cy + scale * 0.30, scale * 1.35);
+        halo.addColorStop(0, `rgba(255, 248, 245, ${0.24 * prog})`);
+        halo.addColorStop(0.45, `rgba(242, 182, 170, ${0.14 * prog})`);
+        halo.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(cx, cy + scale * 0.30, scale * 1.35, 0, Math.PI * 2);
+        ctx.fill();
+
+        const lineAlpha = Math.max(0, (prog - 0.16) / 0.84);
+        if (lineAlpha > 0.01) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            const sway = Math.sin(t * 1.75) * 0.032;
+            const S = scale;
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+
+            // A. 纤细玫瑰金弧形锁骨链
+            ctx.save();
+            ctx.globalCompositeOperation = "lighter";
+            ctx.strokeStyle = `rgba(246, 194, 180, ${0.78 * lineAlpha})`;
+            ctx.lineWidth = 1.65;
+            ctx.beginPath();
+            ctx.moveTo(-0.92 * S, -0.82 * S);
+            ctx.quadraticCurveTo(0, 0.74 * S, 0.92 * S, -0.82 * S);
+            ctx.stroke();
+
+            // 链条高光微闪点
+            ctx.setLineDash([2, 8]);
+            ctx.strokeStyle = `rgba(255, 246, 242, ${0.52 * lineAlpha})`;
+            ctx.lineWidth = 1.0;
+            ctx.beginPath();
+            ctx.moveTo(-0.84 * S, -0.68 * S);
+            ctx.quadraticCurveTo(0, 0.66 * S, 0.84 * S, -0.68 * S);
+            ctx.stroke();
+            ctx.restore();
+
+            // B. 微微晃动的玫瑰金白贝母四叶草吊坠主体
+            ctx.save();
+            ctx.translate(0, -0.02 * S);
+            ctx.rotate(sway);
+
+            // 玫瑰金吊坠扣环
+            ctx.strokeStyle = `rgba(248, 202, 188, ${0.86 * lineAlpha})`;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.ellipse(0, 0.04 * S, 0.035 * S, 0.065 * S, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // 四片立体白珍珠母贝心形花瓣（柔和贝母珠光填充 + 玫瑰金细镶边）
+            const py = 0.36 * S;
+            const pR = 0.31 * S;
+            const shimmer = 0.82 + 0.18 * Math.sin(t * 2.4);
+            for (let leaf = 0; leaf < 4; leaf++) {
+                ctx.save();
+                ctx.translate(0, py);
+                ctx.rotate((leaf * Math.PI) / 2);
+
+                const mop = ctx.createRadialGradient(-pR * 0.16, -pR * 0.56, 2, 0, -pR * 0.45, pR * 0.9);
+                mop.addColorStop(0, `rgba(255, 255, 255, ${0.56 * lineAlpha * shimmer})`);
+                mop.addColorStop(0.55, `rgba(246, 236, 244, ${0.34 * lineAlpha})`);
+                mop.addColorStop(1, `rgba(240, 198, 188, ${0.22 * lineAlpha})`);
+                ctx.fillStyle = mop;
+                ctx.strokeStyle = `rgba(246, 192, 178, ${0.92 * lineAlpha})`;
+                ctx.lineWidth = 1.9;
+
+                ctx.beginPath();
+                ctx.moveTo(0, -0.02 * S);
+                ctx.bezierCurveTo(-0.32 * pR, -0.44 * pR, -0.64 * pR, -0.84 * pR, -0.34 * pR, -1.04 * pR);
+                ctx.bezierCurveTo(-0.14 * pR, -1.16 * pR, 0, -0.96 * pR, 0, -0.80 * pR);
+                ctx.bezierCurveTo(0, -0.96 * pR, 0.14 * pR, -1.16 * pR, 0.34 * pR, -1.04 * pR);
+                ctx.bezierCurveTo(0.64 * pR, -0.84 * pR, 0.32 * pR, -0.44 * pR, 0, -0.02 * S);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 中心玫瑰金星钻花蕊 + 十字星芒
+            ctx.save();
+            ctx.globalCompositeOperation = "lighter";
+            const starPulse = 0.65 + 0.35 * Math.sin(t * 3.4);
+            ctx.fillStyle = `rgba(255, 252, 248, ${0.95 * lineAlpha * starPulse})`;
+            ctx.beginPath();
+            ctx.arc(0, py, 0.058 * S, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = `rgba(255, 244, 238, ${0.85 * lineAlpha * starPulse})`;
+            ctx.lineWidth = 1.25;
+            const ray = 0.14 * S * starPulse;
+            ctx.beginPath();
+            ctx.moveTo(-ray, py); ctx.lineTo(ray, py);
+            ctx.moveTo(0, py - ray); ctx.lineTo(0, py + ray);
+            ctx.stroke();
+            ctx.restore();
+            ctx.restore();
+
+            // C. 上方微型米兰飞翼暗喻 + MILAN · EST. 1975
+            ctx.save();
+            ctx.globalCompositeOperation = "lighter";
+            ctx.strokeStyle = `rgba(246, 198, 186, ${0.64 * lineAlpha})`;
+            ctx.lineWidth = 1.25;
+            [-1, 1].forEach((side) => {
+                ctx.beginPath();
+                ctx.moveTo(side * 0.06 * S, -0.34 * S);
+                ctx.quadraticCurveTo(side * 0.24 * S, -0.50 * S, side * 0.42 * S, -0.42 * S);
+                ctx.moveTo(side * 0.08 * S, -0.30 * S);
+                ctx.quadraticCurveTo(side * 0.22 * S, -0.42 * S, side * 0.36 * S, -0.35 * S);
+                ctx.moveTo(side * 0.09 * S, -0.26 * S);
+                ctx.quadraticCurveTo(side * 0.19 * S, -0.33 * S, side * 0.29 * S, -0.29 * S);
+                ctx.stroke();
+            });
+            ctx.font = `italic ${Math.max(10, Math.round(S * 0.105))}px "Cormorant Garamond", Georgia, serif`;
+            ctx.textAlign = "center";
+            ctx.fillStyle = `rgba(248, 214, 204, ${0.74 * lineAlpha})`;
+            ctx.fillText("MILAN · EST. 1975", 0, -0.18 * S);
+            ctx.restore();
+
+            ctx.restore();
+        }
+
+        // 4. 240+ 颗玫瑰金与白珍珠母贝星尘粒子磁吸汇聚
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        const spring = REDUCED ? 12 : 4.2;
+        const damp = Math.pow(0.84, dt * 60);
+        for (let i = 0; i < cloverState.stardust.length; i++) {
+            const p = cloverState.stardust[i];
+            const tx = cx + p.target.nx * scale + Math.sin(t * 1.5 + p.phase) * 1.3;
+            const ty = cy + p.target.ny * scale + Math.cos(t * 1.3 + p.phase) * 1.3;
+            p.vx = (p.vx + (tx - p.x) * spring * dt * 3.8) * damp;
+            p.vy = (p.vy + (ty - p.y) * spring * dt * 3.8) * damp;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+
+            const tw = 0.48 + 0.52 * Math.sin(t * 3.2 + p.phase);
             ctx.globalAlpha = Math.min(1, prog * 1.4) * tw;
             ctx.fillStyle = p.color;
             ctx.beginPath();
@@ -7021,19 +7567,46 @@
         }
     }
 
+    // 1. 首屏热路径：仅同步初始化序幕、顶栏与滚动监听，让首屏 1 帧秒开零阻塞
     safeRun("prologue", setupPrologue);
-    safeRun("act1", setupAct1);
-    safeRun("act2", setupAct2);
-    safeRun("birthdayBridge", setupBirthdayBridge);
-    safeRun("triumph", setupTriumphTheater);
-    safeRun("specialFeatures", setupSpecialFeatures);
-    safeRun("act3Map", setupAct3Map);
-    safeRun("act4", setupAct4);
-    safeRun("act5Finale", setupAct5Finale);
-    safeRun("christmas", setupChristmasShowcase);
     const chrome = safeRun("chrome", setupChromeControls);
-    safeRun("scroll", setupScrollChoreography);
+    const scrollCtrl = safeRun("scroll", setupScrollChoreography);
     const stepCursor = safeRun("cursor", setupLuminousCursor);
+
+    // 若通过 URL #special=birthday 直达专题页，优先同步挂载专题剧场
+    const hasSpecialHash = /^#special=(qixi|birthday|blessing)$/.test(String(location.hash || ""));
+    if (hasSpecialHash) safeRun("specialFeatures", setupSpecialFeatures);
+
+    // 2. 非首屏分片渐进挂载：错开主线程长任务，彻底消除打开网页瞬间的掉帧与僵硬
+    function scheduleIdle(fn, delayMs) {
+        if (typeof window.requestIdleCallback === "function") {
+            setTimeout(() => window.requestIdleCallback(fn, { timeout: 600 }), delayMs);
+        } else {
+            setTimeout(fn, delayMs);
+        }
+    }
+
+    scheduleIdle(() => {
+        safeRun("act1", setupAct1);
+        safeRun("act2", setupAct2);
+        safeRun("birthdayBridge", setupBirthdayBridge);
+        if (scrollCtrl && scrollCtrl.refresh) scrollCtrl.refresh();
+    }, 35);
+
+    scheduleIdle(() => {
+        safeRun("triumph", setupTriumphTheater);
+        if (!hasSpecialHash) safeRun("specialFeatures", setupSpecialFeatures);
+        safeRun("act3Map", setupAct3Map);
+        if (scrollCtrl && scrollCtrl.refresh) scrollCtrl.refresh();
+    }, 115);
+
+    scheduleIdle(() => {
+        safeRun("act4", setupAct4);
+        safeRun("act5Finale", setupAct5Finale);
+        safeRun("christmas", setupChristmasShowcase);
+        safeRun("cloverGift", setupCloverShowcase);
+        if (scrollCtrl && scrollCtrl.refresh) scrollCtrl.refresh();
+    }, 210);
 
     // 若侦测到车机软件 WebGL 渲染器，自动步入 lite 档位确保全页流畅不掉帧
     function applyPerfTier(nextTier) {
@@ -7050,8 +7623,8 @@
         applyPerfTier("lite");
     }
 
-    // 统一视口门控：滚出屏幕的画布与 3D 星环立刻休眠，切回视口前 220px 无缝预唤醒，降低车机/手机 75%+ 离屏开销
-    const visFlags = { orbit: true, bridge: false, triumph: false, map: false, sky: false, christmas: false };
+    // 统一视口门控：默认全部休眠（含首屏下方的 3D 星环），仅当滚近视口 220px 内才唤醒，彻底消除首屏离屏计算
+    const visFlags = { orbit: false, bridge: false, triumph: false, map: false, sky: false, christmas: false, clover: false };
     if ("IntersectionObserver" in window) {
         const stagePairs = [
             ["orbit", document.getElementById("ybOrbitStage")],
@@ -7059,12 +7632,16 @@
             ["triumph", document.getElementById("ybTriumphTheater")],
             ["map", document.getElementById("ybMapWrap")],
             ["sky", document.getElementById("ybSkyStage")],
-            ["christmas", document.getElementById("ybXmasShowcase")]
+            ["christmas", document.getElementById("ybXmasShowcase")],
+            ["clover", document.getElementById("ybCloverShowcase")]
         ];
         const visIO = new IntersectionObserver((entries) => {
             entries.forEach((en) => {
                 const key = en.target.dataset.visKey;
-                if (key) visFlags[key] = en.isIntersecting;
+                if (key) {
+                    visFlags[key] = en.isIntersecting;
+                    if (key === "sky" && en.isIntersecting && fwEngine) fwEngine.resize();
+                }
             });
         }, { rootMargin: "220px 0px", threshold: 0.01 });
         stagePairs.forEach(([key, el]) => {
@@ -7073,7 +7650,7 @@
             visIO.observe(el);
         });
     } else {
-        visFlags.orbit = visFlags.bridge = visFlags.triumph = visFlags.map = visFlags.sky = visFlags.christmas = true;
+        visFlags.orbit = visFlags.bridge = visFlags.triumph = visFlags.map = visFlags.sky = visFlags.christmas = visFlags.clover = true;
     }
 
     let resizeTimer = null;
@@ -7086,7 +7663,7 @@
         }, 80);
     });
 
-    // 主渲染循环（标签页隐藏挂起 + 全屏专题打开休眠底层 + 掉帧自动降载看门狗）
+    // 主渲染循环（标签页隐藏挂起 + 全屏专题打开休眠底层 + 快速掉帧自愈看门狗）
     let lastTs = performance.now();
     let hidden = false;
     let fpsAccum = 0;
@@ -7107,15 +7684,15 @@
         const dt = Math.min(0.05, rawDelta);
         lastTs = now;
 
-        // 实时帧率看门狗：仅当实际硬件持续低于 ~22fps 时自动平滑降一档（绝不破坏任何视觉功能）
+        // 快速帧率看门狗：若连续 1.5s 低于 ~29fps，立即平滑降一档保流畅
         if (!PERF_OVERRIDE && perfTier !== "lite" && rawDelta < 0.25) {
             fpsAccum += rawDelta;
             fpsFrames++;
-            if (fpsAccum >= 2.4) {
+            if (fpsAccum >= 1.5) {
                 const avgMs = (fpsAccum / Math.max(1, fpsFrames)) * 1000;
-                if (avgMs > 44) {
+                if (avgMs > 34) {
                     slowWindows++;
-                    if (slowWindows >= 2) {
+                    if (slowWindows >= 1) {
                         slowWindows = 0;
                         applyPerfTier(perfTier === "high" ? "balanced" : "lite");
                     }
@@ -7145,6 +7722,7 @@
         if (visFlags.triumph) renderTriumphCanvas(dt);
         if (visFlags.map) renderConstellationMap(dt);
         if (visFlags.christmas) renderChristmasCanvas(dt);
+        if (visFlags.clover) renderCloverCanvas(dt);
         if (visFlags.sky && fwEngine) fwEngine.render(dt);
         if (chrome) chrome.stepCruise(dt);
         if (stepCursor) stepCursor(dt);

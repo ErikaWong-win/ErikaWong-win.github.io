@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#08070d">
-    <title>2026 · 我们的年度放映｜星尘与四季</title>
+    <title>2026 · 从顾村公园开始的日子｜致蕊蕊</title>
 
     <!-- 非阻塞异步加载艺术字体（国内弱网/车机离线零阻塞，立即以本地优雅衬线与手写回退栈直出首屏） -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600;700&family=Pinyon+Script&display=swap" media="print" onload="this.media='all'">
@@ -80,54 +80,67 @@
         <a href="#act-map" class="yb-rail-dot" data-act="act-map" data-tip="第三幕 · 手绘足迹地图"><span></span></a>
         <a href="#act-archive" class="yb-rail-dot" data-act="act-archive" data-tip="第四幕 · 证据与暗号"><span></span></a>
         <a href="#act-finale" class="yb-rail-dot" data-act="act-finale" data-tip="终幕 · 情书与烟花"><span></span></a>
-        <a href="#act-christmas" class="yb-rail-dot yb-rail-dot-xmas" data-act="act-christmas" data-tip="片尾彩蛋 · 圣诞橱窗"><span></span></a>
+        <a href="#act-christmas" class="yb-rail-dot yb-rail-dot-xmas" data-act="act-christmas" data-tip="片尾彩蛋 I · 圣诞橱窗"><span></span></a>
+        <a href="#act-clover" class="yb-rail-dot yb-rail-dot-clover" data-act="act-clover" data-tip="片尾彩蛋 II · 幸运珠宝匣"><span></span></a>
     </nav>
 
     <!-- 主放映长卷 -->
     <main class="yb-stage" id="ybStage">
         <!-- ==================== 序幕 · 星河初启 ==================== -->
         <section class="yb-act yb-prologue" id="act-prologue" data-mood="cosmos" data-mood-label="序幕 · 星河初启">
+            <!-- 纯 CSS GPU 合成星轨（替代 760px SVG 子元素旋转，彻底消除每帧 CPU 矢量化重绘） -->
             <div class="yb-prologue-orbit" aria-hidden="true">
-                <svg viewBox="0 0 600 600" class="yb-orbit-svg">
-                    <circle cx="300" cy="300" r="240" class="orbit-ring orbit-ring-1"></circle>
-                    <circle cx="300" cy="300" r="185" class="orbit-ring orbit-ring-2"></circle>
-                    <circle cx="300" cy="300" r="286" class="orbit-ring orbit-ring-3"></circle>
-                </svg>
+                <span class="orbit-ring orbit-ring-1"></span>
+                <span class="orbit-ring orbit-ring-2"></span>
+                <span class="orbit-ring orbit-ring-3"></span>
             </div>
 
             <div class="yb-prologue-inner">
-                <p class="yb-kicker yb-reveal" data-delay="0">OUR CINEMA OF MOMENTS · <span id="ybKickerYear">2026</span></p>
-                <div class="yb-year-hero yb-reveal" data-delay="1">
-                    <span class="yb-year-num" id="ybHeroYear">2026</span>
-                    <span class="yb-year-halo" aria-hidden="true"></span>
-                </div>
-                <h1 class="yb-hero-title yb-reveal" data-delay="2" id="ybHeroTitle">2026 · 我们的年度报告</h1>
-                <p class="yb-hero-sub yb-reveal" data-delay="3" id="ybHeroSub">从顾村公园的第一张照片，到跨年夜的最后一句晚安</p>
+                <!-- 退居幕后的星光年份水印，留白全让给诗句 -->
+                <span class="yb-year-watermark" id="ybHeroYear" aria-hidden="true">2026</span>
 
-                <!-- 实时跳动的相爱刻度 -->
-                <div class="yb-love-clock yb-reveal" data-delay="4" aria-label="在一起的时间">
-                    <span class="yb-clock-prefix">已经在一起</span>
-                    <div class="yb-clock-units">
-                        <span><b id="ybLiveDays">0</b><i>天</i></span>
-                        <em class="yb-clock-sep">·</em>
+                <p class="yb-kicker yb-hero-dedication yb-reveal" data-delay="0">
+                    <i class="yb-ded-line" aria-hidden="true"></i>
+                    <span>MMXXVI · WRITTEN FOR RUIRUI · <em id="ybKickerYear">2026</em></span>
+                    <i class="yb-ded-line" aria-hidden="true"></i>
+                </p>
+
+                <!-- 核心流动情书诗句：实时天数融于诗行 -->
+                <h1 class="yb-hero-title yb-hero-poem yb-reveal" data-delay="1" id="ybHeroTitle">
+                    <span class="yb-poem-line">从顾村公园开始，</span>
+                    <span class="yb-poem-line yb-poem-line-main">
+                        我们走过了
+                        <span class="yb-poem-days-wrap">
+                            <b class="yb-poem-days" id="ybLiveDays">0</b>
+                            <span class="yb-poem-days-glow" aria-hidden="true"></span>
+                        </span>
+                        个日夜
+                    </span>
+                </h1>
+
+                <!-- 去重胶囊：化作轻盈星尘细字实时续写时分秒 -->
+                <div class="yb-love-clock yb-love-whisper yb-reveal" data-delay="2" aria-label="在一起的时间">
+                    <span class="yb-whisper-text" id="ybHeroSub">从 02.28 的第一场樱花，到此刻相爱的</span>
+                    <span class="yb-clock-units">
                         <span><b id="ybLiveHours">00</b><i>时</i></span>
-                        <em class="yb-clock-sep">:</em>
+                        <em class="yb-clock-sep">·</em>
                         <span><b id="ybLiveMins">00</b><i>分</i></span>
-                        <em class="yb-clock-sep">:</em>
+                        <em class="yb-clock-sep">·</em>
                         <span><b id="ybLiveSecs">00</b><i>秒</i></span>
-                    </div>
+                    </span>
+                    <span class="yb-whisper-tail">· 故事仍在继续</span>
                 </div>
 
                 <!-- 仪式感开启按钮（或封存态） -->
-                <div class="yb-enter-wrap yb-reveal" data-delay="5" id="ybEnterWrap">
+                <div class="yb-enter-wrap yb-reveal" data-delay="3" id="ybEnterWrap">
                     <button type="button" class="yb-enter-btn" id="ybEnterBtn" data-cursor="开启">
                         <span class="yb-enter-aura" aria-hidden="true"></span>
                         <span class="yb-enter-inner">
                             <span class="yb-enter-icon" aria-hidden="true">✦</span>
-                            <span id="ybEnterText">戴上耳机 · 开启我们的 2026</span>
+                            <span id="ybEnterText">戴上耳机 · 重温这 <em id="ybEnterDays">276</em> 个日夜</span>
                         </span>
                     </button>
-                    <p class="yb-enter-meta" id="ybEnterMeta">2026.02.28 — 2026.12.31 · 建议开启声音沉浸观看</p>
+                    <p class="yb-enter-meta" id="ybEnterMeta">2026.02.28 — 今夜 · 建议开启声音沉浸观看</p>
                 </div>
 
                 <div class="yb-locked-box" id="ybLockedBox" hidden>
@@ -909,6 +922,160 @@
                                 <button type="button" class="yb-pill-btn yb-xmas-action-btn" id="ybXmasReplayBtn">✦ 再看一次星尘轮廓</button>
                                 <button type="button" class="yb-pill-btn yb-xmas-action-btn" id="ybXmasMusicToggleBtn">♪ 切回《新年快乐》</button>
                                 <button type="button" class="yb-ghost-btn yb-xmas-reset-btn" id="ybXmasResetBtn">重新合上礼盒</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第二重片尾彩蛋引导（圣诞夜第二份贴身守护惊喜） -->
+                <div class="yb-postcredits-cue yb-encore-cue yb-reveal" id="ybCloverCue">
+                    <span class="yb-pc-divider yb-encore-divider" aria-hidden="true"></span>
+                    <a href="#act-clover" class="yb-pc-btn yb-encore-btn" id="ybCloverCueLink">
+                        <span class="yb-pc-icon" aria-hidden="true">🍀</span>
+                        <span id="ybCloverCueText">等一下…… 2026.12.25 今晚还为你藏着第二份贴身守护彩蛋</span>
+                        <span class="yb-pc-arrow" aria-hidden="true">↓</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 片尾双彩蛋 II · 米兰星夜的幸运珠宝匣（玫瑰金 × 白贝母四叶草项链） ==================== -->
+        <section class="yb-act yb-clover-act" id="act-clover" data-mood="christmas" data-mood-label="片尾彩蛋 II · 幸运珠宝匣">
+            <div class="yb-container">
+                <header class="yb-section-head yb-reveal">
+                    <p class="yb-kicker yb-clover-kicker" id="ybCloverKicker">2026.12.25 · ENCORE POST-CREDITS · MILAN 1975</p>
+                    <h2 class="yb-section-title yb-clover-title" id="ybCloverTitle">米兰星夜的幸运珠宝匣</h2>
+                    <p class="yb-section-lead" id="ybCloverSubtitle">包袋陪你去闯更辽阔的世界；这一份玫瑰金与白贝母的微光，只想贴近你的心跳，护你来年平安顺遂。</p>
+                </header>
+
+                <div class="yb-clover-showcase yb-reveal" id="ybCloverShowcase" data-lit="0" data-state="sealed">
+                    <!-- 珠宝匣独立星尘与珍珠微光画布 -->
+                    <canvas class="yb-clover-canvas" id="ybCloverCanvas" aria-hidden="true"></canvas>
+
+                    <!-- 顶部玫瑰金流苏细链与白贝母星芒挂饰 -->
+                    <div class="yb-clover-drape" aria-hidden="true">
+                        <svg class="yb-drape-svg" viewBox="0 0 960 72" preserveAspectRatio="none">
+                            <defs>
+                                <linearGradient id="roseChainGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="rgba(232,168,152,0.12)"/>
+                                    <stop offset="30%" stop-color="rgba(255,222,208,0.68)"/>
+                                    <stop offset="50%" stop-color="rgba(255,244,238,0.88)"/>
+                                    <stop offset="70%" stop-color="rgba(255,222,208,0.68)"/>
+                                    <stop offset="100%" stop-color="rgba(232,168,152,0.12)"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M0 12 Q240 54 480 26 Q720 54 960 12" fill="none" stroke="url(#roseChainGrad)" stroke-width="1.6"/>
+                            <path d="M0 16 Q240 60 480 34 Q720 60 960 16" fill="none" stroke="rgba(244,196,184,0.28)" stroke-width="1" stroke-dasharray="3 7"/>
+                            <circle cx="240" cy="39" r="3.2" fill="#fff6f2"/>
+                            <circle cx="480" cy="26" r="4.2" fill="#fffaf6" stroke="#e8a898" stroke-width="1.2"/>
+                            <circle cx="720" cy="39" r="3.2" fill="#fff6f2"/>
+                        </svg>
+                        <div class="yb-pearl-lights">
+                            <i class="yb-pearl-bulb" style="--fx:14%;--fy:24px;--fd:0s"></i>
+                            <i class="yb-pearl-bulb" style="--fx:28%;--fy:40px;--fd:0.5s"></i>
+                            <i class="yb-pearl-bulb" style="--fx:42%;--fy:32px;--fd:1.0s"></i>
+                            <i class="yb-pearl-bulb" style="--fx:50%;--fy:26px;--fd:0.25s"></i>
+                            <i class="yb-pearl-bulb" style="--fx:58%;--fy:32px;--fd:0.75s"></i>
+                            <i class="yb-pearl-bulb" style="--fx:72%;--fy:40px;--fd:0.4s"></i>
+                            <i class="yb-pearl-bulb" style="--fx:86%;--fy:24px;--fd:0.9s"></i>
+                        </div>
+                    </div>
+
+                    <!-- 米兰高定珠宝橱窗细框 -->
+                    <div class="yb-clover-frame" aria-hidden="true">
+                        <span class="yb-clover-crest">VIA MONTENAPOLEONE · MILAN · 1975</span>
+                    </div>
+
+                    <!-- 阶段一与二：4 枚摇曳珍珠母贝幸运叶签 + 午夜黑曜丝绒珠宝匣与四叶草魔扣 -->
+                    <div class="yb-clover-sealed-stage" id="ybCloverSealedStage">
+                        <div class="yb-clover-tags" id="ybCloverTags" role="group" aria-label="四叶草项链线索叶签"></div>
+
+                        <div class="yb-clover-clue-panel" id="ybCloverCluePanel" aria-live="polite">
+                            <div class="yb-clover-clue-top">
+                                <span class="yb-clover-clue-eyebrow" id="ybCloverClueEyebrow">LUCKY PETALS · 0 / 4</span>
+                                <div class="yb-clover-clue-dots" id="ybCloverClueDots" aria-hidden="true">
+                                    <i></i><i></i><i></i><i></i>
+                                </div>
+                            </div>
+                            <p class="yb-clover-clue-text" id="ybCloverClueText">轻点上方 4 枚珍珠母贝幸运叶签，逐片点亮珠宝匣上的四叶草花瓣。</p>
+                        </div>
+
+                        <div class="yb-clover-gift-stage">
+                            <div class="yb-clover-box" id="ybCloverBox">
+                                <div class="yb-clover-box-glow" aria-hidden="true"></div>
+                                <div class="yb-clover-box-lid" aria-hidden="true">
+                                    <span class="yb-clover-lid-trim"></span>
+                                </div>
+                                <div class="yb-clover-box-body" aria-hidden="true">
+                                    <span class="yb-clover-box-satin"></span>
+                                </div>
+
+                                <!-- 立体玫瑰金 × 白珍珠母贝四叶草锁扣（4 片花瓣随 4 枚叶签逐一点亮！） -->
+                                <button type="button" class="yb-clover-clasp" id="ybCloverClaspBtn" aria-label="轻点旋转玫瑰金白贝母四叶草锁扣开启珠宝匣" data-cursor="轻启">
+                                    <span class="yb-clover-clasp-halo" aria-hidden="true"></span>
+                                    <svg class="yb-clover-svg" viewBox="0 0 140 140" aria-hidden="true">
+                                        <defs>
+                                            <linearGradient id="rgMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                <stop offset="0%" stop-color="#fff0e8"/>
+                                                <stop offset="30%" stop-color="#eab0a0"/>
+                                                <stop offset="68%" stop-color="#bc7467"/>
+                                                <stop offset="100%" stop-color="#f7cfc2"/>
+                                            </linearGradient>
+                                            <radialGradient id="obsidianPlate" cx="38%" cy="32%" r="72%">
+                                                <stop offset="0%" stop-color="#221e32"/>
+                                                <stop offset="66%" stop-color="#110f1d"/>
+                                                <stop offset="100%" stop-color="#08070f"/>
+                                            </radialGradient>
+                                            <radialGradient id="mopGlow" cx="34%" cy="28%" r="75%">
+                                                <stop offset="0%" stop-color="#ffffff"/>
+                                                <stop offset="38%" stop-color="#fbf2f5"/>
+                                                <stop offset="72%" stop-color="#e8eff6"/>
+                                                <stop offset="100%" stop-color="#f3ddd6"/>
+                                            </radialGradient>
+                                            <radialGradient id="mopDim" cx="35%" cy="30%" r="75%">
+                                                <stop offset="0%" stop-color="#3a3142"/>
+                                                <stop offset="100%" stop-color="#1d1826"/>
+                                            </radialGradient>
+                                        </defs>
+                                        <!-- 外环玫瑰金镶边与珠粒压纹 -->
+                                        <circle cx="70" cy="70" r="62" fill="url(#obsidianPlate)" stroke="url(#rgMetal)" stroke-width="2.6"/>
+                                        <circle cx="70" cy="70" r="54" fill="none" stroke="rgba(247,207,194,0.36)" stroke-width="1" stroke-dasharray="2.5 4"/>
+                                        <!-- 四片独立可点亮的立体心形白贝母花瓣 -->
+                                        <g class="yb-clover-petals-group">
+                                            <path id="ybPetal0" class="yb-clover-petal" d="M70 67 C60 54, 48 40, 56 27 C62 18, 70 25, 70 33 C70 25, 78 18, 84 27 C92 40, 80 54, 70 67 Z" fill="url(#mopDim)" stroke="url(#rgMetal)" stroke-width="2.4" stroke-linejoin="round"/>
+                                            <path id="ybPetal1" class="yb-clover-petal" d="M73 70 C86 60, 100 48, 113 56 C122 62, 115 70, 107 70 C115 70, 122 78, 113 84 C100 92, 86 80, 73 70 Z" fill="url(#mopDim)" stroke="url(#rgMetal)" stroke-width="2.4" stroke-linejoin="round"/>
+                                            <path id="ybPetal2" class="yb-clover-petal" d="M70 73 C80 86, 92 100, 84 113 C78 122, 70 115, 70 107 C70 115, 62 122, 56 113 C48 100, 60 86, 70 73 Z" fill="url(#mopDim)" stroke="url(#rgMetal)" stroke-width="2.4" stroke-linejoin="round"/>
+                                            <path id="ybPetal3" class="yb-clover-petal" d="M67 70 C54 80, 40 92, 27 84 C18 78, 25 70, 33 70 C25 70, 18 62, 27 56 C40 48, 54 60, 67 70 Z" fill="url(#mopDim)" stroke="url(#rgMetal)" stroke-width="2.4" stroke-linejoin="round"/>
+                                            <!-- 中心玫瑰金星钻花蕊 -->
+                                            <circle cx="70" cy="70" r="8.2" fill="url(#rgMetal)"/>
+                                            <circle cx="70" cy="70" r="3.6" fill="#fffaf7"/>
+                                        </g>
+                                    </svg>
+                                </button>
+                            </div>
+                            <p class="yb-clover-box-hint" id="ybCloverBoxHint">先逐一点亮 4 枚珍珠母贝叶签，再轻点中央玫瑰金四叶草打开珠宝匣</p>
+                        </div>
+                    </div>
+
+                    <!-- 阶段三：星尘勾勒锁骨四叶草项链 + 玫瑰金现实破壁贺卡 -->
+                    <div class="yb-clover-reveal-stage" id="ybCloverRevealStage" hidden>
+                        <div class="yb-clover-stardust-window" aria-label="星尘勾勒的玫瑰金白贝母四叶草锁骨链">
+                            <span class="yb-clover-stardust-badge">✦ MOTHER-OF-PEARL CLOVER · MILAN 1975 ✦</span>
+                        </div>
+
+                        <div class="yb-clover-reveal-card" id="ybCloverRevealCard">
+                            <p class="yb-clover-reveal-kicker" id="ybCloverRevealKicker">PEACE &amp; FORTUNE · MY DEAREST</p>
+                            <p class="yb-clover-reveal-lead" id="ybCloverRevealLead">星尘能画出四叶草与白贝母的微光，却替不了我亲手为你戴在颈间的温度。</p>
+                            <div class="yb-clover-real-cue">
+                                <span class="yb-cue-star" aria-hidden="true">✦</span>
+                                <strong id="ybCloverRevealCue">现在，把头发轻轻撩开，让我亲手为你戴上</strong>
+                                <span class="yb-cue-star" aria-hidden="true">✦</span>
+                            </div>
+                            <p class="yb-clover-reveal-sub" id="ybCloverRevealSub">愿我最爱的蕊蕊，来年平安顺遂，岁岁常安 · 2026.12.25</p>
+
+                            <div class="yb-xmas-actions">
+                                <button type="button" class="yb-pill-btn yb-clover-action-btn" id="ybCloverReplayBtn">✦ 再看一次星尘项链</button>
+                                <button type="button" class="yb-ghost-btn yb-clover-reset-btn" id="ybCloverResetBtn">重新合上珠宝匣</button>
                             </div>
                         </div>
                     </div>

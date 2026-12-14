@@ -32,6 +32,9 @@ const MIME = {
     ".bmp": "image/bmp",
     ".svg": "image/svg+xml",
     ".mp3": "audio/mpeg",
+    ".mp4": "video/mp4",
+    ".webm": "video/webm",
+    ".vtt": "text/vtt; charset=utf-8",
     ".ico": "image/x-icon"
 };
 
@@ -250,7 +253,40 @@ function serveStatic(req, res, pathname) {
             return;
         }
         const type = MIME[path.extname(filePath).toLowerCase()] || "application/octet-stream";
-        res.writeHead(200, { "Content-Type": type, "Cache-Control": "no-cache" });
+        const total = stat.size;
+        const range = req.headers.range;
+        if (range) {
+            const match = /^bytes=(\d*)-(\d*)$/.exec(String(range).trim());
+            if (!match) {
+                res.writeHead(416, { "Content-Range": "bytes */" + total });
+                res.end();
+                return;
+            }
+            const start = match[1] ? parseInt(match[1], 10) : Math.max(0, total - parseInt(match[2], 10));
+            const end = match[2] ? Math.min(total - 1, parseInt(match[2], 10)) : total - 1;
+            if (isNaN(start) || isNaN(end) || start > end || start >= total) {
+                res.writeHead(416, { "Content-Range": "bytes */" + total });
+                res.end();
+                return;
+            }
+            res.writeHead(206, {
+                "Content-Type": type,
+                "Content-Range": `bytes ${start}-${end}/${total}`,
+                "Accept-Ranges": "bytes",
+                "Content-Length": end - start + 1,
+                "Cache-Control": "no-cache"
+            });
+            if (req.method === "HEAD") { res.end(); return; }
+            fs.createReadStream(filePath, { start, end }).pipe(res);
+            return;
+        }
+        res.writeHead(200, {
+            "Content-Type": type,
+            "Content-Length": total,
+            "Accept-Ranges": "bytes",
+            "Cache-Control": "no-cache"
+        });
+        if (req.method === "HEAD") { res.end(); return; }
         fs.createReadStream(filePath).pipe(res);
     });
 }

@@ -865,8 +865,8 @@ const CONFIG = {
   },
   "yearbook": {
     "year": 2026,
-    "title": "2026 · 我们的年度报告",
-    "subtitle": "从顾村公园的第一张照片，到跨年夜的最后一句晚安",
+    "title": "从顾村公园开始的日子",
+    "subtitle": "从 02.28 的第一场樱花，到跨年夜的最后一句晚安",
     "openButton": "点一下，开始放映",
     "intro": [
       "2026 年，我们把别人的好几年，过成了自己的一个四季。",
@@ -1303,6 +1303,47 @@ const CONFIG = {
       "revealLead": "网页里的星尘只能勾勒出它的轮廓，真正沉甸甸的那一份，此刻就在你身边。",
       "revealCue": "现在，请把视线从屏幕移开，抬头看向我",
       "revealSub": "圣诞快乐，蕊蕊 · 2026.12.25"
+    },
+    "cloverGift": {
+      "enabled": true,
+      "dateLabel": "2026.12.25 · ENCORE POST-CREDITS · MILAN 1975",
+      "teaser": "等一下…… 2026.12.25 今晚还为你藏着第二份贴身守护彩蛋",
+      "title": "米兰星夜的幸运珠宝匣",
+      "subtitle": "包袋陪你去闯更辽阔的世界；这一份玫瑰金与白贝母的微光，只想贴近你的心跳，护你来年平安顺遂。",
+      "clues": [
+        {
+          "id": "milan",
+          "roman": "I",
+          "tagTitle": "1975 · 米兰飞翼",
+          "eyebrow": "CLUE 01 · MILANESE WINGS",
+          "text": "它来自 1975 年的米兰星夜，带着一对温柔展翅的飞翼，替我守护你往后每一次自由奔赴。"
+        },
+        {
+          "id": "clover",
+          "roman": "II",
+          "tagTitle": "四叶 · 白贝母光",
+          "eyebrow": "CLUE 02 · MOTHER OF PEARL",
+          "text": "十万株三叶草里才藏着一株四叶草——玫瑰金细框嵌着柔润白贝母，四片花瓣写着平安、顺遂、幸运与偏爱。"
+        },
+        {
+          "id": "collarbone",
+          "roman": "III",
+          "tagTitle": "锁骨 · 贴近心跳",
+          "eyebrow": "CLUE 03 · CLOSE TO YOUR HEART",
+          "text": "包袋陪你昂首走向新舞台，而这一份，只想静静落在你锁骨与心跳最近的地方，代我日夜陪伴。"
+        },
+        {
+          "id": "blessing",
+          "roman": "IV",
+          "tagTitle": "2027 · 平安顺遂",
+          "eyebrow": "CLUE 04 · PEACE & FORTUNE",
+          "text": "新的一年，我不求你时刻光芒万丈，只愿这份贴身幸运护你岁岁平安、事事顺遂、所念皆如愿。"
+        }
+      ],
+      "revealKicker": "PEACE & FORTUNE · MY DEAREST",
+      "revealLead": "星尘能画出四叶草与白贝母的微光，却替不了我亲手为你戴在颈间的温度。",
+      "revealCue": "现在，把头发轻轻撩开，让我亲手为你戴上",
+      "revealSub": "愿我最爱的蕊蕊，来年平安顺遂，岁岁常安 · 2026.12.25"
     },
     "autoSeconds": 9
   },

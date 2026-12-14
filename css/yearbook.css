@@ -230,9 +230,9 @@ img {
     padding: 0 13px;
     border-radius: 999px;
     border: 1px solid var(--glass-border);
-    background: rgba(10, 9, 18, 0.62);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    /* 悬浮于 WebGL 星空之上的固定顶栏改用高通透深丝绒玻璃，避免每帧强制回读 GPU 帧缓冲模糊 */
+    background: rgba(12, 10, 22, 0.78);
+    box-shadow: inset 0 1px 0 rgba(255, 240, 206, 0.08);
     font-size: 12px;
     letter-spacing: 0.08em;
     color: var(--ink-soft);
@@ -501,41 +501,47 @@ img {
 
 .yb-prologue-orbit {
     position: absolute;
-    width: min(760px, 128vw);
+    width: min(740px, 122vw);
     aspect-ratio: 1;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
     pointer-events: none;
-    opacity: 0.5;
-}
-
-.yb-orbit-svg {
-    width: 100%;
-    height: 100%;
-    fill: none;
+    opacity: 0.52;
+    contain: strict;
 }
 
 .orbit-ring {
-    stroke: rgba(230, 198, 130, 0.16);
-    stroke-width: 0.8;
-    transform-origin: center;
+    position: absolute;
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    will-change: transform;
 }
 
 .orbit-ring-1 {
-    stroke-dasharray: 4 10;
+    width: 80%;
+    height: 80%;
+    margin: -40% 0 0 -40%;
+    border: 1px dashed rgba(230, 198, 130, 0.20);
     animation: orbitSpin 85s linear infinite;
 }
 
 .orbit-ring-2 {
-    stroke: rgba(242, 168, 188, 0.14);
-    stroke-dasharray: 120 26 12 26;
+    width: 62%;
+    height: 62%;
+    margin: -31% 0 0 -31%;
+    border: 1px solid rgba(242, 168, 188, 0.16);
+    border-top-color: rgba(242, 168, 188, 0.34);
+    border-left-color: transparent;
     animation: orbitSpin 56s linear infinite reverse;
 }
 
 .orbit-ring-3 {
-    stroke: rgba(230, 198, 130, 0.08);
-    stroke-dasharray: 2 14;
+    width: 96%;
+    height: 96%;
+    margin: -48% 0 0 -48%;
+    border: 1px dotted rgba(230, 198, 130, 0.14);
     animation: orbitSpin 120s linear infinite;
 }
 
@@ -547,31 +553,48 @@ img {
 .yb-prologue-inner {
     position: relative;
     z-index: 2;
-    max-width: 760px;
+    max-width: 820px;
     display: flex;
     flex-direction: column;
     align-items: center;
 }
 
-.yb-year-hero {
-    position: relative;
-    margin: 0.1rem 0 0.35rem;
-}
-
-.yb-year-num {
-    display: block;
+/* 方案 A：退居幕后的轻盈星光年份水印，不与诗句抢戏 */
+.yb-year-watermark {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    transform: translate(-50%, -62%);
     font-family: var(--latin);
-    font-size: clamp(5.2rem, 19vw, 11.5rem);
+    font-size: clamp(7.4rem, 23vw, 15.5rem);
     font-weight: 500;
-    line-height: 0.86;
-    letter-spacing: 0.06em;
-    background: linear-gradient(125deg, #fff9ea 0%, #e6c682 32%, #f4b2c4 56%, #fff7e2 76%, #d9ad5e 100%);
-    background-size: 220% 220%;
+    line-height: 0.85;
+    letter-spacing: 0.1em;
+    background: linear-gradient(125deg, rgba(255, 248, 230, 0.16) 0%, rgba(236, 198, 126, 0.14) 45%, rgba(244, 174, 196, 0.12) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    animation: goldShimmer 9s ease-in-out infinite;
-    filter: drop-shadow(0 10px 44px rgba(230, 198, 130, 0.24));
+    pointer-events: none;
+    user-select: none;
+    z-index: -1;
+}
+
+.yb-hero-dedication {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 1.5rem;
+}
+
+.yb-hero-dedication em {
+    font-style: normal;
+}
+
+.yb-ded-line {
+    display: inline-block;
+    width: clamp(22px, 4.5vw, 48px);
+    height: 1px;
+    background: linear-gradient(90deg, rgba(230, 198, 130, 0), rgba(230, 198, 130, 0.52), rgba(230, 198, 130, 0));
 }
 
 @keyframes goldShimmer {
@@ -579,78 +602,129 @@ img {
     50%      { background-position: 100% 50%; }
 }
 
-.yb-hero-title {
-    margin: 0.5rem 0 0;
+/* 流动情书扉页主标题：将实时跳动的天数编织进诗行 */
+.yb-hero-title.yb-hero-poem {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
     font-family: var(--serif);
-    font-size: clamp(1.35rem, 3.6vw, 2.2rem);
-    font-weight: 600;
-    letter-spacing: 0.2em;
-    color: var(--ink);
+    font-size: clamp(1.7rem, 4.4vw, 3.05rem);
+    font-weight: 500;
+    line-height: 1.48;
+    letter-spacing: 0.15em;
+    color: #fcf5e8;
+    text-shadow: 0 8px 34px rgba(0, 0, 0, 0.56);
 }
 
-.yb-hero-sub {
-    margin: 0.9rem 0 0;
-    max-width: 32rem;
-    font-family: var(--serif);
-    font-size: clamp(0.88rem, 1.6vw, 1.02rem);
-    line-height: 1.9;
-    letter-spacing: 0.08em;
-    color: var(--ink-dim);
-    text-wrap: balance;
+.yb-poem-line {
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: center;
+    flex-wrap: wrap;
 }
 
-/* 实时相爱时钟 */
-.yb-love-clock {
-    margin-top: 1.6rem;
-    padding: 0.65rem 1.4rem;
-    border-radius: 999px;
-    border: 1px solid rgba(230, 198, 130, 0.24);
-    background: rgba(14, 12, 22, 0.52);
-    backdrop-filter: blur(12px);
+.yb-poem-days-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    margin: 0 0.2em 0 0.14em;
+    vertical-align: -0.04em;
+}
+
+.yb-poem-days {
+    position: relative;
+    z-index: 1;
+    font-family: var(--latin);
+    font-size: clamp(2.9rem, 7.6vw, 5.15rem);
+    font-weight: 500;
+    line-height: 0.92;
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(125deg, #fffaf0 0%, #f0cd80 30%, #f7b6c8 56%, #fff7e2 78%, #d9ad5e 100%);
+    background-size: 220% 220%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: goldShimmer 9s ease-in-out infinite;
+}
+
+.yb-poem-days-glow {
+    position: absolute;
+    left: 50%;
+    top: 52%;
+    width: 155%;
+    height: 120%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(ellipse, rgba(242, 198, 122, 0.22) 0%, rgba(242, 168, 188, 0.10) 46%, rgba(242, 198, 122, 0) 72%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* 去重胶囊：轻盈星尘细字实时续写时分秒 */
+.yb-love-clock.yb-love-whisper {
+    margin-top: 1.55rem;
+    padding: 0.35rem 0.6rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     display: inline-flex;
     align-items: baseline;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0.65rem;
+    gap: 0.32rem 0.42rem;
+    max-width: 40rem;
+    font-family: var(--serif);
+    font-size: clamp(0.84rem, 1.5vw, 0.98rem);
+    line-height: 1.85;
+    letter-spacing: 0.08em;
+    color: rgba(242, 232, 214, 0.74);
 }
 
-.yb-clock-prefix {
-    font-family: var(--serif);
-    font-size: 0.78rem;
-    letter-spacing: 0.14em;
-    color: var(--ink-dim);
+.yb-whisper-tail {
+    color: rgba(238, 214, 168, 0.78);
 }
 
 .yb-clock-units {
     display: inline-flex;
     align-items: baseline;
-    gap: 0.25rem;
+    gap: 0.22rem;
     font-variant-numeric: tabular-nums;
 }
 
 .yb-clock-units b {
     font-family: var(--latin);
-    font-size: clamp(1.15rem, 2.6vw, 1.55rem);
-    font-weight: 600;
+    font-size: clamp(1rem, 1.9vw, 1.2rem);
+    font-weight: 500;
     color: var(--gold-bright);
 }
 
 .yb-clock-units i {
     font-style: normal;
-    font-size: 0.7rem;
+    font-size: 0.76rem;
     margin-left: 2px;
-    color: var(--ink-dim);
+    color: rgba(240, 226, 200, 0.72);
 }
 
 .yb-clock-sep {
     font-style: normal;
-    color: rgba(230, 198, 130, 0.45);
-    margin: 0 2px;
+    color: rgba(230, 198, 130, 0.42);
+    margin: 0 1px;
+}
+
+.yb-enter-inner em {
+    font-style: normal;
+    font-family: var(--latin);
+    font-size: 1.08em;
+    color: #ffe4a6;
 }
 
 /* 磁吸流光开启按钮 */
 .yb-enter-wrap {
-    margin-top: 2.1rem;
+    margin-top: 2.35rem;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -6796,6 +6870,583 @@ img {
     margin-top: 4rem;
 }
 
+/* ==================== 片尾双彩蛋 II · 米兰星夜的幸运珠宝匣（玫瑰金 × 白珍珠母贝） ==================== */
+.yb-rail-dot-clover span {
+    background: rgba(242, 188, 178, 0.45);
+}
+
+.yb-rail-dot-clover.is-active span {
+    background: #fff2ec;
+    box-shadow: 0 0 12px rgba(242, 184, 172, 0.9);
+}
+
+.yb-encore-cue {
+    margin-top: 3rem;
+}
+
+.yb-encore-divider {
+    background: linear-gradient(180deg, rgba(242, 184, 172, 0), rgba(242, 184, 172, 0.52));
+}
+
+.yb-encore-btn {
+    border-color: rgba(242, 184, 172, 0.48) !important;
+    background: linear-gradient(135deg, rgba(28, 22, 36, 0.84), rgba(18, 14, 28, 0.92)) !important;
+    color: #ffe8de !important;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.52), 0 0 28px rgba(238, 176, 164, 0.16) !important;
+}
+
+.yb-encore-btn:hover {
+    border-color: rgba(255, 222, 210, 0.82) !important;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.62), 0 0 40px rgba(242, 184, 172, 0.34) !important;
+}
+
+.yb-clover-act {
+    position: relative;
+    padding-top: clamp(4.5rem, 10vh, 7.5rem);
+    padding-bottom: clamp(3rem, 7vh, 5rem);
+}
+
+.yb-clover-kicker {
+    color: #f4c2b6;
+}
+
+.yb-clover-title {
+    background: linear-gradient(125deg, #fffaf8 0%, #f6cfc2 38%, #e4a498 70%, #fff6f2 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.yb-clover-showcase {
+    position: relative;
+    max-width: 920px;
+    margin: 0 auto;
+    padding: clamp(4.2rem, 8vw, 5.6rem) clamp(1.2rem, 3.6vw, 2.8rem) clamp(2rem, 4.5vw, 3.2rem);
+    border-radius: 28px;
+    border: 1px solid rgba(238, 182, 170, 0.36);
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(248, 212, 202, 0.15), transparent 56%),
+        radial-gradient(ellipse at 50% 100%, rgba(168, 128, 152, 0.14), transparent 58%),
+        linear-gradient(168deg, rgba(16, 14, 28, 0.94) 0%, rgba(9, 8, 18, 0.98) 100%);
+    box-shadow:
+        0 42px 110px rgba(0, 0, 0, 0.78),
+        0 0 84px rgba(236, 174, 162, 0.12),
+        inset 0 1px 0 rgba(255, 238, 232, 0.24),
+        inset 0 0 0 10px rgba(244, 198, 188, 0.035);
+    overflow: hidden;
+    transition: border-color 0.6s ease, box-shadow 0.6s ease;
+}
+
+.yb-clover-showcase[data-lit="4"] {
+    border-color: rgba(248, 206, 194, 0.62);
+    box-shadow:
+        0 44px 120px rgba(0, 0, 0, 0.84),
+        0 0 100px rgba(242, 188, 176, 0.22),
+        inset 0 1px 0 rgba(255, 242, 238, 0.34);
+}
+
+.yb-clover-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.yb-clover-drape {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 76px;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.yb-drape-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.yb-pearl-lights {
+    position: absolute;
+    inset: 0;
+}
+
+.yb-pearl-bulb {
+    position: absolute;
+    left: var(--fx);
+    top: var(--fy);
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 0%, #f8dad0 55%, rgba(234, 168, 152, 0) 100%);
+    box-shadow: 0 0 14px rgba(255, 232, 224, 0.86);
+    animation: pearlBulbPulse 3.1s ease-in-out var(--fd) infinite;
+}
+
+@keyframes pearlBulbPulse {
+    0%, 100% { opacity: 0.45; transform: scale(0.86); }
+    50%      { opacity: 1; transform: scale(1.22); }
+}
+
+.yb-clover-frame {
+    position: absolute;
+    inset: 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(240, 188, 176, 0.16);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.yb-clover-crest {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--latin);
+    font-size: 0.64rem;
+    letter-spacing: 0.28em;
+    color: rgba(246, 208, 198, 0.68);
+    white-space: nowrap;
+}
+
+.yb-clover-sealed-stage,
+.yb-clover-reveal-stage {
+    position: relative;
+    z-index: 3;
+}
+
+/* 4 枚悬垂珍珠母贝 × 玫瑰金幸运叶签 */
+.yb-clover-tags {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(10px, 2vw, 18px);
+    max-width: 780px;
+    margin: 0 auto 1.55rem;
+}
+
+.yb-clover-tag-btn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    transform-origin: top center;
+    animation: cloverTagSway 5.4s ease-in-out var(--sway-delay, 0s) infinite;
+}
+
+@keyframes cloverTagSway {
+    0%, 100% { transform: rotate(-1.3deg); }
+    50%      { transform: rotate(1.3deg); }
+}
+
+.yb-clover-tag-chain {
+    width: 1.5px;
+    height: 24px;
+    background: linear-gradient(180deg, rgba(244, 194, 182, 0.25), rgba(244, 194, 182, 0.85));
+}
+
+.yb-clover-tag-body {
+    position: relative;
+    width: 100%;
+    padding: 1.15rem 0.65rem 0.95rem;
+    border-radius: 16px;
+    border: 1px solid rgba(238, 182, 170, 0.32);
+    background:
+        radial-gradient(circle at 50% 0%, rgba(255, 240, 236, 0.08), transparent 62%),
+        linear-gradient(160deg, rgba(28, 24, 42, 0.92), rgba(14, 12, 24, 0.96));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.42rem;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 236, 230, 0.16);
+    transition: transform 0.3s var(--ease-out), border-color 0.3s ease, background 0.35s ease, box-shadow 0.35s ease;
+}
+
+.yb-clover-tag-btn:hover .yb-clover-tag-body {
+    transform: translateY(-3px);
+    border-color: rgba(248, 206, 196, 0.68);
+}
+
+.yb-clover-tag-btn.is-lit .yb-clover-tag-body {
+    border-color: rgba(255, 224, 214, 0.82);
+    background:
+        radial-gradient(circle at 35% 22%, rgba(255, 252, 250, 0.26), transparent 58%),
+        linear-gradient(155deg, rgba(64, 46, 58, 0.90) 0%, rgba(30, 22, 38, 0.95) 100%);
+    box-shadow:
+        0 14px 34px rgba(0, 0, 0, 0.52),
+        0 0 26px rgba(248, 202, 190, 0.28),
+        inset 0 1px 0 rgba(255, 246, 242, 0.45);
+}
+
+.yb-clover-tag-medallion {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(242, 188, 176, 0.44);
+    background: radial-gradient(circle at 35% 30%, rgba(255, 248, 244, 0.14), rgba(14, 12, 24, 0.85));
+    color: #f4c2b6;
+    font-size: 0.95rem;
+    transition: all 0.35s ease;
+}
+
+.yb-clover-tag-btn.is-lit .yb-clover-tag-medallion {
+    border-color: #fff2ec;
+    background: radial-gradient(circle at 34% 28%, #ffffff 0%, #f8edf2 46%, #e7eef6 82%, #f0d6ce 100%);
+    color: #8c4b42;
+    box-shadow: 0 0 18px rgba(255, 242, 236, 0.56);
+}
+
+.yb-clover-tag-roman {
+    font-family: var(--latin);
+    font-size: 0.66rem;
+    letter-spacing: 0.22em;
+    color: rgba(244, 198, 188, 0.72);
+}
+
+.yb-clover-tag-title {
+    font-family: var(--serif);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: #fff3ee;
+    text-align: center;
+}
+
+.yb-clover-tag-state {
+    font-size: 0.64rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(244, 198, 188, 0.24);
+    color: rgba(244, 214, 206, 0.72);
+    letter-spacing: 0.08em;
+}
+
+.yb-clover-tag-btn.is-lit .yb-clover-tag-state {
+    border-color: rgba(255, 232, 224, 0.56);
+    background: rgba(255, 238, 232, 0.14);
+    color: #fff7f4;
+}
+
+/* 线索叙事玻璃板 */
+.yb-clover-clue-panel {
+    max-width: 680px;
+    margin: 0 auto 2rem;
+    padding: 1.2rem 1.45rem;
+    border-radius: 18px;
+    border: 1px solid rgba(240, 186, 174, 0.28);
+    background: rgba(18, 15, 30, 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: inset 0 1px 0 rgba(255, 240, 235, 0.16);
+}
+
+.yb-clover-clue-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 0.55rem;
+}
+
+.yb-clover-clue-eyebrow {
+    font-family: var(--latin);
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    color: #f5c6ba;
+}
+
+.yb-clover-clue-dots {
+    display: inline-flex;
+    gap: 7px;
+}
+
+.yb-clover-clue-dots i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(244, 198, 188, 0.22);
+    border: 1px solid rgba(244, 198, 188, 0.42);
+    transition: all 0.35s ease;
+}
+
+.yb-clover-clue-dots i.is-lit {
+    background: #fff7f4;
+    border-color: #f6c4b6;
+    box-shadow: 0 0 12px rgba(255, 234, 226, 0.85);
+}
+
+.yb-clover-clue-text {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 0.96rem;
+    line-height: 1.9;
+    color: #fbf0ec;
+}
+
+/* 午夜黑曜丝绒珠宝匣 + 立体玫瑰金白贝母四叶草锁扣 */
+.yb-clover-gift-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.15rem;
+}
+
+.yb-clover-box {
+    position: relative;
+    width: min(310px, 82vw);
+    height: 196px;
+    border-radius: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.yb-clover-box-glow {
+    position: absolute;
+    inset: -26px;
+    border-radius: 36px;
+    background: radial-gradient(circle, rgba(244, 194, 182, 0.24) 0%, rgba(255, 244, 240, 0.08) 44%, transparent 72%);
+    pointer-events: none;
+    opacity: 0.42;
+    transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+.yb-clover-showcase[data-lit="4"] .yb-clover-box-glow {
+    opacity: 0.95;
+    transform: scale(1.08);
+}
+
+.yb-clover-box-lid {
+    position: absolute;
+    top: 0;
+    left: -5px;
+    right: -5px;
+    height: 62px;
+    border-radius: 20px 20px 10px 10px;
+    border: 1.5px solid rgba(240, 186, 174, 0.52);
+    background: linear-gradient(160deg, #252038 0%, #151226 62%, #0e0c1b 100%);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 238, 232, 0.32);
+    z-index: 2;
+    transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+}
+
+.yb-clover-lid-trim {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 9px;
+    height: 1.5px;
+    background: linear-gradient(90deg, rgba(240, 186, 174, 0), rgba(248, 208, 196, 0.85), rgba(240, 186, 174, 0));
+}
+
+.yb-clover-box-body {
+    position: absolute;
+    top: 48px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 12px 12px 22px 22px;
+    border: 1.5px solid rgba(236, 180, 168, 0.42);
+    background:
+        radial-gradient(circle at 50% 25%, rgba(248, 212, 204, 0.12), transparent 64%),
+        linear-gradient(175deg, #1a172b 0%, #0d0b18 100%);
+    box-shadow: 0 26px 64px rgba(0, 0, 0, 0.72), inset 0 0 28px rgba(244, 198, 188, 0.08);
+    overflow: hidden;
+    z-index: 1;
+}
+
+.yb-clover-box-satin {
+    position: absolute;
+    inset: 10px;
+    border-radius: 14px;
+    border: 1px solid rgba(244, 198, 188, 0.16);
+}
+
+.yb-clover-box.is-unwrapping .yb-clover-box-lid {
+    transform: translateY(-44px) rotateX(22deg) scale(1.04);
+    opacity: 0;
+}
+
+.yb-clover-clasp {
+    position: relative;
+    z-index: 4;
+    width: 96px;
+    height: 96px;
+    margin-top: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    transition: transform 0.45s var(--ease-out);
+}
+
+.yb-clover-clasp:hover {
+    transform: scale(1.08);
+}
+
+.yb-clover-clasp-halo {
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+    border: 1px solid rgba(248, 206, 194, 0.42);
+    opacity: 0.45;
+    animation: cloverHaloPulse 2.8s ease-out infinite;
+    pointer-events: none;
+}
+
+.yb-clover-showcase[data-lit="4"] .yb-clover-clasp-halo {
+    border-color: rgba(255, 232, 224, 0.85);
+    opacity: 1;
+}
+
+@keyframes cloverHaloPulse {
+    0%   { transform: scale(0.92); opacity: 0.78; }
+    100% { transform: scale(1.28); opacity: 0; }
+}
+
+.yb-clover-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.56));
+}
+
+.yb-clover-petals-group {
+    transform-origin: 70px 70px;
+    transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.yb-clover-box.is-unwrapping .yb-clover-petals-group {
+    transform: rotate(180deg) scale(1.14);
+}
+
+.yb-clover-petal {
+    transition: fill 0.45s ease, opacity 0.45s ease;
+}
+
+.yb-clover-petal.is-lit {
+    fill: url(#mopGlow);
+}
+
+.yb-clover-box-hint {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 0.84rem;
+    letter-spacing: 0.08em;
+    color: rgba(248, 218, 208, 0.84);
+    text-align: center;
+}
+
+/* 阶段三：星尘项链取景窗 + 玫瑰金白贝母现实破壁卡片 */
+.yb-clover-stardust-window {
+    position: relative;
+    height: clamp(235px, 34vw, 315px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 10px;
+    pointer-events: none;
+}
+
+.yb-clover-stardust-badge {
+    font-family: var(--latin);
+    font-size: 0.64rem;
+    letter-spacing: 0.28em;
+    color: rgba(248, 214, 204, 0.72);
+}
+
+.yb-clover-reveal-card {
+    max-width: 660px;
+    margin: 0.4rem auto 0;
+    padding: clamp(1.5rem, 3.6vw, 2.3rem) clamp(1.2rem, 3.5vw, 2.4rem);
+    border-radius: 22px;
+    border: 1px solid rgba(244, 194, 182, 0.46);
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 238, 232, 0.14), transparent 62%),
+        linear-gradient(165deg, rgba(24, 19, 36, 0.88) 0%, rgba(12, 10, 22, 0.94) 100%);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    text-align: center;
+    box-shadow: 0 26px 70px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 240, 235, 0.26);
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.85s var(--ease-out), transform 0.85s var(--ease-out);
+}
+
+.yb-clover-reveal-card.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.yb-clover-reveal-kicker {
+    margin: 0 0 0.7rem;
+    font-family: var(--latin);
+    font-size: 0.74rem;
+    letter-spacing: 0.28em;
+    color: #f4c2b6;
+}
+
+.yb-clover-reveal-lead {
+    margin: 0 0 1.2rem;
+    font-family: var(--serif);
+    font-size: clamp(0.95rem, 1.9vw, 1.08rem);
+    line-height: 1.95;
+    color: rgba(252, 240, 236, 0.9);
+}
+
+.yb-clover-real-cue {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0.9rem 1.55rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 224, 214, 0.68);
+    background: linear-gradient(135deg, rgba(244, 186, 174, 0.24), rgba(255, 244, 240, 0.12));
+    color: #fff6f2;
+    font-family: var(--serif);
+    font-size: clamp(0.98rem, 2.2vw, 1.18rem);
+    letter-spacing: 0.08em;
+    box-shadow: 0 10px 34px rgba(232, 162, 150, 0.24), inset 0 1px 0 rgba(255, 248, 245, 0.38);
+    animation: cloverCueBreath 3.2s ease-in-out infinite;
+}
+
+@keyframes cloverCueBreath {
+    0%, 100% { box-shadow: 0 10px 30px rgba(232, 162, 150, 0.22), inset 0 1px 0 rgba(255, 248, 245, 0.34); }
+    50%      { box-shadow: 0 14px 44px rgba(248, 198, 188, 0.42), inset 0 1px 0 rgba(255, 250, 248, 0.56); }
+}
+
+.yb-clover-reveal-sub {
+    margin: 1.15rem 0 0;
+    font-family: var(--serif);
+    font-size: 0.86rem;
+    letter-spacing: 0.14em;
+    color: rgba(246, 208, 198, 0.84);
+}
+
+.yb-clover-action-btn {
+    border-color: rgba(244, 194, 182, 0.48);
+    color: #ffe8de;
+    background: rgba(34, 24, 42, 0.78);
+}
+
+.yb-clover-reset-btn {
+    height: 36px;
+    padding: 0 14px;
+    font-size: 0.78rem;
+}
+
 /* ==================== 论文致谢全屏剧场聚光灯弹窗 ==================== */
 .yb-spotlight-modal {
     position: fixed;
@@ -7034,12 +7685,13 @@ img {
 
     /* 序幕手机端精排 */
     .yb-prologue { padding: 4.8rem 16px 3.6rem; }
-    .yb-year-num { font-size: clamp(4.6rem, 23vw, 6.4rem); }
-    .yb-hero-title { font-size: clamp(1.18rem, 5.4vw, 1.55rem); letter-spacing: 0.12em; }
-    .yb-hero-sub { font-size: 0.86rem; }
-    .yb-love-clock { padding: 0.5rem 0.9rem; gap: 0.4rem; }
-    .yb-clock-prefix { font-size: 0.72rem; }
-    .yb-clock-units b { font-size: 1.08rem; }
+    .yb-year-watermark { font-size: clamp(6rem, 30vw, 8.6rem); }
+    .yb-hero-dedication { gap: 8px; margin-bottom: 1.15rem; }
+    .yb-hero-title.yb-hero-poem { font-size: clamp(1.38rem, 6.2vw, 1.88rem); letter-spacing: 0.1em; }
+    .yb-poem-days { font-size: clamp(2.45rem, 11vw, 3.2rem); }
+    .yb-love-clock.yb-love-whisper { margin-top: 1.15rem; font-size: 0.78rem; gap: 0.22rem 0.34rem; }
+    .yb-clock-units b { font-size: 0.96rem; }
+    .yb-enter-wrap { margin-top: 1.8rem; }
     .yb-enter-inner { padding: 0.84rem 1.45rem; font-size: 0.86rem; letter-spacing: 0.1em; gap: 7px; }
     .yb-enter-meta { font-size: 0.7rem; letter-spacing: 0.12em; }
 
@@ -7202,7 +7854,25 @@ img {
     .yb-xmas-reveal-card { padding: 1.35rem 1rem; border-radius: 18px; }
     .yb-xmas-real-cue { padding: 0.8rem 1rem; font-size: 0.92rem; letter-spacing: 0.06em; border-radius: 16px; }
     .yb-xmas-actions { flex-direction: column; width: 100%; }
-    .yb-xmas-action-btn, .yb-xmas-reset-btn { width: 100%; justify-content: center; }
+    .yb-xmas-action-btn, .yb-xmas-reset-btn, .yb-clover-action-btn, .yb-clover-reset-btn { width: 100%; justify-content: center; }
+
+    /* 米兰星夜幸运珠宝匣手机端精排 */
+    .yb-clover-showcase { border-radius: 20px; padding: 3.7rem 1rem 1.7rem; }
+    .yb-clover-crest { font-size: 0.52rem; letter-spacing: 0.18em; }
+    .yb-clover-tags { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 1.2rem; }
+    .yb-clover-tag-chain { height: 14px; }
+    .yb-clover-tag-body { padding: 0.85rem 0.5rem 0.72rem; gap: 0.3rem; }
+    .yb-clover-tag-medallion { width: 30px; height: 30px; font-size: 0.82rem; }
+    .yb-clover-tag-title { font-size: 0.74rem; }
+    .yb-clover-clue-panel { padding: 1rem 0.95rem; margin-bottom: 1.45rem; }
+    .yb-clover-clue-text { font-size: 0.88rem; line-height: 1.8; }
+    .yb-clover-box { width: min(266px, 82vw); height: 174px; }
+    .yb-clover-clasp { width: 82px; height: 82px; margin-top: 26px; }
+    .yb-clover-box-hint { font-size: 0.78rem; }
+    .yb-clover-stardust-window { height: 224px; }
+    .yb-clover-stardust-badge { font-size: 0.54rem; letter-spacing: 0.18em; }
+    .yb-clover-reveal-card { padding: 1.35rem 1rem; border-radius: 18px; }
+    .yb-clover-real-cue { padding: 0.8rem 1rem; font-size: 0.9rem; letter-spacing: 0.05em; border-radius: 16px; }
 
     .yb-lightbox-nav { width: 36px; height: 36px; font-size: 1.25rem; }
     .yb-modal-close { width: 38px; height: 38px; top: calc(env(safe-area-inset-top) + 12px); right: 12px; }
@@ -7215,9 +7885,20 @@ img {
     .yb-love-clock { font-size: 0.72rem; }
 }
 
-/* ==================== 性能分档适配（车机浏览器 / 低配手机 GPU 零卡顿保障） ==================== */
+/* ==================== 性能分档适配（桌面端秒开 + 车机 / 手机 GPU 零卡顿保障） ==================== */
 .yb-act {
     contain: layout style;
+}
+
+/* 非首屏长卷章节开启浏览器原生 content-visibility: auto，首屏打开跳过下方 6000px 离屏布局与重绘 */
+.yb-chronicle-act,
+.yb-map-act,
+.yb-archive-act,
+.yb-finale-act,
+.yb-xmas-act,
+.yb-clover-act {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 960px;
 }
 
 .yb-img-fade {
@@ -7243,7 +7924,9 @@ html[data-perf="balanced"] .yb-keyword-card,
 html[data-perf="balanced"] .yb-secret-card,
 html[data-perf="balanced"] .yb-wish-panel,
 html[data-perf="balanced"] .yb-xmas-clue-panel,
-html[data-perf="balanced"] .yb-xmas-reveal-card {
+html[data-perf="balanced"] .yb-xmas-reveal-card,
+html[data-perf="balanced"] .yb-clover-clue-panel,
+html[data-perf="balanced"] .yb-clover-reveal-card {
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
 }
@@ -7279,6 +7962,8 @@ html[data-perf="lite"] .yb-wish-panel,
 html[data-perf="lite"] .yb-pc-btn,
 html[data-perf="lite"] .yb-xmas-clue-panel,
 html[data-perf="lite"] .yb-xmas-reveal-card,
+html[data-perf="lite"] .yb-clover-clue-panel,
+html[data-perf="lite"] .yb-clover-reveal-card,
 html[data-perf="lite"] .yb-feature-topbar,
 html[data-perf="lite"] .yb-fp-glass,
 html[data-perf="lite"] .yb-blessing-letter,
@@ -7301,6 +7986,11 @@ html[data-perf="lite"] .yb-xmas-reveal-card {
     background-color: rgba(9, 24, 18, 0.92);
 }
 
+html[data-perf="lite"] .yb-clover-clue-panel,
+html[data-perf="lite"] .yb-clover-reveal-card {
+    background-color: rgba(16, 13, 28, 0.94);
+}
+
 /* lite 档（低配车机 / 省流）取消模糊过渡，纯 opacity + translateY 保持 60fps */
 html[data-perf="lite"] .yb-bridge-beat {
     filter: none;
@@ -7311,5 +8001,5 @@ html[data-perf="lite"] .yb-bridge-beat {
     .yb-reveal { opacity: 1; transform: none; transition: none; }
     .yb-bridge-beam, .yb-bridge-card, .yb-bridge-beat { opacity: 1; transform: none; filter: none; transition: none; }
     .yb-quotes-track { animation: none; flex-wrap: wrap; justify-content: center; width: auto; }
-    .orbit-ring, .yb-enter-aura, .yb-wax-seal, .yb-year-num, .yb-hangtag-btn, .yb-fairy-bulb, .yb-pc-btn, .yb-xmas-real-cue, .yb-invite-halo, .yb-invite-arrow, .yb-bridge-candle, .yb-rose-shutter-glow, .yb-candle-hotspot-ring { animation: none; }
+    .orbit-ring, .yb-enter-aura, .yb-wax-seal, .yb-poem-days, .yb-hangtag-btn, .yb-fairy-bulb, .yb-pc-btn, .yb-xmas-real-cue, .yb-clover-tag-btn, .yb-pearl-bulb, .yb-clover-clasp-halo, .yb-clover-real-cue, .yb-invite-halo, .yb-invite-arrow, .yb-bridge-candle, .yb-rose-shutter-glow, .yb-candle-hotspot-ring { animation: none; }
 }
