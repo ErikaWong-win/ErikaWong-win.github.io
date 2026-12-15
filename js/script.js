@@ -423,9 +423,9 @@
         // 没有照片时直接结束
         if (totalPhotos === 0) return;
 
-        // 优先使用缩略图，没有缩略图才用原图
+        // 优先使用缩略图，没有缩略图则走轻量 WebP，避免拉取数十 MB 原图
         function pickSrc(photo) {
-            return photo.thumb || photo.src;
+            return photo.thumb || resolveDisplayImg(photo.src);
         }
 
         // 为每个格子加载图片；首屏直接加载，首屏外用 IntersectionObserver 延迟加载
@@ -505,6 +505,17 @@
     setInterval(updateCounter, 1000);
     updateCounter();
 
+    // ==================== 轻量 WebP 图片解析（自动避开 20MB 原始大图） ====================
+    function resolveDisplayImg(src) {
+        if (!src || typeof src !== "string") return src || "";
+        if (src.startsWith("images/thumbs/") || src.startsWith("images/album/") || src.startsWith("images/journal/")) {
+            return src;
+        }
+        const map = typeof ALBUM_PHOTOS !== "undefined" ? ALBUM_PHOTOS : null;
+        if (map && map[src] && map[src][2]) return map[src][2];
+        return src;
+    }
+
     // ==================== 时光轴 ====================
     function renderImages(img, maxCount = 4) {
         if (!img) {
@@ -517,11 +528,11 @@
                 return `<div class="img-placeholder">🌟</div>`;
             }
             return images.map(src => `
-                <img src="${src}" alt="回忆" loading="lazy" onerror="this.style.display='none'; this.parentElement.classList.add('fallback')">
+                <img src="${resolveDisplayImg(src)}" alt="回忆" loading="lazy" onerror="this.style.display='none'; this.parentElement.classList.add('fallback')">
             `).join("");
         }
 
-        return `<img src="${img}" alt="回忆" loading="lazy" onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\'img-placeholder\'>🌟</div>'">`;
+        return `<img src="${resolveDisplayImg(img)}" alt="回忆" loading="lazy" onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\'img-placeholder\'>🌟</div>'">`;
     }
 
     function renderTimeline() {
@@ -1097,16 +1108,16 @@
         memories.forEach(item => {
             if (!item.img) return;
             if (Array.isArray(item.img)) {
-                item.img.forEach(src => galleryImages.push({ src, title: item.title, date: item.date, source: "memory" }));
+                item.img.forEach(src => galleryImages.push({ src: resolveDisplayImg(src), title: item.title, date: item.date, source: "memory" }));
             } else {
-                galleryImages.push({ src: item.img, title: item.title, date: item.date, source: "memory" });
+                galleryImages.push({ src: resolveDisplayImg(item.img), title: item.title, date: item.date, source: "memory" });
             }
         });
 
         const footprints = Array.isArray(CONFIG.footprints) ? CONFIG.footprints : [];
         footprints.forEach(item => {
             if (!Array.isArray(item.photos)) return;
-            item.photos.forEach(src => galleryImages.push({ src, title: item.city, date: item.date, source: "footprint", city: item.city }));
+            item.photos.forEach(src => galleryImages.push({ src: resolveDisplayImg(src), title: item.city, date: item.date, source: "footprint", city: item.city }));
         });
     }
 
@@ -1224,7 +1235,7 @@
         grid.innerHTML = moments.map((item, index) => `
             <div class="heartbeat-card" style="transition-delay: ${index * 0.1}s">
                 <div class="heartbeat-img">
-                    <img src="${item.img || ""}" alt="心动瞬间" loading="lazy" onerror="this.style.display='none'; this.parentElement.classList.add('fallback')">
+                    <img src="${resolveDisplayImg(item.img)}" alt="心动瞬间" loading="lazy" onerror="this.style.display='none'; this.parentElement.classList.add('fallback')">
                 </div>
                 <div class="heartbeat-text">
                     <p>${item.text || ""}</p>
@@ -1402,7 +1413,7 @@
                 const photos = Array.isArray(data.photos) ? data.photos.slice(0, 3) : [];
                 if (photos.length > 0) {
                     photosEl.innerHTML = photos.map(src => `
-                        <img src="${src}" alt="${data.city}" loading="lazy" onerror="this.style.display='none'">
+                        <img src="${resolveDisplayImg(src)}" alt="${data.city}" loading="lazy" onerror="this.style.display='none'">
                     `).join("");
                     photosEl.classList.remove("hidden");
                 } else {
@@ -1979,7 +1990,7 @@
                 <h3>${item.title || ""}</h3>
                 ${item.img ? `
                     <div class="milestone-img">
-                        <img src="${item.img}" alt="${item.title || "里程碑"}" loading="lazy" onerror="this.style.display='none'; this.parentElement.classList.add('fallback')">
+                        <img src="${resolveDisplayImg(item.img)}" alt="${item.title || "里程碑"}" loading="lazy" onerror="this.style.display='none'; this.parentElement.classList.add('fallback')">
                     </div>
                 ` : ""}
                 <p class="milestone-desc">${item.desc || ""}</p>

@@ -4185,6 +4185,48 @@ img {
     text-shadow: 0 0 28px rgba(246, 202, 116, 0.28);
 }
 
+.yb-blessing-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 1.55rem;
+}
+
+.yb-blessing-card {
+    padding: 1.15rem 1.2rem;
+    border-radius: 14px;
+    border: 1px solid rgba(236, 198, 126, 0.26);
+    background: rgba(255, 238, 200, 0.045);
+}
+
+.yb-bc-tag {
+    display: block;
+    font-family: var(--latin);
+    font-size: 0.66rem;
+    letter-spacing: 0.2em;
+    color: rgba(246, 210, 134, 0.78);
+    margin-bottom: 0.38rem;
+}
+
+.yb-bc-title {
+    margin: 0 0 0.45rem;
+    font-family: var(--serif);
+    font-size: 1.02rem;
+    color: #fff3da;
+}
+
+.yb-bc-text {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 0.86rem;
+    line-height: 1.86;
+    color: rgba(246, 236, 220, 0.84);
+}
+
+@media (max-width: 640px) {
+    .yb-blessing-pair { grid-template-columns: 1fr; }
+}
+
 .yb-blessing-vow-zone {
     margin-top: 2rem;
     padding-top: 1.8rem;
@@ -5245,164 +5287,356 @@ img {
     color: var(--ink-dim);
 }
 
-/* ==================== 秘密暗号彩蛋区 ==================== */
-.yb-secret-card {
+/* ==================== 4E · 我们的共脑瞬间（双人脑电波同频仪） ==================== */
+.yb-sync-theater {
     position: relative;
-    padding: clamp(2rem, 5vw, 3.4rem) clamp(1.4rem, 4vw, 3rem);
+    padding: clamp(1.9rem, 4.4vw, 3.1rem) clamp(1.2rem, 3.6vw, 2.7rem);
     border-radius: 26px;
-    border: 1px solid rgba(242, 168, 188, 0.30);
-    background: linear-gradient(150deg, rgba(24, 14, 30, 0.78), rgba(10, 9, 18, 0.84));
-    backdrop-filter: blur(18px);
-    box-shadow: 0 32px 84px rgba(0, 0, 0, 0.5), 0 0 56px rgba(242, 168, 188, 0.12);
+    border: 1px solid rgba(242, 188, 178, 0.32);
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(242, 198, 126, 0.14), transparent 54%),
+        radial-gradient(ellipse at 85% 92%, rgba(242, 152, 182, 0.12), transparent 56%),
+        linear-gradient(158deg, rgba(20, 14, 28, 0.88), rgba(10, 9, 18, 0.94));
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 34px 92px rgba(0, 0, 0, 0.58), 0 0 64px rgba(242, 168, 188, 0.12);
     overflow: hidden;
     text-align: center;
 }
 
-.yb-secret-glow {
+.yb-sync-glow {
     position: absolute;
-    top: -40%;
+    top: -36%;
     left: 50%;
-    width: 480px;
+    width: 540px;
     height: 300px;
     transform: translateX(-50%);
-    background: radial-gradient(circle, rgba(242, 168, 188, 0.20), transparent 70%);
+    background: radial-gradient(circle, rgba(244, 204, 134, 0.18), rgba(242, 162, 188, 0.08) 45%, transparent 70%);
     pointer-events: none;
 }
 
-.yb-secret-form {
+.yb-sync-head {
     position: relative;
-    margin: 1.8rem auto 0;
-    max-width: 520px;
+    z-index: 2;
+}
+
+/* 双波示波器舞台 */
+.yb-sync-scope-wrap {
+    position: relative;
+    margin: 1.55rem auto 1.35rem;
+    max-width: 780px;
+    height: clamp(118px, 16vw, 152px);
+    border-radius: 18px;
+    border: 1px solid rgba(242, 202, 118, 0.24);
+    background:
+        repeating-linear-gradient(90deg, rgba(255, 238, 200, 0.03) 0 1px, transparent 1px 44px),
+        repeating-linear-gradient(0deg, rgba(255, 238, 200, 0.03) 0 1px, transparent 1px 32px),
+        rgba(7, 6, 14, 0.78);
+    overflow: hidden;
+    box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.65);
+}
+
+.yb-sync-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.yb-sync-hud {
+    position: relative;
+    z-index: 2;
     display: flex;
-    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 14px;
+    font-family: var(--latin);
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    pointer-events: none;
 }
 
-.yb-secret-input {
-    flex: 1;
-    min-width: 0;
-    height: 48px;
-    padding: 0 18px;
+.yb-sync-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: rgba(246, 236, 222, 0.76);
+}
+
+.yb-sync-legend i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.yb-sync-legend.is-his i {
+    background: #f2ca78;
+    box-shadow: 0 0 10px rgba(242, 202, 120, 0.85);
+}
+
+.yb-sync-legend.is-her i {
+    background: #f49ebb;
+    box-shadow: 0 0 10px rgba(244, 158, 187, 0.85);
+}
+
+.yb-sync-meter {
+    padding: 3px 12px;
     border-radius: 999px;
-    border: 1px solid rgba(248, 242, 232, 0.22);
-    background: rgba(8, 7, 14, 0.74);
-    color: var(--ink);
+    border: 1px solid rgba(255, 232, 178, 0.48);
+    background: rgba(242, 202, 118, 0.14);
+    color: #fff3d2;
     font-family: var(--serif);
-    font-size: 0.94rem;
-    letter-spacing: 0.06em;
-    outline: none;
-    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.yb-secret-input:focus {
-    border-color: var(--rose);
-    box-shadow: 0 0 0 3px rgba(242, 168, 188, 0.18);
+.yb-sync-theater.is-pulsing .yb-sync-meter {
+    transform: scale(1.06);
+    box-shadow: 0 0 22px rgba(255, 224, 148, 0.45);
 }
 
-.yb-secret-submit {
-    height: 48px;
-    padding: 0 24px;
-    border: 0;
-    border-radius: 999px;
-    background: linear-gradient(135deg, var(--gold), var(--rose));
-    color: #171018;
-    font-family: var(--serif);
-    font-weight: 600;
-    font-size: 0.9rem;
-    letter-spacing: 0.14em;
-    transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease;
-}
-
-.yb-secret-submit:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 8px 26px rgba(242, 168, 188, 0.35);
-}
-
-.yb-secret-clues {
-    margin-top: 1.15rem;
+/* 5 组共脑频道胶囊 */
+.yb-sync-tabs {
+    position: relative;
+    z-index: 2;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-wrap: wrap;
     gap: 8px;
+    margin-bottom: 1.5rem;
 }
 
-.yb-clue-label {
-    font-size: 0.76rem;
-    color: var(--ink-faint);
+.yb-sync-tab {
+    padding: 7px 15px;
+    border-radius: 999px;
+    border: 1px solid rgba(248, 242, 232, 0.16);
+    background: rgba(255, 255, 255, 0.035);
+    color: rgba(244, 234, 220, 0.8);
+    font-family: var(--serif);
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: all 0.26s ease;
 }
 
-.yb-clue-chip {
-    padding: 4px 12px;
+.yb-sync-tab:hover {
+    border-color: rgba(242, 202, 118, 0.5);
+    color: #fff6e4;
+}
+
+.yb-sync-tab.is-active {
+    border-color: rgba(255, 224, 154, 0.78);
+    background: linear-gradient(135deg, rgba(242, 202, 118, 0.24), rgba(244, 158, 187, 0.20));
+    color: #fff8e8;
+    box-shadow: 0 0 20px rgba(242, 198, 122, 0.24);
+}
+
+/* 左右双人脑内同步画面 */
+.yb-sync-stage {
+    position: relative;
+    z-index: 2;
+    max-width: 780px;
+    margin: 0 auto;
+}
+
+.yb-sync-scene-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 6px 16px;
     border-radius: 999px;
     border: 1px solid rgba(248, 242, 232, 0.14);
     background: rgba(255, 255, 255, 0.04);
-    font-size: 0.76rem;
-    color: var(--ink-dim);
-    transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease;
-}
-
-.yb-clue-chip:hover,
-.yb-clue-chip.is-done {
-    border-color: rgba(230, 198, 130, 0.5);
-    color: var(--gold-bright);
-    background: rgba(230, 198, 130, 0.12);
-}
-
-.yb-secret-status {
-    margin-top: 1rem;
+    font-family: var(--serif);
     font-size: 0.8rem;
-    letter-spacing: 0.14em;
-    color: var(--ink-dim);
+    color: rgba(246, 236, 222, 0.84);
+    margin-bottom: 1.2rem;
 }
 
-.yb-secret-status b {
-    color: var(--gold-bright);
+.yb-sync-code {
     font-family: var(--latin);
-    font-size: 1rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    color: var(--gold-bright);
 }
 
-.yb-secret-unlocked {
-    margin-top: 1.8rem;
+.yb-sync-pair {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 16px;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 14px;
+}
+
+.yb-sync-bubble {
+    padding: 1.35rem 1.35rem;
+    border-radius: 18px;
+    text-align: left;
+    border: 1px solid rgba(248, 242, 232, 0.14);
+    background: rgba(12, 10, 22, 0.74);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
+    transition: transform 0.45s var(--ease-out), border-color 0.45s ease, box-shadow 0.45s ease;
+}
+
+.yb-sync-bubble.is-his {
+    border-color: rgba(242, 202, 118, 0.34);
+    background: linear-gradient(155deg, rgba(242, 202, 118, 0.09), rgba(12, 10, 22, 0.82));
+}
+
+.yb-sync-bubble.is-her {
+    border-color: rgba(244, 158, 187, 0.36);
+    background: linear-gradient(155deg, rgba(244, 158, 187, 0.10), rgba(12, 10, 22, 0.82));
+}
+
+.yb-sync-theater.is-pulsing .yb-sync-bubble.is-his {
+    transform: translateX(4px);
+    border-color: rgba(255, 224, 148, 0.72);
+    box-shadow: 0 0 28px rgba(242, 202, 118, 0.22);
+}
+
+.yb-sync-theater.is-pulsing .yb-sync-bubble.is-her {
+    transform: translateX(-4px);
+    border-color: rgba(255, 192, 214, 0.72);
+    box-shadow: 0 0 28px rgba(244, 158, 187, 0.24);
+}
+
+.yb-bubble-who {
+    display: inline-block;
+    font-family: var(--serif);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    margin-bottom: 0.55rem;
+}
+
+.yb-sync-bubble.is-his .yb-bubble-who { color: var(--gold-bright); }
+.yb-sync-bubble.is-her .yb-bubble-who { color: #ffb8d0; }
+
+.yb-sync-bubble p {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 0.96rem;
+    line-height: 1.85;
+    color: #fff6e8;
+}
+
+.yb-sync-bolt-btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 226, 158, 0.62);
+    background: linear-gradient(135deg, rgba(242, 202, 118, 0.26), rgba(244, 158, 187, 0.26));
+    color: #fff6dc;
+    font-size: 1.15rem;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 0 24px rgba(242, 198, 126, 0.28);
+    transition: transform 0.28s var(--ease-out), box-shadow 0.28s ease;
+}
+
+.yb-sync-bolt-btn:hover {
+    transform: scale(1.12) rotate(12deg);
+    box-shadow: 0 0 34px rgba(255, 222, 148, 0.52);
+}
+
+.yb-sync-note {
+    margin: 1.15rem auto 0;
+    max-width: 38rem;
+    font-family: var(--serif);
+    font-size: 0.88rem;
+    line-height: 1.88;
+    color: rgba(244, 226, 196, 0.82);
+}
+
+/* 现场双人 3-2-1 共脑挑战条 */
+.yb-sync-live {
+    position: relative;
+    z-index: 2;
+    max-width: 780px;
+    margin: 1.75rem auto 0;
+    padding: 1rem 1.25rem;
+    border-radius: 16px;
+    border: 1px dashed rgba(242, 202, 118, 0.34);
+    background: rgba(242, 202, 118, 0.055);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
     text-align: left;
 }
 
-.yb-secret-reveal-card {
-    padding: 1.4rem;
-    border-radius: 16px;
-    border: 1px solid rgba(230, 198, 130, 0.38);
-    background: rgba(12, 10, 20, 0.76);
-    animation: secretPop 0.65s var(--ease-out) both;
+.yb-sync-live-left {
+    flex: 1 1 280px;
+    min-width: 0;
 }
 
-@keyframes secretPop {
-    from { opacity: 0; transform: translateY(18px) scale(0.96); }
-    to   { opacity: 1; transform: none; }
-}
-
-.yb-secret-reveal-card .yb-secret-tag {
+.yb-sync-live-tag {
     display: inline-block;
-    font-size: 0.72rem;
-    letter-spacing: 0.2em;
-    color: var(--rose);
-    margin-bottom: 0.45rem;
-}
-
-.yb-secret-reveal-card h4 {
-    margin: 0 0 0.6rem;
     font-family: var(--serif);
-    font-size: 1.1rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
     color: var(--gold-bright);
+    margin-bottom: 0.24rem;
 }
 
-.yb-secret-reveal-card p {
+.yb-sync-live-prompt {
     margin: 0;
     font-family: var(--serif);
-    font-size: 0.88rem;
-    line-height: 1.9;
-    color: var(--ink-soft);
+    font-size: 0.9rem;
+    color: #fff4e2;
+    line-height: 1.65;
+}
+
+.yb-sync-live-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.yb-sync-next-btn {
+    height: 36px;
+    padding: 0 13px;
+    font-size: 0.78rem;
+}
+
+.yb-sync-hit-btn {
+    height: 36px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #f2ca78, #f49ebb);
+    color: #191018;
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(242, 168, 188, 0.32);
+    transition: transform 0.24s var(--ease-out), box-shadow 0.24s ease;
+}
+
+.yb-sync-hit-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 28px rgba(242, 168, 188, 0.48);
+}
+
+.yb-sync-hit-btn em {
+    font-style: normal;
+    font-family: var(--latin);
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(20, 12, 22, 0.2);
+    font-size: 0.78rem;
 }
 
 /* ==================== 终幕 · 3D 火漆情书 ==================== */
@@ -7805,12 +8039,19 @@ img {
     .yb-flip-face { padding: 1.2rem 1.05rem; }
     .yb-flip-face h4 { font-size: 1.05rem; }
     .yb-flip-face p { font-size: 0.86rem; line-height: 1.85; }
-    .yb-secret-card { padding: 1.6rem 1.1rem; border-radius: 20px; }
-    .yb-secret-input,
+    .yb-sync-theater { padding: 1.4rem 0.95rem; border-radius: 20px; }
+    .yb-sync-scope-wrap { height: 112px; }
+    .yb-sync-hud { padding: 7px 10px; font-size: 0.56rem; letter-spacing: 0.08em; }
+    .yb-sync-meter { font-size: 0.64rem; padding: 2px 8px; }
+    .yb-sync-pair { grid-template-columns: 1fr; gap: 10px; }
+    .yb-sync-bolt-btn { margin: 0 auto; width: 38px; height: 38px; font-size: 0.98rem; }
+    .yb-sync-bubble { padding: 1rem 1rem; }
+    .yb-sync-bubble p { font-size: 0.88rem; }
+    .yb-sync-live { flex-direction: column; align-items: stretch; padding: 0.9rem; }
+    .yb-sync-live-actions { width: 100%; display: grid; grid-template-columns: 1fr 1.4fr; }
+    .yb-sync-next-btn, .yb-sync-hit-btn { justify-content: center; }
     .yb-wish-input { font-size: 16px; }
-    .yb-secret-form,
     .yb-wish-form { flex-direction: column; }
-    .yb-secret-submit,
     .yb-wish-submit { width: 100%; }
     .yb-quote-pill { width: 256px; padding: 1.1rem 1.2rem; }
 
@@ -7921,7 +8162,7 @@ html[data-perf="balanced"] .yb-map-inspector,
 html[data-perf="balanced"] .yb-atlas-timeline,
 html[data-perf="balanced"] .yb-quote-pill,
 html[data-perf="balanced"] .yb-keyword-card,
-html[data-perf="balanced"] .yb-secret-card,
+html[data-perf="balanced"] .yb-sync-theater,
 html[data-perf="balanced"] .yb-wish-panel,
 html[data-perf="balanced"] .yb-xmas-clue-panel,
 html[data-perf="balanced"] .yb-xmas-reveal-card,
@@ -7955,7 +8196,7 @@ html[data-perf="lite"] .yb-meaning-pill-track,
 html[data-perf="lite"] .yb-flip-face,
 html[data-perf="lite"] .yb-quote-pill,
 html[data-perf="lite"] .yb-keyword-card,
-html[data-perf="lite"] .yb-secret-card,
+html[data-perf="lite"] .yb-sync-theater,
 html[data-perf="lite"] .yb-cd-clock span,
 html[data-perf="lite"] .yb-firework-btn,
 html[data-perf="lite"] .yb-wish-panel,
@@ -7976,7 +8217,7 @@ html[data-perf="lite"] .yb-story-card,
 html[data-perf="lite"] .yb-map-inspector,
 html[data-perf="lite"] .yb-magic-reader,
 html[data-perf="lite"] .yb-flip-face.is-front,
-html[data-perf="lite"] .yb-secret-card,
+html[data-perf="lite"] .yb-sync-theater,
 html[data-perf="lite"] .yb-wish-panel {
     background-color: rgba(14, 12, 24, 0.90);
 }

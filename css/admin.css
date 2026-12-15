@@ -109,6 +109,11 @@ body {
     font-size: 12px;
 }
 
+.btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
 .layout {
     display: flex;
     padding-top: 52px;
@@ -298,11 +303,28 @@ body {
 }
 
 .img-list .img-item {
-    width: 130px;
+    width: 140px;
     border: 1px solid #e3e5e8;
     border-radius: 6px;
     padding: 6px;
     background: #fafbfc;
+}
+
+.img-list .img-item .img-thumb-wrap {
+    position: relative;
+}
+
+.img-list .img-item .img-badge {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(15, 18, 28, 0.72);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.4;
 }
 
 .img-list .img-item img {
@@ -326,8 +348,19 @@ body {
     gap: 4px;
 }
 
+.img-list .img-item .img-ops .btn.small {
+    padding: 2px 6px;
+    flex: 1;
+    text-align: center;
+}
+
+.img-list .img-item .img-ops .btn.icon-btn {
+    flex: 0 0 28px;
+    padding: 2px 0;
+}
+
 .img-add {
-    width: 130px;
+    width: 140px;
     min-height: 96px;
     border: 1px dashed #c3c8d0;
     border-radius: 6px;

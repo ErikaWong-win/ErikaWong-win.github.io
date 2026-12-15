@@ -582,6 +582,47 @@
         activeIndex: 0
     };
 
+    function inferDateFromSrc(src) {
+        const m = String(src || "").match(/(?:^|[^0-9])(20[2-3]\d)(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?:[^0-9]|$)/);
+        return m ? `${m[1]}.${m[2]}.${m[3]}` : "";
+    }
+
+    function resolvePhotoMeta(src) {
+        const orig = originalPath(src);
+        const hb = (CFG.heartbeatMoments || []).find((m) => m && m.img && originalPath(m.img) === orig);
+        const story = YEAR_STORIES.find((s) => imagesOf(s).some((im) => originalPath(im) === orig)) ||
+            (CFG.story || []).find((s) => s && !s.draft && imagesOf(s).some((im) => originalPath(im) === orig));
+        if (hb) {
+            return {
+                date: story ? story.date.replace(/-/g, ".") : (inferDateFromSrc(orig) || String(YEAR)),
+                title: hb.text || (story ? story.title : "")
+            };
+        }
+        if (CFG.album && CFG.album.coverPhoto && originalPath(CFG.album.coverPhoto) === orig) {
+            return {
+                date: inferDateFromSrc(orig) || `${YEAR}.05.29`,
+                title: CFG.album.photoCaption || "花鸟岛海边的我们"
+            };
+        }
+        if (story) {
+            return {
+                date: story.date.replace(/-/g, "."),
+                title: story.title || ""
+            };
+        }
+        const ms = (CFG.milestones || []).find((m) => m && m.img && originalPath(m.img) === orig);
+        if (ms) {
+            return {
+                date: inferDateFromSrc(orig) || String(YEAR),
+                title: ms.title || ms.desc || ""
+            };
+        }
+        return {
+            date: inferDateFromSrc(orig) || String(YEAR),
+            title: `${YEAR} 的温柔瞬间`
+        };
+    }
+
     function buildOrbitItems() {
         const pool = [];
         const seen = new Set();
@@ -592,11 +633,24 @@
             pool.push({ src: orig, date: date || String(YEAR), title: cleanText(title || "") });
         };
 
-        // 优先放入心动瞬间（有绝佳独白）
+        // 若后台「年度总结 → 记忆星环照片（photoStrip）」手动指定了照片，严格按指定顺序展示（最多 12 张）
+        const manualList = Array.isArray(SETTINGS.photoStrip) ? SETTINGS.photoStrip : [];
+        manualList.forEach((entry) => {
+            if (pool.length >= 12 || !entry) return;
+            const rawSrc = typeof entry === "string" ? entry : (entry.src || entry.img || "");
+            if (!rawSrc) return;
+            const meta = resolvePhotoMeta(rawSrc);
+            const customDate = typeof entry === "object" && entry.date ? entry.date : meta.date;
+            const customTitle = typeof entry === "object" && entry.title ? entry.title : meta.title;
+            push(rawSrc, customDate, customTitle);
+        });
+        if (pool.length > 0) return pool.slice(0, 12);
+
+        // 留空时默认自动聚合：优先放入心动瞬间（有绝佳独白）
         (CFG.heartbeatMoments || []).forEach((m) => {
             if (!m || !m.img) return;
             const match = YEAR_STORIES.find((s) => imagesOf(s).some((im) => originalPath(im) === originalPath(m.img)));
-            push(m.img, match ? match.date.replace(/-/g, ".") : `${YEAR}`, m.text);
+            push(m.img, match ? match.date.replace(/-/g, ".") : (inferDateFromSrc(m.img) || `${YEAR}`), m.text);
         });
         // 补入封面合照 & 精选故事的代表帧
         if (CFG.album && CFG.album.coverPhoto) {
@@ -609,7 +663,8 @@
         // 若还不足 12 张，从相册池均匀补足
         (CFG.photos || []).forEach((p) => {
             if (pool.length < 12 && p && (p.src || p)) {
-                push(p.src || p, String(YEAR), "2026 的温柔瞬间");
+                const rawSrc = p.src || p;
+                push(rawSrc, inferDateFromSrc(rawSrc) || String(YEAR), `${YEAR} 的温柔瞬间`);
             }
         });
         return pool.slice(0, 12);
@@ -3168,104 +3223,244 @@
             `).join("");
         }
 
-        // 4E: 秘密暗号彩蛋（轮椅 / 论文致谢 / 小朋友）
-        const form = document.getElementById("ybSecretForm");
-        const input = document.getElementById("ybSecretInput");
-        const unlockedEl = document.getElementById("ybSecretUnlocked");
-        const countEl = document.getElementById("ybSecretCount");
-        const spotModal = document.getElementById("ybSpotlightModal");
-        const spotQuote = document.getElementById("ybSpotlightQuote");
-        const spotClose = document.getElementById("ybSpotlightClose");
+        // 4E: 我们的共脑瞬间 · 双人脑电波同频仪（替代原秘密暗号板块）
+        const theater = document.getElementById("ybSyncTheater");
+        const canvas = document.getElementById("ybSyncCanvas");
+        const tabsWrap = document.getElementById("ybSyncTabs");
+        const meterEl = document.getElementById("ybSyncMeter");
+        const codeEl = document.getElementById("ybSyncCode");
+        const sceneEl = document.getElementById("ybSyncScene");
+        const hisEl = document.getElementById("ybSyncHis");
+        const herEl = document.getElementById("ybSyncHer");
+        const noteEl = document.getElementById("ybSyncNote");
+        const pulseBtn = document.getElementById("ybSyncPulseBtn");
+        const livePromptEl = document.getElementById("ybSyncLivePrompt");
+        const nextPromptBtn = document.getElementById("ybSyncNextPromptBtn");
+        const hitBtn = document.getElementById("ybSyncHitBtn");
+        const hitCountEl = document.getElementById("ybSyncHitCount");
+        if (!theater || !canvas) return;
 
-        const STORAGE_KEY = "yb2026_unlocked_secrets";
-        let unlockedKeys = [];
-        try {
-            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-            if (Array.isArray(saved)) unlockedKeys = saved;
-        } catch (_) {}
+        const syncCfg = (SETTINGS.mindSync && typeof SETTINGS.mindSync === "object") ? SETTINGS.mindSync : {};
+        const setEl = (id, val) => { const el = document.getElementById(id); if (el && val) el.textContent = val; };
+        setEl("ybSyncKicker", syncCfg.kicker);
+        setEl("ybSyncTitle", syncCfg.title);
+        setEl("ybSyncSubtitle", syncCfg.subtitle);
 
-        function renderUnlocked() {
-            if (!unlockedEl) return;
-            const list = SECRET_ARCHIVE.filter((s) => unlockedKeys.includes(s.key));
-            if (countEl) countEl.textContent = String(list.length);
-            unlockedEl.innerHTML = list.map((s) => `
-                <article class="yb-secret-reveal-card">
-                    <span class="yb-secret-tag">✦ ${esc(s.tag)}</span>
-                    <h4>${esc(s.title)}</h4>
-                    <p>${esc(s.body)}</p>
-                </article>
-            `).join("");
+        const defaultMoments = [
+            { id: "signboard", short: "同一块招牌", code: "SYNC 01 · 街头视线", scene: "并肩走在街上，谁也没开口提醒", his: "「刚路过那块招牌，怎么写得这么有意思……」", her: "「诶！你快看那边那块招牌！！」", note: "转头发现，你正好也盯上了我刚在看的那一块。" },
+            { id: "meme", short: "同一个梗", code: "SYNC 02 · 加密笑点", scene: "聊天聊到某个毫不相干的词，空气安静半秒", his: "「完了，脑子里自动播放起那个冷门梗……」", her: "「哈哈哈你是不是也突然想到了那个梗！！」", note: "不用解释前因后果，一个眼神就能接住彼此奇奇怪怪的脑洞。" },
+            { id: "memory", short: "同一件旧事", code: "SYNC 03 · 记忆共振", scene: "某个普通的傍晚，一阵风吹过或路过熟悉的画面", his: "「突然想起来，那天我们好像也是这样……」", her: "「我刚刚正想说，这像不像那一次我们一起去……」", note: "原来那些一起走过的日子，也同步刻进了两个人的脑海里。" }
+        ];
+        const moments = Array.isArray(syncCfg.moments) && syncCfg.moments.length ? syncCfg.moments : defaultMoments;
+        const prompts = Array.isArray(syncCfg.livePrompts) && syncCfg.livePrompts.length
+            ? syncCfg.livePrompts
+            : ["3-2-1 同时说出：今晚最想吃的一道美食！", "3-2-1 同时说出：今年最难忘的一次约会！"];
 
-            document.querySelectorAll(".yb-clue-chip").forEach((chip) => {
-                const match = SECRET_ARCHIVE.find((s) => s.aliases.includes(chip.dataset.clue));
-                if (match) chip.classList.toggle("is-done", unlockedKeys.includes(match.key));
+        mindSyncState.theater = theater;
+        mindSyncState.canvas = canvas;
+        mindSyncState.ctx = canvas.getContext("2d");
+        mindSyncState.meterEl = meterEl;
+
+        function resizeSyncCanvas() {
+            const wrap = document.getElementById("ybSyncScopeWrap");
+            if (!wrap || !mindSyncState.ctx) return;
+            const cw = Math.floor(wrap.clientWidth || 0);
+            const ch = Math.floor(wrap.clientHeight || 0);
+            if (cw < 10 || ch < 10) return;
+            const dpr = getCanvasDpr();
+            mindSyncState.width = cw;
+            mindSyncState.height = ch;
+            canvas.width = Math.floor(cw * dpr);
+            canvas.height = Math.floor(ch * dpr);
+            mindSyncState.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        let pulseTimer = null;
+        function triggerSyncResonance(intensity) {
+            mindSyncState.phaseGap = Math.max(mindSyncState.phaseGap, intensity || 1.0);
+            mindSyncState.flash = 1.0;
+            theater.classList.add("is-pulsing");
+            clearTimeout(pulseTimer);
+            pulseTimer = setTimeout(() => theater.classList.remove("is-pulsing"), 760);
+        }
+
+        let curMomentIdx = 0;
+        function renderMoment(idx, withPulse) {
+            curMomentIdx = (idx + moments.length) % moments.length;
+            const m = moments[curMomentIdx];
+            if (codeEl) codeEl.textContent = m.code || `SYNC 0${curMomentIdx + 1}`;
+            if (sceneEl) sceneEl.textContent = m.scene || "";
+            if (hisEl) hisEl.textContent = m.his || "";
+            if (herEl) herEl.textContent = m.her || "";
+            if (noteEl) noteEl.textContent = m.note || "";
+            if (tabsWrap) {
+                Array.from(tabsWrap.children).forEach((btn, i) => {
+                    const act = i === curMomentIdx;
+                    btn.classList.toggle("is-active", act);
+                    btn.setAttribute("aria-selected", String(act));
+                });
+            }
+            if (withPulse) triggerSyncResonance(1.0);
+        }
+
+        if (tabsWrap) {
+            tabsWrap.innerHTML = "";
+            moments.forEach((m, i) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "yb-sync-tab";
+                btn.setAttribute("role", "tab");
+                btn.textContent = m.short || `共脑 ${i + 1}`;
+                btn.addEventListener("click", () => renderMoment(i, true));
+                tabsWrap.appendChild(btn);
             });
         }
 
-        function unlockSecret(rawWord) {
-            const word = String(rawWord || "").trim();
-            if (!word) { showToast("输入一个只有我们听得懂的词试试吧 ✦"); return; }
-
-            const found = SECRET_ARCHIVE.find((s) =>
-                s.aliases.some((alias) => word === alias || word.includes(alias))
-            );
-            if (!found) {
-                showToast("暗号不太对哦，可以点下方的提示线索试试 🔑");
-                return;
+        pulseBtn?.addEventListener("click", (e) => {
+            triggerSyncResonance(1.15);
+            if (atmoEngine) {
+                const r = e.currentTarget.getBoundingClientRect();
+                atmoEngine.burstAt(r.left + r.width / 2, r.top + r.height / 2, {
+                    count: 30,
+                    colors: ["#fff5d6", "#f2ca78", "#f49ebb"]
+                });
             }
-
-            const isNew = !unlockedKeys.includes(found.key);
-            if (isNew) {
-                unlockedKeys.push(found.key);
-                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(unlockedKeys)); } catch (_) {}
-            }
-            renderUnlocked();
-
-            const cx = window.innerWidth * 0.5;
-            const cy = window.innerHeight * 0.45;
-            if (found.effect === "spotlight" && spotModal && spotQuote) {
-                spotQuote.textContent = `「${found.body}」`;
-                spotModal.classList.add("is-open");
-                spotModal.setAttribute("aria-hidden", "false");
-                if (atmoEngine) atmoEngine.burstAt(cx, cy, { count: 48, colors: ["#fff6d9", "#e6c682", "#ffffff"] });
-            } else if (found.effect === "heart") {
-                if (atmoEngine) atmoEngine.burstAt(cx, cy, { count: 72, heart: true, colors: ["#ffe5ee", "#ff8ab5", "#f6d88b"] });
-                showToast("💕 暗号核验通过：永远做我的小朋友！");
-            } else {
-                if (atmoEngine) atmoEngine.burstAt(cx, cy, { count: 54, colors: ["#fff2cc", "#e6c682", "#f2a8bc"] });
-                showToast("✦ 已解锁迪士尼第二天的秘密承诺");
-            }
-
-            if (isNew && unlockedKeys.length === SECRET_ARCHIVE.length) {
-                setTimeout(() => showToast("👑 全部 3 枚暗号已解锁 · 唯一女主角权限激活！", 3800), 1200);
-            }
-        }
-
-        if (form && input) {
-            form.addEventListener("submit", (e) => {
-                e.preventDefault();
-                unlockSecret(input.value);
-                input.value = "";
-            });
-        }
-
-        document.querySelectorAll(".yb-clue-chip").forEach((chip) => {
-            chip.addEventListener("click", () => {
-                if (input) input.value = chip.dataset.clue || "";
-                unlockSecret(chip.dataset.clue || "");
-                if (input) input.value = "";
-            });
         });
 
-        function closeSpotlight() {
-            if (!spotModal) return;
-            spotModal.classList.remove("is-open");
-            spotModal.setAttribute("aria-hidden", "true");
-        }
-        if (spotClose) spotClose.addEventListener("click", closeSpotlight);
-        if (spotModal) spotModal.addEventListener("click", (e) => { if (e.target === spotModal) closeSpotlight(); });
+        // 现场 3-2-1 共脑挑战与计数持久化
+        const SYNC_COUNT_KEY = "yb2026_mind_sync_hits";
+        let syncHits = 0;
+        try { syncHits = Math.max(0, parseInt(localStorage.getItem(SYNC_COUNT_KEY) || "0", 10) || 0); } catch (_) {}
+        if (hitCountEl) hitCountEl.textContent = String(syncHits);
 
-        renderUnlocked();
+        let promptIdx = 0;
+        if (livePromptEl) livePromptEl.textContent = prompts[0];
+        nextPromptBtn?.addEventListener("click", () => {
+            promptIdx = (promptIdx + 1) % prompts.length;
+            if (livePromptEl) livePromptEl.textContent = prompts[promptIdx];
+            triggerSyncResonance(0.75);
+        });
+
+        hitBtn?.addEventListener("click", (e) => {
+            syncHits += 1;
+            try { localStorage.setItem(SYNC_COUNT_KEY, String(syncHits)); } catch (_) {}
+            if (hitCountEl) hitCountEl.textContent = String(syncHits);
+            triggerSyncResonance(1.3);
+            if (atmoEngine) {
+                const r = e.currentTarget.getBoundingClientRect();
+                atmoEngine.burstAt(r.left + r.width / 2, r.top + r.height / 2, {
+                    count: 52,
+                    heart: true,
+                    colors: ["#fff6d8", "#f2ca78", "#f49ebb", "#ffffff"]
+                });
+            }
+            showToast(`⚡ 第 ${syncHits} 次现场共脑达成！我们果然永远调在同一个频道上 ✦`, 3200);
+        });
+
+        resizeSyncCanvas();
+        window.addEventListener("resize", resizeSyncCanvas);
+        if ("ResizeObserver" in window) {
+            new ResizeObserver(() => resizeSyncCanvas()).observe(theater);
+        }
+        renderMoment(0, false);
+    }
+
+    const mindSyncState = {
+        theater: null,
+        canvas: null,
+        ctx: null,
+        meterEl: null,
+        width: 1,
+        height: 1,
+        time: 0,
+        phaseGap: 0.9,
+        flash: 0
+    };
+
+    function renderMindSyncCanvas(dt) {
+        const ctx = mindSyncState.ctx;
+        if (!ctx || !mindSyncState.theater) return;
+        const w = mindSyncState.width;
+        const h = mindSyncState.height;
+        if (w < 10 || h < 10) return;
+
+        mindSyncState.time += REDUCED ? dt * 0.25 : dt;
+        const t = mindSyncState.time;
+        // 双波快速向 0 相位差磁吸咬合，呈现 100% 共振
+        if (mindSyncState.phaseGap > 0.002) {
+            mindSyncState.phaseGap *= Math.pow(0.06, dt);
+            if (mindSyncState.phaseGap < 0.004) mindSyncState.phaseGap = 0;
+        }
+        if (mindSyncState.flash > 0) {
+            mindSyncState.flash = Math.max(0, mindSyncState.flash - dt * 1.35);
+        }
+
+        const gap = mindSyncState.phaseGap;
+        const syncPct = Math.round(100 - Math.min(18, gap * 16));
+        if (mindSyncState.meterEl) {
+            const label = syncPct >= 99 ? "⚡ 同频度 100% · MIND SYNC" : `⚡ 正在捕捉同频 · ${syncPct}%`;
+            if (mindSyncState.meterEl.textContent !== label) mindSyncState.meterEl.textContent = label;
+        }
+
+        ctx.clearRect(0, 0, w, h);
+        const cy = h * 0.56;
+        const amp = Math.min(34, h * 0.24) * (1 + mindSyncState.flash * 0.22);
+        const steps = perfTier === "lite" ? 48 : 84;
+
+        // 柔和中心共鸣光带
+        const syncFactor = 1 - Math.min(1, gap);
+        const bgG = ctx.createRadialGradient(w * 0.5, cy, 4, w * 0.5, cy, w * 0.42);
+        bgG.addColorStop(0, `rgba(255, 224, 158, ${0.14 * syncFactor + mindSyncState.flash * 0.14})`);
+        bgG.addColorStop(0.55, `rgba(244, 158, 187, ${0.07 * syncFactor})`);
+        bgG.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = bgG;
+        ctx.fillRect(0, 0, w, h);
+
+        function drawWave(phaseOffset, freqMul, glowCol, coreCol) {
+            ctx.beginPath();
+            for (let i = 0; i <= steps; i++) {
+                const u = i / steps;
+                const x = u * w;
+                const env = Math.sin(u * Math.PI);
+                const y = cy + Math.sin(u * Math.PI * 4.2 * freqMul - t * 3.1 + phaseOffset) * amp * env
+                             + Math.sin(u * Math.PI * 8.4 - t * 4.4 + phaseOffset * 1.4) * (amp * 0.22) * env;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = glowCol;
+            ctx.lineWidth = 5.5;
+            ctx.stroke();
+            ctx.strokeStyle = coreCol;
+            ctx.lineWidth = 1.7;
+            ctx.stroke();
+        }
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        // 我的脑波（香槟金）& 你的脑波（玫瑰粉）——随 gap → 0 精准叠合成炽热白金共振波！
+        drawWave(-gap * 2.1, 1 + gap * 0.14, "rgba(242, 202, 120, 0.22)", "rgba(255, 232, 168, 0.92)");
+        drawWave(gap * 2.1, 1 - gap * 0.12, "rgba(244, 158, 187, 0.22)", "rgba(255, 198, 220, 0.92)");
+
+        // 当同频度逼近 100% 时，中心浮现一束纯净白金合波与脉动节点
+        if (syncFactor > 0.72) {
+            const al = (syncFactor - 0.72) / 0.28;
+            drawWave(0, 1, `rgba(255, 248, 228, ${0.18 * al})`, `rgba(255, 252, 242, ${0.78 * al})`);
+            for (let k = 1; k <= 3; k++) {
+                const u = (k * 0.25 + (t * 0.12) % 0.25);
+                const x = u * w;
+                const env = Math.sin(u * Math.PI);
+                const y = cy + Math.sin(u * Math.PI * 4.2 - t * 3.1) * amp * env
+                             + Math.sin(u * Math.PI * 8.4 - t * 4.4) * (amp * 0.22) * env;
+                ctx.fillStyle = `rgba(255, 250, 236, ${0.9 * al})`;
+                ctx.beginPath();
+                ctx.arc(x, y, 2.8 + mindSyncState.flash * 1.8, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        ctx.restore();
     }
 
     // ==================== 终幕：3D 火漆情书 + 2027 放飞孔明灯 + 交互式烟花 ====================
@@ -6421,20 +6616,32 @@
             const paras = Array.isArray(c.paragraphs) && c.paragraphs.length ? c.paragraphs : [
                 "2026 年 10 月 24 日，你的父亲来上海看望你，并郑重交代我要好好照顾你、衷心祝愿我们幸福。"
             ];
+            const homeCards = Array.isArray(c.homeCards) ? c.homeCards : [];
             const photos = Array.isArray(c.photos) ? c.photos.filter(Boolean) : [];
             body.innerHTML = `
                 <div class="yb-fp-hero">
-                    <p class="yb-kicker">${esc(c.kicker || "SPECIAL PAVILION III · 2026.10.24 · SHANGHAI")}</p>
-                    <h2 class="yb-fp-title">${esc(c.title || "一份沉甸甸的嘱托与祝福")}</h2>
+                    <p class="yb-kicker">${esc(c.kicker || "SPECIAL PAVILION III · 2026 AUTUMN · SHANGHAI")}</p>
+                    <h2 class="yb-fp-title">${esc(c.title || "被两个家庭温柔托举的爱")}</h2>
                     <p class="yb-fp-sub">${esc(c.subtitle || "")}</p>
                 </div>
                 <div class="yb-blessing-letter">
                     ${c.fatherQuote ? `<blockquote class="yb-blessing-quote">${esc(c.fatherQuote)}</blockquote>` : ""}
+                    ${homeCards.length ? `
+                        <div class="yb-blessing-pair">
+                            ${homeCards.map((hc) => `
+                                <article class="yb-blessing-card">
+                                    <span class="yb-bc-tag">${esc(hc.tag || "")}</span>
+                                    <h4 class="yb-bc-title">${esc(hc.title || "")}</h4>
+                                    <p class="yb-bc-text">${esc(hc.text || "")}</p>
+                                </article>
+                            `).join("")}
+                        </div>
+                    ` : ""}
                     <div class="yb-fp-story">${paras.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
                     ${photos.length ? `<div class="yb-fp-photo-grid" id="ybFeaturePhotos"></div>` : ""}
                     <div class="yb-blessing-vow-zone">
                         <button type="button" class="yb-vow-btn" id="ybVowBtn">
-                            ${featureState.blessingVowed ? "✦ 已郑重接下嘱托 · 一生护她周全" : ("✦ " + esc(c.vowButton || "郑重接下嘱托 · 我答应您"))}
+                            ${featureState.blessingVowed ? "✦ 已郑重接下祝福与嘱托 · 一生护她周全" : ("✦ " + esc(c.vowButton || "郑重接下两家人的祝福 · 我答应您"))}
                         </button>
                         <div class="yb-vow-seal${featureState.blessingVowed ? " is-stamped" : ""}" id="ybVowSeal">${esc(c.vowSeal || "谨记嘱托\n护她周全")}</div>
                         <p class="yb-vow-signed-note" id="ybVowSignedNote"${featureState.blessingVowed ? "" : " hidden"}>${esc(c.vowSignedNote || "2026.10.24 铭记于心 · 余生慢慢兑现")}</p>
@@ -6442,7 +6649,7 @@
                 </div>
             `;
             document.getElementById("ybVowBtn")?.addEventListener("click", triggerBlessingVow);
-            mountFeaturePhotos(photos, "2026.10.24 · 父亲的嘱托与祝福");
+            mountFeaturePhotos(photos, "2026 · 被两个家庭温柔托举的爱");
         }
 
         function mountFeaturePhotos(photos, title) {
@@ -7624,13 +7831,14 @@
     }
 
     // 统一视口门控：默认全部休眠（含首屏下方的 3D 星环），仅当滚近视口 220px 内才唤醒，彻底消除首屏离屏计算
-    const visFlags = { orbit: false, bridge: false, triumph: false, map: false, sky: false, christmas: false, clover: false };
+    const visFlags = { orbit: false, bridge: false, triumph: false, map: false, sync: false, sky: false, christmas: false, clover: false };
     if ("IntersectionObserver" in window) {
         const stagePairs = [
             ["orbit", document.getElementById("ybOrbitStage")],
             ["bridge", document.getElementById("ybBridgeCard")],
             ["triumph", document.getElementById("ybTriumphTheater")],
             ["map", document.getElementById("ybMapWrap")],
+            ["sync", document.getElementById("ybSyncTheater")],
             ["sky", document.getElementById("ybSkyStage")],
             ["christmas", document.getElementById("ybXmasShowcase")],
             ["clover", document.getElementById("ybCloverShowcase")]
@@ -7650,7 +7858,7 @@
             visIO.observe(el);
         });
     } else {
-        visFlags.orbit = visFlags.bridge = visFlags.triumph = visFlags.map = visFlags.sky = visFlags.christmas = visFlags.clover = true;
+        visFlags.orbit = visFlags.bridge = visFlags.triumph = visFlags.map = visFlags.sync = visFlags.sky = visFlags.christmas = visFlags.clover = true;
     }
 
     let resizeTimer = null;
@@ -7721,6 +7929,7 @@
         if (visFlags.bridge) renderBridgeCanvas(dt);
         if (visFlags.triumph) renderTriumphCanvas(dt);
         if (visFlags.map) renderConstellationMap(dt);
+        if (visFlags.sync) renderMindSyncCanvas(dt);
         if (visFlags.christmas) renderChristmasCanvas(dt);
         if (visFlags.clover) renderCloverCanvas(dt);
         if (visFlags.sky && fwEngine) fwEngine.render(dt);

@@ -115,9 +115,23 @@ function fieldImage(label, value, onChange) {
         '</div>';
 }
 
-// 多张图片字段（story.img 最多 max 张；footprints.photos 不限）
+// 多张图片字段（story.img 最多 max 张；footprints.photos 不限；支持左右排序）
 function fieldImageList(label, arr, max, onChange) {
     const items = arr.map((src, i) => {
+        const leftHid = reg(() => {
+            if (i === 0) return;
+            arr.splice(i - 1, 0, arr.splice(i, 1)[0]);
+            onChange(arr);
+            markDirty();
+            renderSection(currentSection);
+        });
+        const rightHid = reg(() => {
+            if (i === arr.length - 1) return;
+            arr.splice(i + 1, 0, arr.splice(i, 1)[0]);
+            onChange(arr);
+            markDirty();
+            renderSection(currentSection);
+        });
         const delHid = reg(() => {
             arr.splice(i, 1);
             onChange(arr);
@@ -125,9 +139,16 @@ function fieldImageList(label, arr, max, onChange) {
             renderSection(currentSection);
         });
         return '<div class="img-item">' +
-            '<img src="' + esc(src) + '">' +
+            '<div class="img-thumb-wrap">' +
+            '<span class="img-badge">#' + String(i + 1).padStart(2, "0") + '</span>' +
+            '<img loading="lazy" decoding="async" src="' + esc(src) + '">' +
+            '</div>' +
             '<div class="img-path" title="' + esc(src) + '">' + esc(src) + '</div>' +
-            '<div class="img-ops"><button type="button" class="btn small danger" data-hc="' + delHid + '">删除</button></div>' +
+            '<div class="img-ops">' +
+            '<button type="button" class="btn small icon-btn" title="前移" data-hc="' + leftHid + '"' + (i === 0 ? " disabled" : "") + '>←</button>' +
+            '<button type="button" class="btn small icon-btn" title="后移" data-hc="' + rightHid + '"' + (i === arr.length - 1 ? " disabled" : "") + '>→</button>' +
+            '<button type="button" class="btn small danger" data-hc="' + delHid + '">删除</button>' +
+            '</div>' +
             '</div>';
     }).join("");
     const canAdd = !max || arr.length < max;
@@ -531,6 +552,32 @@ function renderAnniversary() {
 
 /* ---------------- 年度总结 ---------------- */
 
+function collectDefaultOrbitPhotos(limit) {
+    const c = state.CONFIG || {};
+    const year = String((c.yearbook && c.yearbook.year) || 2026);
+    const pool = [];
+    const seen = new Set();
+    const orig = (p) => String(p || "").replace(/^images\/thumbs\//, "images/");
+    const push = (src) => {
+        const s = orig(src);
+        if (!s || seen.has(s) || pool.length >= limit) return;
+        seen.add(s);
+        pool.push(s);
+    };
+    (c.heartbeatMoments || []).forEach((m) => { if (m && m.img) push(m.img); });
+    if (c.album && c.album.coverPhoto) push(c.album.coverPhoto);
+    (c.story || [])
+        .filter((s) => s && !s.draft && String(s.date || "").startsWith(year))
+        .slice()
+        .sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")))
+        .forEach((s) => {
+            const imgs = storyImgArray(s);
+            if (imgs.length) push(imgs[0]);
+        });
+    (c.photos || []).forEach((p) => { if (p) push(typeof p === "string" ? p : p.src); });
+    return pool;
+}
+
 function renderYearbook() {
     const y = state.CONFIG.yearbook = state.CONFIG.yearbook || {};
     y.finale = y.finale || {};
@@ -542,6 +589,22 @@ function renderYearbook() {
     if (!Array.isArray(y.highlights)) y.highlights = [];
     if (!Array.isArray(y.keywords)) y.keywords = [];
     if (!Array.isArray(y.wishes)) y.wishes = [];
+
+    const seedOrbitHid = reg(() => {
+        if (y.photoStrip.length && !confirm("将用当前自动聚合的 12 张照片覆盖这里的列表，确定继续吗？")) return;
+        y.photoStrip = collectDefaultOrbitPhotos(12);
+        markDirty();
+        renderSection(currentSection);
+        toast("已载入当前默认的 " + y.photoStrip.length + " 张星环照片，可自由增删和调序");
+    });
+    const clearOrbitHid = reg(() => {
+        if (!y.photoStrip.length) return;
+        if (!confirm("清空后将恢复为自动聚合模式，确定清空吗？")) return;
+        y.photoStrip = [];
+        markDirty();
+        renderSection(currentSection);
+        toast("已清空，记忆星环将恢复自动聚合");
+    });
 
     const chapterCards = y.chapters.map((chapter, i) => {
         const months = Array.isArray(chapter.months) ? chapter.months.join("–") : "";
@@ -568,9 +631,15 @@ function renderYearbook() {
         }, 3) +
         '</div>' +
         '<div class="card"><h3 class="card-title">章节标题（月份区间固定）</h3>' + chapterCards + '</div>' +
-        '<div class="card"><h3 class="card-title">年度照片</h3>' +
-        '<div class="desc">留空时自动从 2026 年的照片里按时间抽 9 张。</div>' +
-        fieldImageList("手动指定（最多 9 张）", y.photoStrip, 9, (arr) => { y.photoStrip = arr; }) +
+        '<div class="card">' +
+        '<div class="card-head">' +
+        '<span class="card-title">第一幕 · 记忆星环照片（photoStrip）</span>' +
+        '<span class="card-ops">' +
+        '<button type="button" class="btn small" data-hc="' + seedOrbitHid + '">载入当前默认 12 张</button>' +
+        (y.photoStrip.length ? '<button type="button" class="btn small danger" data-hc="' + clearOrbitHid + '">清空恢复自动</button>' : '') +
+        '</span></div>' +
+        '<div class="desc">留空时自动从「心动瞬间 → 封面照片 → 恋爱故事 → 照片墙」聚合 12 张；手动添加后，第一幕 3D 记忆星环将严格按这里的图片与顺序展示（建议 6–12 张，点 ← / → 可调序，日期与文案会自动关联原故事/心动瞬间）。</div>' +
+        fieldImageList("手动指定星环照片", y.photoStrip, 12, (arr) => { y.photoStrip = arr; }) +
         '</div>' +
         '<div class="card"><h3 class="card-title">我们说过的话</h3>' +
         renderList(null, y.quotes, (item) => {

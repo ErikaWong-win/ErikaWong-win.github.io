@@ -35,6 +35,8 @@ const MIME = {
     ".mp4": "video/mp4",
     ".webm": "video/webm",
     ".vtt": "text/vtt; charset=utf-8",
+    ".woff2": "font/woff2",
+    ".woff": "font/woff",
     ".ico": "image/x-icon"
 };
 

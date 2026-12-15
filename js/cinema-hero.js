@@ -204,8 +204,8 @@
         return;
     }
 
-    // ==================== 加载 three.js（只在周年版） ====================
-    var THREE_URL = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+    // ==================== 加载 three.js（只在周年版，已本地化避免海外 CDN 超时） ====================
+    var THREE_URL = "vendor/three/three.min.js";
 
     if (typeof THREE !== "undefined") {
         start();

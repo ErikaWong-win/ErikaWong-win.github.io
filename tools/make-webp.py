@@ -22,7 +22,7 @@ def referenced_originals():
     raw = re.findall(r'"(images/[^"]+)"', text)
     originals = set()
     for rel in raw:
-        if rel.startswith("images/album/"):
+        if rel.startswith("images/album/") or rel.startswith("images/journal/"):
             continue
         if rel.startswith("images/thumbs/"):
             name = rel.split("/")[-1]

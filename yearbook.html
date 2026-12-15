@@ -6,9 +6,11 @@
     <meta name="theme-color" content="#08070d">
     <title>2026 · 从顾村公园开始的日子｜致蕊蕊</title>
 
-    <!-- 非阻塞异步加载艺术字体（国内弱网/车机离线零阻塞，立即以本地优雅衬线与手写回退栈直出首屏） -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600;700&family=Pinyon+Script&display=swap" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600;700&family=Pinyon+Script&display=swap"></noscript>
+    <!-- 英文艺术字与手写体已本地化（零跨国请求）；中文艺术字走谷歌中国大陆节点异步非阻塞加载 -->
+    <link rel="stylesheet" href="css/fonts-latin.css">
+    <link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.cn/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600;700&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.cn/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600;700&display=swap"></noscript>
 
     <!-- 配置与高清 WebP 索引先加载 -->
     <script src="js/config.js"></script>
@@ -78,7 +80,7 @@
         <a href="#act-chronicle" class="yb-rail-dot" data-act="act-chronicle" data-tip="第二幕 · 前情提要"><span></span></a>
         <a href="#act-triumph" class="yb-rail-dot" data-act="act-triumph" data-tip="特别篇 · 循此苦旅终抵群星"><span></span></a>
         <a href="#act-map" class="yb-rail-dot" data-act="act-map" data-tip="第三幕 · 手绘足迹地图"><span></span></a>
-        <a href="#act-archive" class="yb-rail-dot" data-act="act-archive" data-tip="第四幕 · 证据与暗号"><span></span></a>
+        <a href="#act-archive" class="yb-rail-dot" data-act="act-archive" data-tip="第四幕 · 爱、承诺与共脑"><span></span></a>
         <a href="#act-finale" class="yb-rail-dot" data-act="act-finale" data-tip="终幕 · 情书与烟花"><span></span></a>
         <a href="#act-christmas" class="yb-rail-dot yb-rail-dot-xmas" data-act="act-christmas" data-tip="片尾彩蛋 I · 圣诞橱窗"><span></span></a>
         <a href="#act-clover" class="yb-rail-dot yb-rail-dot-clover" data-act="act-clover" data-tip="片尾彩蛋 II · 幸运珠宝匣"><span></span></a>
@@ -484,16 +486,16 @@
                             <span class="yb-pavilion-cta">✦ 翻开 3D 尼泊尔手账专题 →</span>
                         </article>
 
-                        <article class="yb-pavilion-card yb-holo-card" data-open-feature="blessing" data-theme-tone="blessing" tabindex="0" role="button" data-cursor="敬启嘱托">
+                        <article class="yb-pavilion-card yb-holo-card" data-open-feature="blessing" data-theme-tone="blessing" tabindex="0" role="button" data-cursor="敬启祝福">
                             <div class="yb-pavilion-glow" aria-hidden="true"></div>
                             <div class="yb-pavilion-top">
                                 <span class="yb-pavilion-no">SPECIAL 03</span>
                                 <span class="yb-pavilion-date">2026.10.24</span>
                             </div>
                             <div class="yb-pavilion-emblem" aria-hidden="true">🕯️</div>
-                            <h4 class="yb-pavilion-title">上海 · 父亲的嘱托与祝福</h4>
-                            <p class="yb-pavilion-desc">丁达尔暖光里接下那句滚烫的叮嘱——落款盖印，把「好好照顾她」写进余生。</p>
-                            <span class="yb-pavilion-cta">✦ 进入嘱托与誓言专题 →</span>
+                            <h4 class="yb-pavilion-title">上海 · 两家人的双向偏爱</h4>
+                            <p class="yb-pavilion-desc">上海家里替你装好的热乎午饭盒，与你父亲来沪时的郑重嘱托——爱终于有了家的形状。</p>
+                            <span class="yb-pavilion-cta">✦ 进入家的祝福专题 →</span>
                         </article>
                     </div>
                 </div>
@@ -594,33 +596,67 @@
                     <div class="yb-keywords-grid" id="ybKeywordsGrid"></div>
                 </div>
 
-                <!-- 4E: 秘密暗号彩蛋（来自 design_spec.md：轮椅 / 论文致谢 / 小朋友） -->
-                <div class="yb-subsection yb-secret-section yb-reveal" id="ybSecretVault" data-mood-override="confession">
-                    <div class="yb-secret-card">
-                        <div class="yb-secret-glow" aria-hidden="true"></div>
-                        <div class="yb-secret-head">
-                            <p class="yb-kicker">SECRET FREQUENCY · ONLY FOR US</p>
-                            <h3 class="yb-sub-title">秘密基地 · 输入只有我们听得懂的暗号</h3>
-                            <p class="yb-sub-lead">有些话藏在只有我们知道的词语里。试着输入它，解锁 2026 的隐藏彩蛋。</p>
+                <!-- 4E: 我们的共脑瞬间 · 双人脑电波同频仪（替代秘密暗号） -->
+                <div class="yb-subsection yb-sync-section yb-reveal" id="ybMindSyncSection" data-mood-override="confession">
+                    <div class="yb-sync-theater" id="ybSyncTheater">
+                        <div class="yb-sync-glow" aria-hidden="true"></div>
+
+                        <div class="yb-sync-head">
+                            <p class="yb-kicker" id="ybSyncKicker">MIND SYNC · SAME FREQUENCY · 100%</p>
+                            <h3 class="yb-sub-title" id="ybSyncTitle">我们的共脑瞬间 · 永远在同一频道</h3>
+                            <p class="yb-sub-lead" id="ybSyncSubtitle">比起刻意记住的暗号，更让我心动的，是那些毫无预兆却一拍即合的瞬间——转过头，发现我们刚好想到同一件事。</p>
                         </div>
 
-                        <form class="yb-secret-form" id="ybSecretForm" autocomplete="off">
-                            <input type="text" id="ybSecretInput" class="yb-secret-input" placeholder="输入秘密暗号（例如：轮椅、论文致谢、小朋友）" aria-label="输入秘密暗号">
-                            <button type="submit" class="yb-secret-submit">解 锁 ✦</button>
-                        </form>
-
-                        <div class="yb-secret-clues">
-                            <span class="yb-clue-label">暗号线索（轻点也可填入）：</span>
-                            <button type="button" class="yb-clue-chip" data-clue="轮椅">🔑 迪士尼第二天</button>
-                            <button type="button" class="yb-clue-chip" data-clue="论文致谢">🔑 人生最高光的时刻</button>
-                            <button type="button" class="yb-clue-chip" data-clue="小朋友">🔑 专属称呼</button>
+                        <!-- 轻量 2D 双人脑电波实时磁吸共振示波器 -->
+                        <div class="yb-sync-scope-wrap" id="ybSyncScopeWrap">
+                            <canvas class="yb-sync-canvas" id="ybSyncCanvas" aria-hidden="true"></canvas>
+                            <div class="yb-sync-hud">
+                                <span class="yb-sync-legend is-his"><i></i> 我的脑波 · HIM</span>
+                                <span class="yb-sync-meter" id="ybSyncMeter">⚡ 同频度 100% · SYNC</span>
+                                <span class="yb-sync-legend is-her"><i></i> 你的脑波 · HER</span>
+                            </div>
                         </div>
 
-                        <div class="yb-secret-status" id="ybSecretStatus">
-                            已解锁 <b id="ybSecretCount">0</b> / 3 枚秘密记忆
+                        <!-- 5 组共脑时刻频道切换胶囊 -->
+                        <div class="yb-sync-tabs" id="ybSyncTabs" role="tablist" aria-label="共脑瞬间切换"></div>
+
+                        <!-- 当前共脑双人脑内同步画面 -->
+                        <div class="yb-sync-stage" id="ybSyncStage">
+                            <div class="yb-sync-scene-pill">
+                                <span class="yb-sync-code" id="ybSyncCode">SYNC 01</span>
+                                <span id="ybSyncScene"></span>
+                            </div>
+
+                            <div class="yb-sync-pair">
+                                <article class="yb-sync-bubble is-his">
+                                    <span class="yb-bubble-who">那一秒 · 我的脑内</span>
+                                    <p id="ybSyncHis"></p>
+                                </article>
+
+                                <button type="button" class="yb-sync-bolt-btn" id="ybSyncPulseBtn" title="再次触发双波同频共振" aria-label="再次触发双波同频共振">
+                                    <span aria-hidden="true">⚡</span>
+                                </button>
+
+                                <article class="yb-sync-bubble is-her">
+                                    <span class="yb-bubble-who">同一秒 · 你的脱口而出</span>
+                                    <p id="ybSyncHer"></p>
+                                </article>
+                            </div>
+
+                            <p class="yb-sync-note" id="ybSyncNote"></p>
                         </div>
 
-                        <div class="yb-secret-unlocked" id="ybSecretUnlocked"></div>
+                        <!-- 现场双人 3-2-1 共脑默契挑战条 -->
+                        <div class="yb-sync-live">
+                            <div class="yb-sync-live-left">
+                                <span class="yb-sync-live-tag">✦ 此刻现场测一次共脑</span>
+                                <p class="yb-sync-live-prompt" id="ybSyncLivePrompt">3-2-1 同时说出：今晚最想吃的一道美食！</p>
+                            </div>
+                            <div class="yb-sync-live-actions">
+                                <button type="button" class="yb-pill-btn yb-sync-next-btn" id="ybSyncNextPromptBtn">🎲 换一题</button>
+                                <button type="button" class="yb-sync-hit-btn" id="ybSyncHitBtn">⚡ 又共脑啦！<em id="ybSyncHitCount">0</em></button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1104,7 +1140,7 @@
             <div class="yb-feature-switcher" role="tablist" aria-label="切换三大独立专题页">
                 <button type="button" class="yb-ft-tab" data-switch-feature="qixi" role="tab">01 · 临港七夕</button>
                 <button type="button" class="yb-ft-tab" data-switch-feature="birthday" role="tab">02 · 东方明珠生日</button>
-                <button type="button" class="yb-ft-tab" data-switch-feature="blessing" role="tab">03 · 父亲的嘱托</button>
+                <button type="button" class="yb-ft-tab" data-switch-feature="blessing" role="tab">03 · 两家人的祝福</button>
             </div>
             <button type="button" class="yb-feature-close" id="ybFeatureClose" aria-label="返回 2026 时空地图">
                 <span class="yb-fc-label">返回地图</span>

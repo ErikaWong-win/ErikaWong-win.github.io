@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>我们的第一年 · 一周年快乐</title>
 
-    <!-- 先加载配置并决定主题，避免首屏闪一下生日版样式 -->
+    <!-- 先加载配置与轻量 WebP 索引并决定主题，避免首屏闪一下生日版样式 -->
     <script src="js/config.js"></script>
+    <script src="js/album-photos.js"></script>
     <script>
         (function () {
             var wanted = new URLSearchParams(location.search).get("theme");
@@ -17,13 +18,15 @@
         })();
     </script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- 英文衬线体与 Leaflet 地图库已全部本地化；中文字体走谷歌中国大陆节点非阻塞加载 -->
+    <link rel="stylesheet" href="css/fonts-latin.css">
+    <link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.cn/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.cn/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700&display=swap"></noscript>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/anniversary.css">
     <link rel="stylesheet" href="css/cinema-hero.css">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
 </head>
 <body>
     <!-- 顶部滚动进度条 -->
@@ -501,7 +504,7 @@
         <span class="auto-scroll-text">自动滚动</span>
     </button>
 
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="vendor/leaflet/leaflet.js"></script>
     <script src="js/script.js"></script>
     <script src="js/cinema-hero.js" defer></script>
 </body>
