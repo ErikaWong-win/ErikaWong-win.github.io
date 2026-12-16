@@ -56,6 +56,11 @@ html {
     color-scheme: dark;
 }
 
+/* 自动放映巡航时临时关闭 CSS smooth 缓动，避免每帧微步进被浏览器缓动吞掉/卡死 */
+html.is-cruising {
+    scroll-behavior: auto !important;
+}
+
 body {
     margin: 0;
     min-height: 100vh;
@@ -8237,10 +8242,1205 @@ html[data-perf="lite"] .yb-bridge-beat {
     filter: none;
 }
 
+/* ==================== 三篇章叙事架构（你这一年 · 我这一年 · 双星合流我们这一年） ==================== */
+.yb-trilogy-tease {
+    margin: 0.55rem 0 0;
+    font-family: var(--serif);
+    font-size: 0.84rem;
+    letter-spacing: 0.14em;
+    color: rgba(246, 214, 174, 0.72);
+}
+
+.yb-rail-dot-her span {
+    border-color: rgba(247, 178, 200, 0.72);
+    background: rgba(245, 166, 192, 0.35);
+}
+.yb-rail-dot-her.is-active span {
+    background: #ffd6e5;
+    box-shadow: 0 0 12px rgba(246, 168, 196, 0.9);
+}
+.yb-rail-dot-him span {
+    border-color: rgba(242, 205, 134, 0.72);
+    background: rgba(235, 192, 118, 0.35);
+}
+.yb-rail-dot-him.is-active span {
+    background: #ffebc0;
+    box-shadow: 0 0 12px rgba(246, 208, 128, 0.9);
+}
+.yb-rail-dot-us span {
+    border-color: rgba(255, 224, 194, 0.85);
+    background: linear-gradient(135deg, rgba(246, 168, 198, 0.78), rgba(244, 208, 132, 0.78));
+}
+.yb-rail-dot-us.is-active span {
+    background: #fff4df;
+    box-shadow: 0 0 14px rgba(252, 208, 172, 0.95);
+}
+
+.yb-chapter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0.36rem 1.05rem;
+    margin-bottom: 0.95rem;
+    border-radius: 999px;
+    font-family: var(--latin);
+    font-size: 0.72rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    border: 1px solid rgba(255, 236, 210, 0.28);
+    background: rgba(20, 14, 28, 0.72);
+}
+
+.yb-chapter-pill.is-her {
+    color: #ffd7e5;
+    border-color: rgba(246, 174, 202, 0.48);
+    background: linear-gradient(135deg, rgba(64, 24, 44, 0.65), rgba(34, 16, 32, 0.78));
+    box-shadow: 0 0 26px rgba(242, 152, 186, 0.16);
+}
+
+.yb-chapter-pill.is-him {
+    color: #ffe8b8;
+    border-color: rgba(242, 204, 126, 0.48);
+    background: linear-gradient(135deg, rgba(46, 32, 16, 0.68), rgba(20, 16, 24, 0.8));
+    box-shadow: 0 0 26px rgba(242, 200, 118, 0.16);
+}
+
+.yb-chapter-pill.is-us {
+    color: #fff3df;
+    border-color: rgba(250, 210, 168, 0.54);
+    background: linear-gradient(135deg, rgba(64, 26, 44, 0.68), rgba(50, 34, 18, 0.72));
+    box-shadow: 0 0 30px rgba(248, 198, 156, 0.2);
+}
+
+.yb-trilogy-head.is-her .yb-section-title {
+    background: linear-gradient(120deg, #fff9fb 0%, #ffd2e2 48%, #f4c694 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.yb-trilogy-head.is-him .yb-section-title {
+    background: linear-gradient(120deg, #fffdf6 0%, #f7d996 52%, #e4b572 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* ---------- 第一篇章 · 《你这一年》星轨蜕变长卷 ---------- */
+.yb-her-act {
+    padding-top: clamp(5rem, 10vh, 7.5rem);
+    padding-bottom: clamp(4.5rem, 9vh, 7rem);
+}
+
+.yb-her-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 1.8rem;
+}
+
+.yb-her-arc-wrap {
+    position: relative;
+    border-radius: 24px;
+    border: 1px solid rgba(246, 178, 206, 0.28);
+    background:
+        radial-gradient(ellipse at 85% 15%, rgba(248, 176, 202, 0.16), transparent 55%),
+        radial-gradient(ellipse at 14% 88%, rgba(244, 196, 142, 0.10), transparent 52%),
+        linear-gradient(165deg, rgba(24, 13, 28, 0.90) 0%, rgba(13, 10, 22, 0.94) 100%);
+    box-shadow: 0 28px 72px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 222, 236, 0.18);
+    padding: 1.15rem 1.3rem 1.4rem;
+    min-height: 238px;
+    overflow: hidden;
+}
+
+.yb-her-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.yb-her-arc-topbar {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.yb-her-arc-badge {
+    font-family: var(--serif);
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    color: #ffd7e6;
+}
+
+.yb-her-tour-btn {
+    height: 32px;
+    padding: 0 13px;
+    font-size: 0.76rem;
+    border-color: rgba(246, 178, 206, 0.42);
+    color: #ffe2ee;
+    background: rgba(54, 22, 42, 0.65);
+}
+
+.yb-her-tour-btn[aria-pressed="true"] {
+    border-color: rgba(255, 214, 168, 0.78);
+    background: rgba(110, 42, 72, 0.72);
+    color: #fff7ec;
+}
+
+/* 8 颗沿上升曲线排布的成长星辰按钮 */
+.yb-her-nodes {
+    position: relative;
+    z-index: 3;
+    height: 176px;
+    margin-top: 0.5rem;
+}
+
+.yb-her-node {
+    position: absolute;
+    left: var(--nx);
+    top: var(--ny);
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    border: 0;
+    background: transparent;
+    color: rgba(248, 232, 240, 0.68);
+    cursor: pointer;
+    transition: transform 0.28s var(--ease-out), color 0.28s ease;
+}
+
+.yb-her-node:hover {
+    transform: translate(-50%, -54%) scale(1.06);
+    color: #fff6fa;
+}
+
+.yb-her-node-star {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(246, 178, 206, 0.36);
+    background: rgba(24, 14, 30, 0.86);
+    display: grid;
+    place-items: center;
+    font-size: 0.88rem;
+    transition: transform 0.3s var(--ease-out), border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.yb-her-node.is-lit .yb-her-node-star {
+    border-color: rgba(255, 208, 172, 0.72);
+    background: radial-gradient(circle, rgba(255, 206, 220, 0.34), rgba(54, 22, 42, 0.92));
+    box-shadow: 0 0 18px rgba(248, 172, 202, 0.36);
+}
+
+.yb-her-node.is-active .yb-her-node-star {
+    transform: scale(1.22);
+    border-color: #fff0d2;
+    background: radial-gradient(circle, rgba(255, 228, 198, 0.6), rgba(146, 54, 92, 0.94));
+    box-shadow: 0 0 26px rgba(255, 192, 212, 0.72);
+}
+
+.yb-her-node-label {
+    font-family: var(--serif);
+    font-size: 0.73rem;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(14, 10, 22, 0.72);
+    border: 1px solid rgba(246, 178, 206, 0.14);
+}
+
+.yb-her-node.is-active .yb-her-node-label {
+    color: #fff6eb;
+    border-color: rgba(255, 210, 172, 0.55);
+    background: rgba(74, 26, 52, 0.86);
+}
+
+.yb-her-node-month {
+    font-family: var(--latin);
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    color: rgba(248, 206, 174, 0.64);
+}
+
+/* 双声道展示主卡 */
+.yb-her-card {
+    display: grid;
+    grid-template-columns: minmax(260px, 0.92fr) minmax(0, 1.18fr);
+    gap: clamp(1.3rem, 3vw, 2.4rem);
+    padding: clamp(1.2rem, 2.8vw, 2rem);
+    border-radius: 26px;
+    border: 1px solid rgba(246, 184, 208, 0.30);
+    background:
+        radial-gradient(ellipse at 100% 0%, rgba(248, 182, 208, 0.11), transparent 52%),
+        linear-gradient(158deg, rgba(22, 13, 28, 0.92) 0%, rgba(12, 10, 20, 0.96) 100%);
+    box-shadow: 0 32px 84px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 232, 240, 0.14);
+    align-items: center;
+}
+
+.yb-her-card.is-switching {
+    animation: herCardSwap 0.42s var(--ease-out);
+}
+
+@keyframes herCardSwap {
+    from { opacity: 0.45; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+}
+
+.yb-her-visual {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 212, 224, 0.24);
+    background: radial-gradient(circle at 50% 42%, rgba(72, 32, 56, 0.88), rgba(14, 10, 22, 0.98));
+    cursor: pointer;
+}
+
+.yb-her-visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.55s var(--ease-out);
+}
+
+.yb-her-visual:hover img {
+    transform: scale(1.03);
+}
+
+.yb-her-visual img[hidden],
+.yb-her-art[hidden] {
+    display: none;
+}
+
+.yb-her-art {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+    padding: 1.4rem;
+    text-align: center;
+    background:
+        radial-gradient(circle at 50% 38%, var(--her-art-glow, rgba(246, 172, 200, 0.24)), transparent 64%),
+        linear-gradient(155deg, rgba(30, 16, 36, 0.95), rgba(12, 10, 22, 0.98));
+}
+
+.yb-her-art svg {
+    width: 86px;
+    height: 86px;
+    opacity: 0.94;
+}
+
+.yb-her-art-cap {
+    font-family: var(--latin);
+    font-size: 0.72rem;
+    letter-spacing: 0.26em;
+    color: rgba(255, 218, 226, 0.82);
+}
+
+.yb-her-art-sub {
+    font-family: var(--serif);
+    font-size: 0.76rem;
+    letter-spacing: 0.1em;
+    color: rgba(242, 206, 184, 0.62);
+}
+
+.yb-her-star-stamp {
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(12, 9, 20, 0.76);
+    border: 1px solid rgba(255, 214, 226, 0.34);
+    font-family: var(--latin);
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    color: #ffe0ec;
+}
+
+.yb-her-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+}
+
+.yb-her-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.yb-her-month {
+    font-family: var(--latin);
+    font-size: 0.8rem;
+    letter-spacing: 0.22em;
+    color: #f6ca94;
+}
+
+.yb-her-tag {
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    letter-spacing: 0.08em;
+    color: #ffe2ee;
+    border: 1px solid rgba(246, 178, 206, 0.38);
+    background: rgba(74, 26, 52, 0.45);
+}
+
+.yb-her-card-title {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(1.24rem, 2.3vw, 1.62rem);
+    line-height: 1.45;
+    color: #fff8fb;
+    font-weight: 600;
+}
+
+.yb-her-story {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.9;
+    color: var(--ink-soft);
+}
+
+.yb-her-eye-box {
+    margin: 0.2rem 0 0;
+    padding: 0.95rem 1.15rem;
+    border-radius: 16px;
+    border: 1px solid rgba(250, 204, 168, 0.30);
+    border-left: 3px solid #f4b2c8;
+    background: linear-gradient(135deg, rgba(64, 26, 44, 0.38), rgba(44, 28, 18, 0.34));
+}
+
+.yb-her-eye-label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-family: var(--serif);
+    font-size: 0.74rem;
+    letter-spacing: 0.16em;
+    color: #f8cca0;
+}
+
+.yb-her-eye-box p {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 0.92rem;
+    line-height: 1.85;
+    color: #ffecef;
+}
+
+.yb-her-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 0.35rem;
+}
+
+.yb-her-dots {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.yb-her-dots button {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(246, 184, 208, 0.26);
+    cursor: pointer;
+    transition: width 0.28s var(--ease-out), background 0.28s ease;
+}
+
+.yb-her-dots button.is-active {
+    width: 24px;
+    background: linear-gradient(90deg, #f7aac8, #f7d498);
+}
+
+/* 加冕收束卡 */
+.yb-her-crown {
+    position: relative;
+    padding: clamp(1.4rem, 3.2vw, 2.2rem) clamp(1.3rem, 3.5vw, 2.6rem);
+    border-radius: 22px;
+    border: 1px solid rgba(250, 198, 214, 0.32);
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(248, 178, 206, 0.16), transparent 65%),
+        linear-gradient(160deg, rgba(30, 15, 32, 0.84), rgba(14, 11, 22, 0.92));
+    text-align: center;
+}
+
+.yb-her-crown-icon {
+    display: inline-block;
+    font-size: 1.25rem;
+    color: #fbd09c;
+    margin-bottom: 0.5rem;
+}
+
+.yb-her-crown-quote {
+    margin: 0 auto;
+    max-width: 38em;
+    font-family: var(--serif);
+    font-size: clamp(1rem, 2vw, 1.24rem);
+    line-height: 1.95;
+    color: #fff4f7;
+}
+
+.yb-her-crown-sign {
+    margin: 0.85rem 0 0;
+    font-family: var(--latin);
+    font-size: 0.72rem;
+    letter-spacing: 0.3em;
+    color: rgba(248, 204, 168, 0.76);
+}
+
+/* ---------- 第二篇章 · 《我这一年》流动世界 × 鎏金北极星锚点 ---------- */
+.yb-him-act {
+    padding-top: clamp(4.5rem, 9vh, 7rem);
+    padding-bottom: clamp(2.5rem, 5vh, 4rem);
+}
+
+.yb-him-anchor-stage {
+    position: relative;
+    min-height: 280px;
+    border-radius: 26px;
+    border: 1px solid rgba(242, 204, 128, 0.34);
+    background:
+        radial-gradient(circle at 50% 50%, rgba(244, 198, 112, 0.14), transparent 58%),
+        linear-gradient(162deg, rgba(16, 14, 24, 0.94) 0%, rgba(10, 9, 16, 0.97) 100%);
+    box-shadow: 0 32px 84px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 236, 192, 0.16);
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    padding: clamp(2rem, 4.5vw, 3.4rem) clamp(1.3rem, 3.5vw, 2.8rem);
+    margin-bottom: 2rem;
+}
+
+.yb-him-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.yb-him-anchor-copy {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    max-width: 680px;
+}
+
+.yb-him-anchor-dot {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 224, 152, 0.72);
+    background: radial-gradient(circle, rgba(255, 224, 148, 0.34), rgba(28, 20, 12, 0.84));
+    color: #fff4cf;
+    font-size: 1.05rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 0 32px rgba(246, 204, 118, 0.42);
+    animation: himAnchorPulse 3.2s ease-in-out infinite;
+}
+
+@keyframes himAnchorPulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 24px rgba(246, 204, 118, 0.35); }
+    50%      { transform: scale(1.08); box-shadow: 0 0 42px rgba(246, 204, 118, 0.65); }
+}
+
+.yb-him-anchor-meta {
+    margin: 0 0 0.75rem;
+    font-family: var(--latin);
+    font-size: 0.72rem;
+    letter-spacing: 0.3em;
+    color: rgba(244, 206, 134, 0.78);
+}
+
+.yb-him-anchor-oath {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(1.22rem, 2.6vw, 1.72rem);
+    line-height: 1.65;
+    color: #fff8e8;
+    font-weight: 600;
+}
+
+.yb-him-anchor-hint {
+    display: inline-block;
+    margin-top: 1.05rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    color: rgba(236, 212, 174, 0.66);
+}
+
+/* 陪伴者 4 段独白卡片 */
+.yb-him-pillars {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1rem, 2.4vw, 1.5rem);
+}
+
+.yb-him-pillar {
+    position: relative;
+    padding: clamp(1.3rem, 2.6vw, 1.85rem);
+    border-radius: 20px;
+    border: 1px solid rgba(240, 204, 136, 0.24);
+    background: linear-gradient(156deg, rgba(22, 18, 28, 0.90), rgba(12, 11, 20, 0.95));
+    box-shadow: 0 20px 52px rgba(0, 0, 0, 0.44);
+    overflow: hidden;
+    transition: transform 0.32s var(--ease-out), border-color 0.32s ease;
+}
+
+.yb-him-pillar:hover {
+    transform: translateY(-4px);
+    border-color: rgba(248, 214, 144, 0.56);
+}
+
+.yb-him-pillar-num {
+    position: absolute;
+    right: 16px;
+    top: 8px;
+    font-family: var(--latin);
+    font-size: 3.1rem;
+    line-height: 1;
+    font-weight: 600;
+    color: rgba(244, 204, 128, 0.08);
+    pointer-events: none;
+}
+
+.yb-him-pillar-tag {
+    display: inline-block;
+    margin-bottom: 0.55rem;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(242, 204, 128, 0.34);
+    background: rgba(54, 38, 18, 0.42);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    color: #f6d590;
+}
+
+.yb-him-pillar h3 {
+    margin: 0 0 0.65rem;
+    font-family: var(--serif);
+    font-size: clamp(1.04rem, 1.8vw, 1.2rem);
+    line-height: 1.5;
+    color: #fff7e6;
+}
+
+.yb-him-pillar p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.88;
+    color: var(--ink-soft);
+}
+
+/* ---------- 第三篇章 · 《以上种种，汇聚成了我们这一年》无框时空隧道汇聚舞台 ---------- */
+.yb-merge-act {
+    padding-top: clamp(2.5rem, 6vh, 4.5rem);
+    padding-bottom: clamp(1rem, 2.5vh, 2.2rem);
+}
+
+.yb-merge-stage {
+    position: relative;
+    width: 100%;
+    min-height: clamp(390px, 64vh, 560px);
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    padding: clamp(2.8rem, 6vw, 4.5rem) clamp(1.2rem, 4vw, 3rem);
+    text-align: center;
+    /* 纯净无框柔光核心：向四周完全衰减为 0，零矩形接缝 */
+    background:
+        radial-gradient(ellipse 68% 60% at 50% 50%, rgba(28, 16, 36, 0.24) 0%, rgba(16, 11, 24, 0.08) 46%, transparent 72%);
+}
+
+.yb-merge-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+}
+
+.yb-merge-inner {
+    position: relative;
+    z-index: 3;
+    max-width: 820px;
+    padding: 0 0.5rem;
+}
+
+.yb-merge-poles {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+    font-family: var(--serif);
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.9s ease, transform 0.9s var(--ease-out);
+}
+
+.yb-merge-kicker {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.85s ease 0.08s, transform 0.85s var(--ease-out) 0.08s;
+}
+
+.yb-merge-stage.is-revealed .yb-merge-poles,
+.yb-merge-stage.is-revealed .yb-merge-kicker {
+    opacity: 1;
+    transform: none;
+}
+
+.yb-merge-pole {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.yb-merge-pole i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.yb-merge-pole.is-her { color: #ffd4e4; }
+.yb-merge-pole.is-her i { background: #f6a4c4; box-shadow: 0 0 10px rgba(246, 164, 196, 0.85); }
+
+.yb-merge-pole.is-him { color: #ffe6b6; }
+.yb-merge-pole.is-him i { background: #f4cc7e; box-shadow: 0 0 10px rgba(244, 204, 126, 0.85); }
+
+.yb-merge-x {
+    font-family: var(--latin);
+    font-size: 1rem;
+    color: rgba(255, 232, 204, 0.68);
+}
+
+.yb-merge-title {
+    margin: 0.35rem 0 1.05rem;
+    font-family: var(--serif);
+    font-size: clamp(1.62rem, 4.1vw, 2.95rem);
+    font-weight: 600;
+    line-height: 1.42;
+    letter-spacing: 0.1em;
+    color: #fff8ef;
+}
+
+.yb-mchar {
+    display: inline-block;
+    color: var(--mc, #fff8ef);
+    opacity: 0;
+    transform: translateY(16px) scale(0.93);
+    transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--md, 0ms);
+}
+
+.yb-merge-stage.is-revealed .yb-mchar {
+    opacity: 1;
+    transform: none;
+}
+
+.yb-mchar-br {
+    display: none;
+}
+
+.yb-merge-sub {
+    margin: 0 auto;
+    max-width: 36em;
+    font-family: var(--serif);
+    font-size: clamp(0.92rem, 1.8vw, 1.08rem);
+    line-height: 1.95;
+    color: var(--ink-soft);
+    text-wrap: balance;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 1s ease 0.95s, transform 1s var(--ease-out) 0.95s;
+}
+
+.yb-merge-stage.is-revealed .yb-merge-sub {
+    opacity: 1;
+    transform: none;
+}
+
+.yb-merge-replay {
+    margin-top: 1.55rem;
+    padding: 0.38rem 1rem;
+    border-radius: 999px;
+    border: 1px solid rgba(248, 212, 168, 0.28);
+    background: rgba(18, 13, 28, 0.56);
+    color: rgba(248, 224, 190, 0.78);
+    font-family: var(--serif);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+    transition: opacity 0.8s ease 1.35s, transform 0.8s var(--ease-out) 1.35s, border-color 0.25s ease, color 0.25s ease;
+}
+
+.yb-merge-stage.is-revealed .yb-merge-replay {
+    opacity: 0.86;
+    pointer-events: auto;
+    transform: none;
+}
+
+.yb-merge-replay:hover {
+    opacity: 1 !important;
+    border-color: rgba(255, 226, 174, 0.68);
+    color: #fff8eb;
+}
+
+@media (max-width: 600px) {
+    .yb-merge-stage {
+        min-height: min(68vh, 450px);
+        padding: 2.4rem 1rem;
+    }
+    .yb-mchar-br {
+        display: block;
+        height: 0;
+    }
+    .yb-merge-title {
+        font-size: clamp(1.48rem, 6.4vw, 1.95rem);
+        letter-spacing: 0.08em;
+    }
+    .yb-merge-poles {
+        font-size: 0.72rem;
+        gap: 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .yb-merge-poles,
+    .yb-merge-kicker,
+    .yb-mchar,
+    .yb-merge-sub,
+    .yb-merge-replay {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+        pointer-events: auto !important;
+    }
+}
+
+/* 移动端与窄屏自适应 */
+@media (max-width: 860px) {
+    .yb-her-card {
+        grid-template-columns: 1fr;
+    }
+    .yb-him-pillars {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 760px) {
+    .yb-her-arc-wrap {
+        min-height: auto;
+        padding: 1rem;
+    }
+    .yb-her-nodes {
+        height: auto;
+        display: flex;
+        overflow-x: auto;
+        gap: 8px;
+        padding: 0.65rem 0.2rem 0.45rem;
+        margin-top: 0.55rem;
+        scrollbar-width: none;
+    }
+    .yb-her-nodes::-webkit-scrollbar {
+        display: none;
+    }
+    .yb-her-node {
+        position: static;
+        transform: none;
+        flex: 0 0 auto;
+        min-width: 86px;
+        padding: 6px 4px;
+        border-radius: 14px;
+        background: rgba(16, 10, 24, 0.62);
+        border: 1px solid rgba(246, 178, 206, 0.16);
+    }
+    .yb-her-node:hover {
+        transform: translateY(-2px);
+    }
+    .yb-her-node.is-active {
+        border-color: rgba(255, 210, 172, 0.62);
+        background: rgba(74, 26, 52, 0.66);
+    }
+    .yb-her-node-label {
+        background: transparent;
+        border: 0;
+        padding: 0;
+    }
+}
+
+/* ---------- 方案 A：无框散文诗卷 · 深夜台灯聚光独白 ---------- */
+.yb-him-prose {
+    position: relative;
+    max-width: 680px;
+    margin: 1.5rem auto 4.2rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.yb-prose-stanza {
+    position: relative;
+    padding: clamp(2.4rem, 5.5vh, 3.8rem) clamp(1rem, 3vw, 2.2rem);
+    text-align: center;
+    opacity: 0.24;
+    transform: translateY(8px) scale(0.985);
+    transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+}
+
+.yb-prose-stanza.is-near {
+    opacity: 0.42;
+    transform: translateY(3px) scale(0.992);
+}
+
+.yb-prose-stanza.is-lit {
+    opacity: 1;
+    transform: none;
+}
+
+.yb-prose-aura {
+    position: absolute;
+    inset: -12% -16%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 48%, rgba(246, 200, 122, 0.12) 0%, rgba(242, 178, 140, 0.04) 44%, transparent 70%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.85s ease;
+    z-index: 0;
+}
+
+.yb-prose-stanza.is-lit .yb-prose-aura {
+    opacity: 1;
+}
+
+.yb-prose-whisper {
+    position: relative;
+    z-index: 1;
+    margin: 0 0 0.75rem;
+    font-family: var(--serif);
+    font-size: 0.78rem;
+    letter-spacing: 0.28em;
+    color: rgba(242, 206, 148, 0.72);
+}
+
+.yb-prose-title {
+    position: relative;
+    z-index: 1;
+    margin: 0 0 1.25rem;
+    font-family: var(--serif);
+    font-size: clamp(1.32rem, 2.6vw, 1.78rem);
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    color: #fff6e4;
+}
+
+.yb-prose-body {
+    position: relative;
+    z-index: 1;
+    margin: 0 auto;
+    max-width: 34em;
+    font-family: var(--serif);
+    font-size: clamp(0.96rem, 1.55vw, 1.06rem);
+    line-height: 2.18;
+    letter-spacing: 0.04em;
+    color: rgba(246, 238, 226, 0.86);
+}
+
+.yb-prose-glow {
+    font-style: normal;
+    color: rgba(246, 238, 226, 0.9);
+    border-bottom: 1px solid transparent;
+    transition: color 0.75s ease, border-color 0.75s ease;
+}
+
+.yb-prose-stanza.is-lit .yb-prose-glow {
+    color: #ffe7b2;
+    border-bottom-color: rgba(246, 208, 134, 0.36);
+    padding-bottom: 2px;
+}
+
+.yb-prose-sep {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: clamp(2.2rem, 5vh, 3.2rem);
+    opacity: 0.42;
+}
+
+.yb-prose-sep i {
+    display: block;
+    width: 36px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(244, 206, 138, 0.65), transparent);
+}
+
+.yb-prose-sep b {
+    font-weight: 400;
+    font-size: 0.68rem;
+    color: #f4cc86;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .yb-prose-stanza,
+    .yb-prose-stanza.is-near {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* ---------- 《2026 四季放映册》紧凑单模块样式 ---------- */
+.yb-seasons-wrap {
+    margin-top: clamp(3.5rem, 7vh, 5.5rem);
+}
+
+.yb-reel-seasons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 auto 1.3rem;
+}
+
+.yb-season-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0.42rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid rgba(242, 208, 148, 0.24);
+    background: rgba(18, 15, 28, 0.72);
+    color: var(--ink-dim);
+    font-family: var(--serif);
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease;
+}
+
+.yb-season-pill em {
+    font-style: normal;
+    font-family: var(--latin);
+    font-size: 0.74rem;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(255, 232, 194, 0.10);
+    color: rgba(246, 212, 148, 0.85);
+}
+
+.yb-season-pill:hover {
+    border-color: rgba(246, 212, 148, 0.55);
+    color: #fff8eb;
+}
+
+.yb-season-pill.is-active {
+    border-color: rgba(248, 214, 146, 0.75);
+    background: linear-gradient(135deg, rgba(64, 42, 22, 0.72), rgba(44, 24, 38, 0.76));
+    color: #fff6e6;
+}
+
+.yb-reel-story-body {
+    margin: 0.25rem 0 0.75rem;
+    font-size: 0.93rem;
+    line-height: 1.88;
+    color: var(--ink-soft);
+}
+
+.yb-reel-story-body p {
+    margin: 0 0 0.5rem;
+}
+
+.yb-reel-story-body p:last-child {
+    margin-bottom: 0;
+}
+
+/* ---------- 方案 A：地图内藏珍轻引导（右上角迷你进度条 + 右侧流金扫光按钮） ---------- */
+.yb-map-vault-tray {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 5px 10px 5px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(246, 212, 146, 0.24);
+    background: rgba(14, 14, 26, 0.68);
+}
+
+.yb-vault-progress {
+    font-family: var(--serif);
+    font-size: 0.76rem;
+    letter-spacing: 0.08em;
+    color: rgba(246, 222, 180, 0.82);
+}
+
+.yb-vault-progress b {
+    font-weight: 600;
+    color: #ffe4a6;
+}
+
+.yb-vault-chips {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.yb-vault-chip {
+    position: relative;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(246, 212, 146, 0.26);
+    background: rgba(26, 22, 38, 0.76);
+    color: rgba(248, 236, 220, 0.84);
+    font-family: var(--serif);
+    font-size: 0.74rem;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: border-color 0.25s ease, background 0.25s ease, color 0.25s ease, transform 0.25s var(--ease-out);
+}
+
+.yb-vault-chip:hover {
+    border-color: rgba(255, 224, 158, 0.68);
+    color: #fff9ef;
+    transform: translateY(-1px);
+}
+
+.yb-vault-chip.is-focused {
+    border-color: rgba(255, 222, 152, 0.85);
+    background: linear-gradient(135deg, rgba(84, 52, 26, 0.72), rgba(62, 28, 48, 0.76));
+    color: #fff6e4;
+    box-shadow: 0 0 14px rgba(248, 206, 128, 0.24);
+}
+
+.yb-vault-chip.is-visited::after {
+    content: " ✓";
+    color: #f6d488;
+    font-size: 0.68rem;
+}
+
+/* 右侧详情卡：选中藏珍坐标时的克制微光描边 */
+.yb-map-inspector[data-feature-tone="qixi"] {
+    border-color: rgba(164, 212, 255, 0.42);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52), 0 0 32px rgba(132, 192, 255, 0.12);
+}
+
+.yb-map-inspector[data-feature-tone="birthday"] {
+    border-color: rgba(248, 178, 206, 0.44);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52), 0 0 32px rgba(246, 166, 198, 0.14);
+}
+
+.yb-map-inspector[data-feature-tone="blessing"] {
+    border-color: rgba(248, 212, 138, 0.46);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52), 0 0 32px rgba(246, 204, 124, 0.14);
+}
+
+/* 右侧流金扫光请柬胶囊（优雅、克制、不喧宾夺主） */
+.yb-inspector-feature-btn {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.yb-ifb-sheen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(108deg, transparent 22%, rgba(255, 240, 198, 0.26) 48%, transparent 72%);
+    transform: translateX(-130%);
+    animation: ifbSheenSweep 4.2s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes ifbSheenSweep {
+    0%, 58%  { transform: translateX(-130%); }
+    100%     { transform: translateX(130%); }
+}
+
+.yb-inspector-feature-btn[data-tone="qixi"] {
+    border-color: rgba(168, 214, 255, 0.52);
+    background: linear-gradient(135deg, rgba(24, 46, 76, 0.88), rgba(16, 26, 46, 0.92));
+}
+
+.yb-inspector-feature-btn[data-tone="birthday"] {
+    border-color: rgba(248, 182, 208, 0.54);
+    background: linear-gradient(135deg, rgba(72, 26, 48, 0.88), rgba(34, 16, 32, 0.92));
+}
+
+.yb-inspector-feature-btn[data-tone="blessing"] {
+    border-color: rgba(248, 214, 140, 0.56);
+    background: linear-gradient(135deg, rgba(66, 44, 20, 0.88), rgba(28, 20, 14, 0.92));
+}
+
+.yb-inspector-feature-btn.is-nudge {
+    animation: ifbNudge 0.65s var(--ease-out);
+}
+
+@keyframes ifbNudge {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.03); }
+    100% { transform: scale(1); }
+}
+
+@media (max-width: 640px) {
+    .yb-hj-item {
+        grid-template-columns: 32px minmax(0, 1fr);
+        gap: 0.7rem;
+    }
+    .yb-hj-node {
+        width: 28px;
+        height: 28px;
+        font-size: 0.7rem;
+    }
+    .yb-hj-card {
+        padding: 1rem 1.05rem 1.15rem;
+    }
+    .yb-map-vault-tray {
+        width: 100%;
+        justify-content: space-between;
+        border-radius: 16px;
+        padding: 8px 10px;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .yb-reveal { opacity: 1; transform: none; transition: none; }
     .yb-bridge-beam, .yb-bridge-card, .yb-bridge-beat { opacity: 1; transform: none; filter: none; transition: none; }
     .yb-quotes-track { animation: none; flex-wrap: wrap; justify-content: center; width: auto; }
-    .orbit-ring, .yb-enter-aura, .yb-wax-seal, .yb-poem-days, .yb-hangtag-btn, .yb-fairy-bulb, .yb-pc-btn, .yb-xmas-real-cue, .yb-clover-tag-btn, .yb-pearl-bulb, .yb-clover-clasp-halo, .yb-clover-real-cue, .yb-invite-halo, .yb-invite-arrow, .yb-bridge-candle, .yb-rose-shutter-glow, .yb-candle-hotspot-ring { animation: none; }
+    .orbit-ring, .yb-enter-aura, .yb-wax-seal, .yb-poem-days, .yb-hangtag-btn, .yb-fairy-bulb, .yb-pc-btn, .yb-xmas-real-cue, .yb-clover-tag-btn, .yb-pearl-bulb, .yb-clover-clasp-halo, .yb-clover-real-cue, .yb-invite-halo, .yb-invite-arrow, .yb-bridge-candle, .yb-rose-shutter-glow, .yb-candle-hotspot-ring, .yb-him-anchor-dot, .yb-her-card.is-switching, .yb-ifb-sheen, .yb-inspector-feature-btn.is-nudge { animation: none; }
 }

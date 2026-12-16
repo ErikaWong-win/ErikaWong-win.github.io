@@ -76,11 +76,13 @@
     <!-- 右侧星座章节导航（桌面端） -->
     <nav class="yb-rail" id="ybRail" aria-label="章节导航">
         <a href="#act-prologue" class="yb-rail-dot is-active" data-act="act-prologue" data-tip="序幕 · 星河初启"><span></span></a>
-        <a href="#act-gallery" class="yb-rail-dot" data-act="act-gallery" data-tip="第一幕 · 记忆星环"><span></span></a>
-        <a href="#act-chronicle" class="yb-rail-dot" data-act="act-chronicle" data-tip="第二幕 · 前情提要"><span></span></a>
-        <a href="#act-triumph" class="yb-rail-dot" data-act="act-triumph" data-tip="特别篇 · 循此苦旅终抵群星"><span></span></a>
-        <a href="#act-map" class="yb-rail-dot" data-act="act-map" data-tip="第三幕 · 手绘足迹地图"><span></span></a>
-        <a href="#act-archive" class="yb-rail-dot" data-act="act-archive" data-tip="第四幕 · 爱、承诺与共脑"><span></span></a>
+        <a href="#act-her" class="yb-rail-dot yb-rail-dot-her" data-act="act-her" data-tip="一 · 你走过的这一年"><span></span></a>
+        <a href="#act-him" class="yb-rail-dot yb-rail-dot-him" data-act="act-him" data-tip="二 · 我所经历的这一年"><span></span></a>
+        <a href="#act-us-merge" class="yb-rail-dot yb-rail-dot-us" data-act="act-us-merge" data-tip="三 · 汇聚成了我们这一年"><span></span></a>
+        <a href="#act-gallery" class="yb-rail-dot" data-act="act-gallery" data-tip="三 · 星环与四季故事"><span></span></a>
+        <a href="#act-triumph" class="yb-rail-dot" data-act="act-triumph" data-tip="三 · 循此苦旅终抵群星"><span></span></a>
+        <a href="#act-map" class="yb-rail-dot" data-act="act-map" data-tip="三 · 2026 手绘星图"><span></span></a>
+        <a href="#act-archive" class="yb-rail-dot" data-act="act-archive" data-tip="三 · 共脑、爱与承诺"><span></span></a>
         <a href="#act-finale" class="yb-rail-dot" data-act="act-finale" data-tip="终幕 · 情书与烟花"><span></span></a>
         <a href="#act-christmas" class="yb-rail-dot yb-rail-dot-xmas" data-act="act-christmas" data-tip="片尾彩蛋 I · 圣诞橱窗"><span></span></a>
         <a href="#act-clover" class="yb-rail-dot yb-rail-dot-clover" data-act="act-clover" data-tip="片尾彩蛋 II · 幸运珠宝匣"><span></span></a>
@@ -143,25 +145,152 @@
                         </span>
                     </button>
                     <p class="yb-enter-meta" id="ybEnterMeta">2026.02.28 — 今夜 · 建议开启声音沉浸观看</p>
+                    <p class="yb-trilogy-tease">想把这一年，慢慢讲给你听。</p>
                 </div>
 
                 <div class="yb-locked-box" id="ybLockedBox" hidden>
                     <p class="yb-locked-tag">✦ 跨年夜封存放映 ✦</p>
-                    <p class="yb-locked-left">距离首映揭幕还有 <b id="ybLockLeft">--:--:--</b></p>
+                    <p class="yb-locked-left">距离星河开启还有 <b id="ybLockLeft">--:--:--</b></p>
                 </div>
             </div>
 
-            <a href="#act-gallery" class="yb-scroll-cue" id="ybScrollCue" aria-label="向下浏览">
-                <span>向下步入这一年的星河</span>
+            <a href="#act-her" class="yb-scroll-cue" id="ybScrollCue" aria-label="向下浏览">
+                <span>一 · 你走过的这一年</span>
                 <i class="yb-scroll-line" aria-hidden="true"></i>
             </a>
         </section>
 
-        <!-- ==================== 第一幕 · 时光刻度 & 3D 记忆星环 ==================== -->
-        <section class="yb-act yb-gallery-act" id="act-gallery" data-mood="cosmos" data-mood-label="第一幕 · 记忆星环">
+        <!-- ==================== 第一篇章 · 你走过的这一年（HER 2026 · 星轨蜕变长卷） ==================== -->
+        <section class="yb-act yb-her-act" id="act-her" data-mood="sakura" data-mood-label="一 · 你走过的这一年">
+            <div class="yb-container">
+                <header class="yb-section-head yb-reveal yb-trilogy-head is-her">
+                    <p class="yb-kicker" id="ybHerKicker">CHAPTER I · HER 2026</p>
+                    <h2 class="yb-section-title" id="ybHerTitle">你走过的这一年</h2>
+                    <p class="yb-section-lead" id="ybHerSubtitle">2026 对你来说，是把好几段人生压缩进一年里的大变奏。而我站在离你最近的地方，亲眼看见你一路闯关、一路发光。</p>
+                </header>
+
+                <!-- 方案 A：星轨蜕变长卷 · 8 颗成长星辰上升弧线 + 双声道卡片 -->
+                <div class="yb-her-stage yb-reveal" id="ybHerStage">
+                    <div class="yb-her-arc-wrap" id="ybHerArcWrap">
+                        <canvas class="yb-her-canvas" id="ybHerCanvas" aria-hidden="true"></canvas>
+                        <div class="yb-her-arc-topbar">
+                            <span class="yb-her-arc-badge" id="ybHerProgressBadge">✦ 已点亮 1 / 8 颗成长星辰</span>
+                            <button type="button" class="yb-pill-btn yb-her-tour-btn" id="ybHerTourBtn" aria-pressed="false">
+                                <span aria-hidden="true">▶</span>
+                                <span id="ybHerTourText">自动巡礼她的一年</span>
+                            </button>
+                        </div>
+                        <!-- 8 颗可点选星辰节点（沿上升曲线排布） -->
+                        <div class="yb-her-nodes" id="ybHerNodes" role="tablist" aria-label="你这一年的 8 颗成长星辰"></div>
+                    </div>
+
+                    <!-- 双声道展示主卡：左侧实拍/微光插画 · 右侧「她的蜕变 + 我眼里的你」 -->
+                    <article class="yb-her-card" id="ybHerCard" aria-live="polite">
+                        <div class="yb-her-visual" id="ybHerVisual" role="button" tabindex="0" data-cursor="细看">
+                            <img id="ybHerImg" alt="你这一年的瞬间" hidden>
+                            <div class="yb-her-art" id="ybHerArt"></div>
+                            <span class="yb-her-star-stamp" id="ybHerStamp">STAR 01 / 08</span>
+                        </div>
+
+                        <div class="yb-her-body">
+                            <div class="yb-her-meta">
+                                <span class="yb-her-month" id="ybHerMonth">02–03 月</span>
+                                <span class="yb-her-tag" id="ybHerTag">🌸 恋爱初章</span>
+                            </div>
+                            <h3 class="yb-her-card-title" id="ybHerCardTitle"></h3>
+                            <p class="yb-her-story" id="ybHerStory"></p>
+
+                            <blockquote class="yb-her-eye-box">
+                                <span class="yb-her-eye-label">✦ 我站在一旁看见的你</span>
+                                <p id="ybHerEye"></p>
+                            </blockquote>
+
+                            <div class="yb-her-nav">
+                                <button type="button" class="yb-round-btn" id="ybHerPrev" aria-label="上一颗成长星辰">‹</button>
+                                <div class="yb-her-dots" id="ybHerDots"></div>
+                                <button type="button" class="yb-round-btn" id="ybHerNext" aria-label="下一颗成长星辰">›</button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- 本篇加冕收束卡 -->
+                    <div class="yb-her-crown yb-reveal" id="ybHerCrown">
+                        <span class="yb-her-crown-icon" aria-hidden="true">✧</span>
+                        <blockquote class="yb-her-crown-quote" id="ybHerCrownQuote"></blockquote>
+                        <p class="yb-her-crown-sign" id="ybHerCrownSign">TO MY SHINING GIRL · 2026</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 第二篇章 · 我所经历的这一年（HE 2026 · 陪伴者的独白） ==================== -->
+        <section class="yb-act yb-him-act" id="act-him" data-mood="amber" data-mood-label="二 · 我所经历的这一年">
+            <div class="yb-container">
+                <header class="yb-section-head yb-reveal yb-trilogy-head is-him">
+                    <p class="yb-kicker" id="ybHimKicker">CHAPTER II · MY 2026</p>
+                    <h2 class="yb-section-title" id="ybHimTitle">我所经历的这一年</h2>
+                    <p class="yb-section-lead" id="ybHimSubtitle">如果说 2026 是你一路蜕变的一年，那我的 2026，就是从遇见你开始，学着成为你最稳固靠山的一年——即便这个世界千变万化，我也坚定地站在你身边。</p>
+                </header>
+
+                <!-- 2.0 流动的世界 × 纹丝不动的鎏金北极星锚点剧场 -->
+                <div class="yb-him-anchor-stage yb-reveal" id="ybHimStage">
+                    <canvas class="yb-him-canvas" id="ybHimCanvas" aria-hidden="true"></canvas>
+                    <div class="yb-him-anchor-copy">
+                        <span class="yb-him-anchor-dot" aria-hidden="true">✦</span>
+                        <p class="yb-him-anchor-meta" id="ybHimAnchorMeta">CONSTELLATION ANCHOR · ALWAYS BY YOUR SIDE</p>
+                        <blockquote class="yb-him-anchor-oath" id="ybHimAnchorOath">世界可以千变万化，但我永远站在你回头就能看见的地方。</blockquote>
+                        <span class="yb-him-anchor-hint">四周流风变幻，中央鎏金锚星始终不动——如同我在你身旁</span>
+                    </div>
+                </div>
+
+                <!-- 陪伴者 6 段无框散文诗卷（深夜台灯聚光独白） -->
+                <div class="yb-him-prose yb-reveal" id="ybHimPillars"></div>
+
+                <!-- 第二篇章温柔收束 —— 这一年，你给我的底气与温度 × 2027+ 携手向前 -->
+                <div class="yb-subsection yb-reveal" id="ybMeaningSection">
+                    <div class="yb-subhead">
+                        <p class="yb-kicker">CHAPTER II FINALE · WHAT YOU MEAN TO ME</p>
+                        <h3 class="yb-sub-title">这一年，你给我的底气与温度</h3>
+                        <p class="yb-sub-lead">我以为是我在陪你长大，其实回望 2026，谢谢你用认定、偏爱与家的温度同样照亮了我；翻转星牌，看看往后余生我想陪你奔赴的远方。</p>
+                    </div>
+
+                    <div class="yb-meaning-switcher">
+                        <div class="yb-meaning-pill-track" id="ybMeaningTrack" data-side="past" role="tablist" aria-label="切换回顾与未来">
+                            <span class="yb-meaning-pill-slider" aria-hidden="true"></span>
+                            <button type="button" class="yb-meaning-mode-btn is-active" data-meaning-side="past" role="tab" aria-selected="true">2026 · 你给我的底气</button>
+                            <button type="button" class="yb-meaning-mode-btn" data-meaning-side="future" role="tab" aria-selected="false">✦ 2027+ · 携手奔赴未来</button>
+                        </div>
+                        <span class="yb-meaning-flip-tip">轻点单张星牌或上方拨片，即可 3D 翻面查看未来约定 ↻</span>
+                    </div>
+
+                    <div class="yb-meaning-grid" id="ybMeaningGrid"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 第三篇章 · 以上种种，汇聚成了我们这一年（无框时空隧道汇聚仪式） ==================== -->
+        <section class="yb-act yb-merge-act" id="act-us-merge" data-mood="cosmos" data-mood-label="三 · 汇聚成了我们这一年">
+            <div class="yb-merge-stage" id="ybMergeStage">
+                <canvas class="yb-merge-canvas" id="ybMergeCanvas" aria-hidden="true"></canvas>
+                <div class="yb-merge-inner" id="ybMergeInner">
+                    <div class="yb-merge-poles" aria-hidden="true">
+                        <span class="yb-merge-pole is-her" id="ybMergeLeftTag"><i></i> HER · 你的勇敢与蜕变</span>
+                        <span class="yb-merge-x">×</span>
+                        <span class="yb-merge-pole is-him" id="ybMergeRightTag">HIM · 我的偏爱与守候 <i></i></span>
+                    </div>
+                    <p class="yb-kicker yb-merge-kicker" id="ybMergeKicker">CHAPTER III · OUR 2026</p>
+                    <h2 class="yb-merge-title" id="ybMergeTitle">以上种种，汇聚成了我们这一年</h2>
+                    <p class="yb-merge-sub" id="ybMergeSubtitle">当你的勇敢，遇上我的笃定——两束光在 2026 交汇，照亮了山海、两个家庭，和我们一起奔赴的未来。</p>
+                    <button type="button" class="yb-merge-replay" id="ybMergeReplayBtn" aria-label="重新观看时空汇聚特效">↺ 重演时空汇聚</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 第三篇章 · 3A 光阴数字、3D 记忆星环 & 单一模块《2026 四季放映册》 ==================== -->
+        <section class="yb-act yb-gallery-act" id="act-gallery" data-mood="cosmos" data-mood-label="三 · 星环与四季故事">
             <div class="yb-container">
                 <header class="yb-section-head yb-reveal">
-                    <p class="yb-kicker">ACT I · THE NUMBERS &amp; MEMORY ORBIT</p>
+                    <p class="yb-kicker">OUR 2026 · THE NUMBERS &amp; MEMORY ORBIT</p>
                     <h2 class="yb-section-title">这一年，光阴与数字都记得</h2>
                     <div class="yb-intro-lines" id="ybIntroLines"></div>
                 </header>
@@ -203,213 +332,160 @@
                 </div>
                 <p class="yb-orbit-hint">左右拖拽旋转记忆星环 · 点击画面全屏细看</p>
             </div>
-        </section>
 
-        <!-- ==================== 第二幕 · 前情提要（生日伏笔 Callback）→ 下半场全新首映 ==================== -->
-        <section class="yb-act yb-chronicle-act" id="act-chronicle" data-mood="sakura" data-mood-label="第二幕 · 35mm 前情提要">
-            <div class="yb-container">
-                <header class="yb-section-head yb-reveal">
-                    <p class="yb-kicker">ACT II · PREVIOUSLY &amp; NEW PREMIERE</p>
-                    <h2 class="yb-section-title">前情提要，与你还没看过的下半场</h2>
-                    <p class="yb-section-lead">上半年的故事，7 月 20 日生日那天你已经读过一遍了。年底这一次，我们把它们剪成一卷 35mm 伏笔胶片，然后一起翻开全新的下半年。</p>
-                </header>
+            <!-- 3A-2: 单一紧凑模块 · 《2026 · 我们的四季放映册》（合并全年所有故事，娓娓道来） -->
+            <div class="yb-container yb-seasons-wrap">
+                <div class="yb-subhead yb-reveal">
+                    <p class="yb-kicker">OUR 2026 · FOUR SEASONS IN 35MM</p>
+                    <h3 class="yb-sub-title">2026 · 我们的四季放映册</h3>
+                    <p class="yb-sub-lead">从顾村公园的初春樱花，到盛夏山海与秋日笑声——把这一年一起走过的每一帧，收进这一卷慢慢回看。</p>
+                </div>
 
-                <!-- 2A: 上半场 35mm 电影胶片前情提要放映机（2~5月 生日卷伏笔 Callback） -->
+                <!-- 极简四季筛选胶囊 -->
+                <div class="yb-reel-seasons yb-reveal" id="ybReelSeasons" role="tablist" aria-label="按季节浏览 2026 故事"></div>
+
                 <div class="yb-reel-projector yb-reveal" id="ybReelProjector">
                     <div class="yb-reel-topbar">
                         <div class="yb-reel-meta-left">
                             <span class="yb-reel-rec" aria-hidden="true"></span>
-                            <span class="yb-reel-code">REEL 01 · 2026 上半场 · 生日卷彩蛋回望</span>
+                            <span class="yb-reel-code" id="ybReelCode">REEL 2026 · 四季记忆胶片</span>
                         </div>
                         <div class="yb-reel-meta-right">
-                            <span class="yb-reel-counter" id="ybReelCounter">FRAME 01 / 15</span>
+                            <span class="yb-reel-counter" id="ybReelCounter">FRAME 01 / 19</span>
                             <button type="button" class="yb-pill-btn yb-montage-btn" id="ybMontageBtn" aria-pressed="false">
                                 <span class="yb-montage-icon" aria-hidden="true">▶</span>
-                                <span id="ybMontageText">快闪回放上半年</span>
+                                <span id="ybMontageText">缓速重温 2026</span>
                             </button>
                         </div>
                     </div>
 
                     <div class="yb-reel-stage" id="ybReelStage">
                         <div class="yb-reel-screen" id="ybReelScreen" data-cursor="放大">
-                            <img id="ybReelImg" alt="35mm 胶片回忆帧">
+                            <img id="ybReelImg" alt="2026 回忆照片">
                             <div class="yb-reel-shutter" id="ybReelShutter" aria-hidden="true"></div>
-                            <span class="yb-reel-frame-stamp" id="ybReelStamp">01A · 2026.02.28</span>
+                            <span class="yb-reel-frame-stamp" id="ybReelStamp">01 · 2026.02.28</span>
                             <div class="yb-reel-photo-dots" id="ybReelPhotoDots"></div>
                         </div>
 
                         <div class="yb-reel-commentary">
                             <div class="yb-story-badges" id="ybReelBadges"></div>
-                            <p class="yb-reel-ep-title" id="ybReelEpTitle"></p>
+                            <h4 class="yb-reel-ep-title" id="ybReelEpTitle"></h4>
+                            <div class="yb-reel-story-body" id="ybReelOrigBody"></div>
                             <div class="yb-reel-callback-box">
-                                <span class="yb-callback-tag">✦ 年底回看 · 伏笔批注</span>
+                                <span class="yb-callback-tag">✦ 岁末回望 · 此刻注脚</span>
                                 <blockquote class="yb-reel-callback" id="ybReelCallback"></blockquote>
                             </div>
-                            <details class="yb-reel-orig" id="ybReelOrig">
-                                <summary>翻看当时写下的原记</summary>
-                                <div class="yb-reel-orig-body" id="ybReelOrigBody"></div>
-                            </details>
                             <div class="yb-reel-nav">
                                 <button type="button" class="yb-round-btn" id="ybReelPrev" aria-label="上一帧">‹</button>
-                                <span class="yb-reel-nav-hint">点击下方胶片格或左右切换</span>
+                                <span class="yb-reel-nav-hint">点击下方胶片格或左右翻阅全年</span>
                                 <button type="button" class="yb-round-btn" id="ybReelNext" aria-label="下一帧">›</button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- 35mm 穿孔电影胶片带 -->
                     <div class="yb-filmstrip-wrap">
                         <div class="yb-sprockets" aria-hidden="true"></div>
-                        <div class="yb-filmstrip" id="ybFilmstrip" role="listbox" aria-label="上半年 35mm 胶片帧列表"></div>
+                        <div class="yb-filmstrip" id="ybFilmstrip" role="listbox" aria-label="2026 全年胶片帧列表"></div>
                         <div class="yb-sprockets" aria-hidden="true"></div>
                     </div>
-                </div>
-
-                <!-- 2B: 7 月 20 日 · 生日伏笔时空分界门（金墨流光 · 逐句低语与星门邀请） -->
-                <div class="yb-birthday-bridge" id="ybBirthdayBridge" data-mood="confession" data-mood-label="07.20 · 生日伏笔分界线">
-                    <span class="yb-bridge-beam is-top" aria-hidden="true"><i class="yb-beam-spark"></i></span>
-
-                    <div class="yb-bridge-card" id="ybBridgeCard">
-                        <!-- 轻量上升暖金微尘与涟漪画布（带视口休眠门控） -->
-                        <canvas class="yb-bridge-canvas" id="ybBridgeCanvas" aria-hidden="true"></canvas>
-                        <!-- 丝绸鎏金边框扫光与四角暗纹 -->
-                        <span class="yb-bridge-sheen" aria-hidden="true"></span>
-                        <span class="yb-bridge-filigree" aria-hidden="true"></span>
-
-                        <div class="yb-bridge-inner">
-                            <span class="yb-bridge-pill yb-bridge-beat" data-beat="1">
-                                <i class="yb-bridge-candle" aria-hidden="true"></i>
-                                <span>2026.07.20 · 生日伏笔回收</span>
-                            </span>
-
-                            <blockquote class="yb-bridge-quote">
-                                <span class="yb-bq-line yb-bridge-beat" data-beat="2">「它记录了我们从哪里出发。</span>
-                                <span class="yb-bq-line yb-bq-line-glow yb-bridge-beat" data-beat="3">而<em>未来的空白页</em>，我们一起去填满。」</span>
-                            </blockquote>
-
-                            <div class="yb-bridge-sub">
-                                <p class="yb-bridge-beat" data-beat="4">这是你 23 岁生日那天，我在这个网站里留下的结尾。</p>
-                                <p class="yb-bridge-beat" data-beat="5">转眼岁末——跨过这道时间线，接下来全是你<strong>从未看过</strong>的 2026 下半场。</p>
-                            </div>
-
-                            <div class="yb-bridge-actions yb-bridge-beat" data-beat="6">
-                                <button type="button" class="yb-bridge-invite-btn" id="ybBridgeInviteBtn" data-cursor="牵手进入">
-                                    <span class="yb-invite-halo" aria-hidden="true"></span>
-                                    <span class="yb-invite-star" aria-hidden="true">✦</span>
-                                    <span>牵手跨入 · 2026 下半场首映</span>
-                                    <span class="yb-invite-arrow" aria-hidden="true">↓</span>
-                                </button>
-                                <div class="yb-bridge-secondary">
-                                    <a href="celebration.html?theme=birthday" class="yb-pill-btn yb-bridge-link">回看 23 岁生日献礼页 ↗</a>
-                                    <button type="button" class="yb-bridge-replay" id="ybBridgeReplayBtn" aria-label="重新播放这段低语">↺ 重映这段低语</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <span class="yb-bridge-beam is-bottom" id="ybBridgeBottomBeam" aria-hidden="true"><i class="yb-beam-spark"></i></span>
-                </div>
-
-                <!-- 2B-2: 独立华章 · 《循此苦旅，终抵群星》（2026 下半场：部门动荡 → 暗夜改简历/偷偷面试 → 龙华寺焚香祈愿 → 双双破晓上岸） -->
-                <section class="yb-triumph-section yb-reveal" id="act-triumph" data-mood="amber" data-mood-label="特别篇 · 循此苦旅，终抵群星">
-                    <header class="yb-triumph-head">
-                        <p class="yb-kicker">SECOND HALF ANTHEM · PER ASPERA AD ASTRA</p>
-                        <h3 class="yb-triumph-title">循此苦旅，终抵群星</h3>
-                        <p class="yb-triumph-sub">3 月 28 日我们在田子坊写下这句话时，还不知道下半年会迎来一场风浪。<br>可经历过动荡与迷茫后，我们依然昂扬向上——这一次，我们凭自己的智慧和勇气，真的做到了。</p>
-                    </header>
-
-                    <div class="yb-triumph-theater" id="ybTriumphTheater" data-stage="storm">
-                        <!-- 专属四态动态特效画布：微雨暗雾 / 深夜暖光 / 龙华流体檀香青烟 / 破晓金晖与香槟金箔雨 -->
-                        <canvas class="yb-triumph-canvas" id="ybTriumphCanvas" aria-hidden="true"></canvas>
-
-                        <!-- 顶部四幕递进印记栏 -->
-                        <nav class="yb-triumph-tabs" id="ybTriumphTabs" aria-label="下半场破局四重奏">
-                            <button type="button" class="yb-triumph-tab is-active" data-stage="storm">
-                                <span class="yb-tt-roman">I</span>
-                                <span class="yb-tt-name">暗潮与迷雾</span>
-                            </button>
-                            <button type="button" class="yb-triumph-tab" data-stage="grind">
-                                <span class="yb-tt-roman">II</span>
-                                <span class="yb-tt-name">暗夜改简历</span>
-                            </button>
-                            <button type="button" class="yb-triumph-tab" data-stage="temple">
-                                <span class="yb-tt-roman">III</span>
-                                <span class="yb-tt-name">龙华寺焚香</span>
-                            </button>
-                            <button type="button" class="yb-triumph-tab" data-stage="dawn">
-                                <span class="yb-tt-roman">IV</span>
-                                <span class="yb-tt-name">破晓摘星</span>
-                            </button>
-                        </nav>
-
-                        <!-- 剧场主舞台 -->
-                        <div class="yb-triumph-body">
-                            <div class="yb-triumph-story">
-                                <div class="yb-triumph-eyebrow">
-                                    <span class="yb-triumph-index" id="ybTriumphIndex">MOVEMENT I / IV</span>
-                                    <span class="yb-triumph-latin" id="ybTriumphLatin">THROUGH THE STORM</span>
-                                </div>
-                                <h4 class="yb-triumph-heading" id="ybTriumphHeading">动荡来得猝不及防，好在我们并肩淋雨</h4>
-                                <p class="yb-triumph-copy" id="ybTriumphCopy"></p>
-
-                                <!-- 阶段专属彩蛋组件容器（简历流光进化 / 龙华上上签 / 双双上岸勋章与干杯） -->
-                                <div class="yb-triumph-widget" id="ybTriumphWidget"></div>
-                            </div>
-
-                            <!-- 右侧视觉艺术装置（留好可选照片位：后续放进 config 即可优雅显影，无图时呈现光影艺术雕像） -->
-                            <div class="yb-triumph-visual" id="ybTriumphVisual"></div>
-                        </div>
-
-                        <!-- 底部节奏引导条 -->
-                        <div class="yb-triumph-footer">
-                            <button type="button" class="yb-round-btn" id="ybTriumphPrev" aria-label="上一重">‹</button>
-                            <div class="yb-triumph-progress" aria-hidden="true">
-                                <i id="ybTriumphBar"></i>
-                            </div>
-                            <button type="button" class="yb-pill-btn yb-triumph-next-btn" id="ybTriumphNext">
-                                <span id="ybTriumphNextText">下一重 · 暗夜改简历</span>
-                                <span aria-hidden="true">→</span>
-                            </button>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- 2C: 下半场全新未公开首映展厅（6~12月新故事自动以大片画报 + 物理拍立得叠卡呈现） -->
-                <div class="yb-premiere-zone" id="ybPremiereZone">
-                    <div class="yb-chapters" id="ybChapters"></div>
-                    <!-- 尚未发布的下半场预告片单（后台取消草稿后自动替换为正式首映篇章） -->
-                    <div class="yb-future-film yb-reveal" id="ybFutureFilm" hidden></div>
                 </div>
             </div>
         </section>
 
-        <!-- ==================== 第三幕 · 2026 时空长三角漫游手绘星图 × 下半场三大专题馆 ==================== -->
-        <section class="yb-act yb-map-act" id="act-map" data-mood="island" data-mood-label="第三幕 · 下半场时空星图">
+        <!-- ==================== 第三篇章 · 3B 共同破局：《循此苦旅，终抵群星》 ==================== -->
+        <section class="yb-act yb-triumph-section yb-reveal" id="act-triumph" data-mood="amber" data-mood-label="三 · 循此苦旅终抵群星">
             <div class="yb-container">
-                <header class="yb-section-head yb-reveal">
-                    <p class="yb-kicker">ACT III · 2026 SPATIOTEMPORAL ATLAS</p>
-                    <h2 class="yb-section-title">时光与山海，画满下半年的新篇章</h2>
-                    <p class="yb-section-lead">从盛夏姑苏平江路到临港七夕星海，从东方明珠下的尼泊尔手账本、莫干山露营到上海一份沉甸甸的嘱托——在时间与空间里，重温每一个闪闪发光的「第一次」。</p>
+                <header class="yb-triumph-head">
+                    <p class="yb-kicker">OUR 2026 · PER ASPERA AD ASTRA</p>
+                    <h2 class="yb-triumph-title">循此苦旅，终抵群星</h2>
+                    <p class="yb-triumph-sub">3 月 28 日我们在田子坊写下这句话时，还不知道秋天会迎来一场风浪。<br>可经历过动荡与迷茫后，我们依然昂扬向上——这一次，我们凭自己的智慧和勇气，真的做到了。</p>
                 </header>
 
-                <!-- 时空维度切换控制栏（默认聚焦下半年全新 5 站，可一键展开全年 14 站全景） -->
+                <div class="yb-triumph-theater" id="ybTriumphTheater" data-stage="storm">
+                    <canvas class="yb-triumph-canvas" id="ybTriumphCanvas" aria-hidden="true"></canvas>
+
+                    <nav class="yb-triumph-tabs" id="ybTriumphTabs" aria-label="2026 破局四重奏">
+                        <button type="button" class="yb-triumph-tab is-active" data-stage="storm">
+                            <span class="yb-tt-roman">I</span>
+                            <span class="yb-tt-name">暗潮与迷雾</span>
+                        </button>
+                        <button type="button" class="yb-triumph-tab" data-stage="grind">
+                            <span class="yb-tt-roman">II</span>
+                            <span class="yb-tt-name">暗夜改简历</span>
+                        </button>
+                        <button type="button" class="yb-triumph-tab" data-stage="temple">
+                            <span class="yb-tt-roman">III</span>
+                            <span class="yb-tt-name">龙华寺焚香</span>
+                        </button>
+                        <button type="button" class="yb-triumph-tab" data-stage="dawn">
+                            <span class="yb-tt-roman">IV</span>
+                            <span class="yb-tt-name">破晓摘星</span>
+                        </button>
+                    </nav>
+
+                    <div class="yb-triumph-body">
+                        <div class="yb-triumph-story">
+                            <div class="yb-triumph-eyebrow">
+                                <span class="yb-triumph-index" id="ybTriumphIndex">MOVEMENT I / IV</span>
+                                <span class="yb-triumph-latin" id="ybTriumphLatin">THROUGH THE STORM</span>
+                            </div>
+                            <h4 class="yb-triumph-heading" id="ybTriumphHeading">动荡来得猝不及防，好在我们并肩淋雨</h4>
+                            <p class="yb-triumph-copy" id="ybTriumphCopy"></p>
+                            <div class="yb-triumph-widget" id="ybTriumphWidget"></div>
+                        </div>
+
+                        <div class="yb-triumph-visual" id="ybTriumphVisual"></div>
+                    </div>
+
+                    <div class="yb-triumph-footer">
+                        <button type="button" class="yb-round-btn" id="ybTriumphPrev" aria-label="上一重">‹</button>
+                        <div class="yb-triumph-progress" aria-hidden="true">
+                            <i id="ybTriumphBar"></i>
+                        </div>
+                        <button type="button" class="yb-pill-btn yb-triumph-next-btn" id="ybTriumphNext">
+                            <span id="ybTriumphNextText">下一重 · 暗夜改简历</span>
+                            <span aria-hidden="true">→</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 第三篇章 · 3C 2026 长三角手绘星图（内嵌三处藏珍微光引导） ==================== -->
+        <section class="yb-act yb-map-act" id="act-map" data-mood="island" data-mood-label="三 · 2026 手绘星图">
+            <div class="yb-container">
+                <header class="yb-section-head yb-reveal">
+                    <p class="yb-kicker">OUR 2026 · SPATIOTEMPORAL ATLAS</p>
+                    <h2 class="yb-section-title">时光与山海，画满这一年的足迹</h2>
+                    <p class="yb-section-lead">从顾村樱花、花鸟岛灯塔，到姑苏平江路、临港星河、东方明珠下的尼泊尔手账本与莫干山露营——点亮星图上的坐标，三颗带星环的亮星里还藏着专属光影珍藏。</p>
+                </header>
+
+                <!-- 地图维度切换 + 右侧极简「地图藏珍 0/3」防漏看微光引导（方案 A） -->
                 <div class="yb-atlas-controls yb-reveal" role="tablist" aria-label="地图时间维度切换">
                     <div class="yb-atlas-tabs">
-                        <button type="button" class="yb-atlas-tab is-active" data-map-mode="second" role="tab" aria-selected="true">
+                        <button type="button" class="yb-atlas-tab is-active" data-map-mode="all" role="tab" aria-selected="true">
                             <span class="yb-atlas-dot" aria-hidden="true">✦</span>
-                            <span>下半场首映 · 07—10月</span>
-                            <em id="ybMapCountSecond">5</em>
-                        </button>
-                        <button type="button" class="yb-atlas-tab" data-map-mode="all" role="tab" aria-selected="false">
-                            <span>2026 全年全景</span>
+                            <span>2026 全年坐标</span>
                             <em id="ybMapCountAll">14</em>
                         </button>
+                        <button type="button" class="yb-atlas-tab" data-map-mode="second" role="tab" aria-selected="false">
+                            <span>夏秋 · 07—10月</span>
+                            <em id="ybMapCountSecond">5</em>
+                        </button>
                         <button type="button" class="yb-atlas-tab" data-map-mode="first" role="tab" aria-selected="false">
-                            <span>上半场档案 · 02—05月</span>
+                            <span>春夏 · 02—05月</span>
                             <em id="ybMapCountFirst">9</em>
                         </button>
                     </div>
-                    <span class="yb-atlas-meta" id="ybAtlasMeta">当前视角 · 下半场全新旅程（含 3 座独立专题页）</span>
+
+                    <div class="yb-map-vault-tray" id="ybMapVaultTray" aria-label="地图内藏珍专题快捷引导">
+                        <span class="yb-vault-progress" id="ybVaultProgress">✦ 地图藏珍 <b>0/3</b></span>
+                        <div class="yb-vault-chips">
+                            <button type="button" class="yb-vault-chip" data-vault-key="qixi" title="定位到临港七夕坐标 · 再次点击进入专题">🌌 七夕</button>
+                            <button type="button" class="yb-vault-chip" data-vault-key="birthday" title="定位到东方明珠生日坐标 · 再次点击翻开手账本">📖 手账</button>
+                            <button type="button" class="yb-vault-chip" data-vault-key="blessing" title="定位到两家人的祝福坐标 · 再次点击轻启家书">🕯️ 祝福</button>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="yb-map-shell yb-reveal">
@@ -418,7 +494,7 @@
                         <div class="yb-map-overlay-actions">
                             <button type="button" class="yb-pill-btn yb-replay-route" id="ybReplayRoute">
                                 <span aria-hidden="true">✈</span>
-                                <span id="ybReplayRouteText">时空漫游重演</span>
+                                <span id="ybReplayRouteText">足迹漫游重演</span>
                             </button>
                             <span class="yb-map-coord-readout" id="ybMapCoordReadout">31.32°N · 120.64°E</span>
                         </div>
@@ -428,8 +504,8 @@
                         <div class="yb-inspector-photo-wrap" id="ybInspectorPhotoBtn" role="button" tabindex="0" data-cursor="放大">
                             <img id="ybInspectorImg" alt="足迹照片">
                             <div class="yb-inspector-art" id="ybInspectorArt" hidden></div>
-                            <span class="yb-inspector-badge" id="ybInspectorIndex">01 / 05</span>
-                            <span class="yb-inspector-phase" id="ybInspectorPhaseTag">✦ 下半场首映</span>
+                            <span class="yb-inspector-badge" id="ybInspectorIndex">01 / 14</span>
+                            <span class="yb-inspector-phase" id="ybInspectorPhaseTag">✦ 2026 足迹</span>
                         </div>
                         <div class="yb-inspector-body">
                             <p class="yb-inspector-date" id="ybInspectorDate">2026-07-19</p>
@@ -437,9 +513,10 @@
                             <p class="yb-inspector-tagline" id="ybInspectorTagline"></p>
                             <p class="yb-inspector-note" id="ybInspectorNote"></p>
                             <button type="button" class="yb-inspector-feature-btn" id="ybInspectorFeatureBtn" hidden>
+                                <span class="yb-ifb-sheen" aria-hidden="true"></span>
                                 <span class="yb-ifb-spark" aria-hidden="true">✦</span>
-                                <span id="ybInspectorFeatureText">推门进入独立专题页</span>
-                                <span aria-hidden="true">→</span>
+                                <span id="ybInspectorFeatureText">推开星门 · 进入专属珍藏</span>
+                                <span class="yb-ifb-arrow" aria-hidden="true">→</span>
                             </button>
                             <div class="yb-inspector-nav">
                                 <button type="button" class="yb-round-btn" id="ybMapPrev" aria-label="上一站">‹</button>
@@ -452,151 +529,13 @@
 
                 <!-- 底部互动时间滑轨（时间 × 空间双轴实时联动） -->
                 <div class="yb-atlas-timeline yb-reveal" id="ybAtlasTimeline" aria-label="时间轴快捷跳转"></div>
-
-                <!-- 2026 下半场 · 三大独立华丽专题馆入口 -->
-                <div class="yb-pavilion-showcase yb-reveal" id="ybPavilionShowcase">
-                    <div class="yb-pavilion-head">
-                        <p class="yb-kicker">THREE UNFORGETTABLE FIRSTS · 独立专题馆</p>
-                        <h3 class="yb-sub-title">三个改变生命重量的「第一次」</h3>
-                        <p class="yb-sub-lead">它们值得被单独点亮——轻点任意一座殿堂，推门进入专属全屏光影专题页（音乐不中断）。</p>
-                    </div>
-
-                    <div class="yb-pavilion-grid">
-                        <article class="yb-pavilion-card yb-holo-card" data-open-feature="qixi" data-theme-tone="qixi" tabindex="0" role="button" data-cursor="进入专题">
-                            <div class="yb-pavilion-glow" aria-hidden="true"></div>
-                            <div class="yb-pavilion-top">
-                                <span class="yb-pavilion-no">SPECIAL 01</span>
-                                <span class="yb-pavilion-date">2026.08.19</span>
-                            </div>
-                            <div class="yb-pavilion-emblem" aria-hidden="true">🌌</div>
-                            <h4 class="yb-pavilion-title">临港 · 我们的第一个七夕</h4>
-                            <p class="yb-pavilion-desc">在东海星潮下点亮星尘鹊桥、放飞临港河灯，把人生第一个七夕刻进银河。</p>
-                            <span class="yb-pavilion-cta">✦ 进入七夕星河专题 →</span>
-                        </article>
-
-                        <article class="yb-pavilion-card yb-holo-card" data-open-feature="birthday" data-theme-tone="birthday" tabindex="0" role="button" data-cursor="翻开手账">
-                            <div class="yb-pavilion-glow" aria-hidden="true"></div>
-                            <div class="yb-pavilion-top">
-                                <span class="yb-pavilion-no">SPECIAL 02</span>
-                                <span class="yb-pavilion-date">2026.09.01</span>
-                            </div>
-                            <div class="yb-pavilion-emblem" aria-hidden="true">📖</div>
-                            <h4 class="yb-pavilion-title">东方明珠生日 × 尼泊尔手账本</h4>
-                            <p class="yb-pavilion-desc">陆家嘴璀璨夜色下度过第一个生日，亲手一页页翻开令我永生难忘的 3D 手工手账。</p>
-                            <span class="yb-pavilion-cta">✦ 翻开 3D 尼泊尔手账专题 →</span>
-                        </article>
-
-                        <article class="yb-pavilion-card yb-holo-card" data-open-feature="blessing" data-theme-tone="blessing" tabindex="0" role="button" data-cursor="敬启祝福">
-                            <div class="yb-pavilion-glow" aria-hidden="true"></div>
-                            <div class="yb-pavilion-top">
-                                <span class="yb-pavilion-no">SPECIAL 03</span>
-                                <span class="yb-pavilion-date">2026.10.24</span>
-                            </div>
-                            <div class="yb-pavilion-emblem" aria-hidden="true">🕯️</div>
-                            <h4 class="yb-pavilion-title">上海 · 两家人的双向偏爱</h4>
-                            <p class="yb-pavilion-desc">上海家里替你装好的热乎午饭盒，与你父亲来沪时的郑重嘱托——爱终于有了家的形状。</p>
-                            <span class="yb-pavilion-cta">✦ 进入家的祝福专题 →</span>
-                        </article>
-                    </div>
-                </div>
             </div>
         </section>
 
-        <!-- ==================== 第四幕 · 永久存档：年度之最、证据与秘密暗号 ==================== -->
-        <section class="yb-act yb-archive-act" id="act-archive" data-mood="amber" data-mood-label="第四幕 · 永久存档">
+        <!-- ==================== 第三篇章 · 3C 我们共同的默契、爱与承诺 ==================== -->
+        <section class="yb-act yb-archive-act" id="act-archive" data-mood="amber" data-mood-label="三 · 共脑、爱与承诺">
             <div class="yb-container">
-                <!-- 4A: 年度之最 -->
-                <header class="yb-section-head yb-reveal">
-                    <p class="yb-kicker">ACT IV · HALL OF CHERISHED MOMENTS</p>
-                    <h2 class="yb-section-title">年度之最 · 定格高光</h2>
-                </header>
-                <div class="yb-highlights-grid" id="ybHighlightsGrid"></div>
-
-                <!-- 4B: 这一年，我们留下的爱与承诺（斜向丝绒鎏金信封 × 4 张扇形弹性弹出信卡） -->
-                <div class="yb-subsection yb-reveal" id="ybLovePromiseSection">
-                    <div class="yb-subhead">
-                        <p class="yb-kicker">LOVE &amp; PROMISES · 2026 → FOREVER</p>
-                        <h3 class="yb-sub-title">这一年，我们留下的爱与承诺</h3>
-                        <p class="yb-sub-lead">纸会泛黄，但被你认真写进人生里的感觉永远崭新——轻点从信封中跃出的每一张信笺，重温 2026 的爱，也拆开我写给未来的承诺。</p>
-                    </div>
-
-                    <div class="yb-magic-stage" id="ybMagicEnvStage">
-                        <div class="yb-magic-toolbar">
-                            <span class="yb-magic-hint">✦ 轻点任意一张信卡展开细读 · 第 4 张为写给未来的承诺</span>
-                            <button type="button" class="yb-pill-btn yb-magic-replay-btn" id="ybMagicReplayBtn">✦ 再看一次信封弹卡</button>
-                        </div>
-
-                        <div class="yb-magic-envelope-arena" id="ybMagicArena">
-                            <!-- 真实向上翻开的三角信封封盖（含法式金丝菱格内衬） -->
-                            <div class="yb-magic-env-flap" aria-hidden="true">
-                                <span class="yb-magic-flap-lining"></span>
-                            </div>
-
-                            <!-- 立体信封矩形背板与封口暖金烛光 -->
-                            <div class="yb-magic-env-back" aria-hidden="true">
-                                <span class="yb-magic-env-glow"></span>
-                            </div>
-
-                            <!-- 中层：4 张高定鎏金信卡（完整收纳在信封宽度内，开启后向上跃出封口，绝不遮挡标题） -->
-                            <div class="yb-magic-fan" id="ybMagicFan" role="tablist" aria-label="爱与承诺信卡"></div>
-
-                            <!-- 前层：真实左 / 右 / 下四折立体信封封袋 + 居中鎏金封章（pointer-events: none 绝不挡点） -->
-                            <div class="yb-magic-env-front" aria-hidden="true">
-                                <span class="yb-mef-left"></span>
-                                <span class="yb-mef-right"></span>
-                                <span class="yb-mef-bottom"></span>
-                                <span class="yb-mef-rim"></span>
-                                <div class="yb-magic-medallion">
-                                    <svg viewBox="0 0 60 60" aria-hidden="true">
-                                        <circle cx="30" cy="30" r="26" fill="none" stroke="rgba(255,243,204,0.75)" stroke-width="1.3"/>
-                                        <circle cx="30" cy="30" r="21" fill="none" stroke="rgba(255,243,204,0.38)" stroke-width="0.8" stroke-dasharray="2 3"/>
-                                        <path d="M30 40 C27.8 37.8, 19 31.6, 19 25.4 C19 21.8, 22 19.5, 25.3 19.5 C27.6 19.5, 29.2 20.9, 30 22.8 C30.8 20.9, 32.4 19.5, 34.7 19.5 C38 19.5, 41 21.8, 41 25.4 C41 31.6, 32.2 37.8, 30 40 Z" fill="none" stroke="#fff4cf" stroke-width="1.8" stroke-linejoin="round"/>
-                                    </svg>
-                                </div>
-                                <span class="yb-magic-env-label">LOVE &amp; PROMISES · MMXXVI</span>
-                                <div class="yb-magic-sparkles">
-                                    <i></i><i></i><i></i><i></i><i></i><i></i>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="yb-magic-reader" id="ybMagicReader" aria-live="polite"></div>
-                    </div>
-                </div>
-
-                <!-- 4C: 这一年，你给我的底气与温度 × 2027+ 携手向前（3D 双面星牌翻面） -->
-                <div class="yb-subsection yb-reveal" id="ybMeaningSection">
-                    <div class="yb-subhead">
-                        <p class="yb-kicker">WHAT YOU MEAN TO ME · PAST &amp; FUTURE</p>
-                        <h3 class="yb-sub-title">这一年，你给我的底气与温度</h3>
-                        <p class="yb-sub-lead">回望 2026，谢谢你给我的底气与偏爱；翻转星牌，看看往后余生我想陪你奔赴的远方。</p>
-                    </div>
-
-                    <div class="yb-meaning-switcher">
-                        <div class="yb-meaning-pill-track" id="ybMeaningTrack" data-side="past" role="tablist" aria-label="切换回顾与未来">
-                            <span class="yb-meaning-pill-slider" aria-hidden="true"></span>
-                            <button type="button" class="yb-meaning-mode-btn is-active" data-meaning-side="past" role="tab" aria-selected="true">2026 · 你给我的底气</button>
-                            <button type="button" class="yb-meaning-mode-btn" data-meaning-side="future" role="tab" aria-selected="false">✦ 2027+ · 携手奔赴未来</button>
-                        </div>
-                        <span class="yb-meaning-flip-tip">轻点单张星牌或上方拨片，即可 3D 翻面查看未来约定 ↻</span>
-                    </div>
-
-                    <div class="yb-meaning-grid" id="ybMeaningGrid"></div>
-                </div>
-
-                <!-- 4D: 我们说过的话 & 年度三词 -->
-                <div class="yb-subsection yb-reveal">
-                    <div class="yb-subhead">
-                        <p class="yb-kicker">WHAT WE SAID &amp; THREE WORDS</p>
-                        <h3 class="yb-sub-title">留在 2026 的声音与关键词</h3>
-                    </div>
-                    <div class="yb-quotes-marquee" id="ybQuotesMarquee">
-                        <div class="yb-quotes-track" id="ybQuotesTrack"></div>
-                    </div>
-                    <div class="yb-keywords-grid" id="ybKeywordsGrid"></div>
-                </div>
-
-                <!-- 4E: 我们的共脑瞬间 · 双人脑电波同频仪（替代秘密暗号） -->
+                <!-- 3C-1: 我们的共脑瞬间 · 双人脑电波同频仪（放在合流篇章最前，呼应“你+我=我们”） -->
                 <div class="yb-subsection yb-sync-section yb-reveal" id="ybMindSyncSection" data-mood-override="confession">
                     <div class="yb-sync-theater" id="ybSyncTheater">
                         <div class="yb-sync-glow" aria-hidden="true"></div>
@@ -658,6 +597,72 @@
                             </div>
                         </div>
                     </div>
+                </div>
+
+                <!-- 3C-2: 这一年，我们留下的爱与承诺（斜向丝绒鎏金信封 × 4 张扇形弹性弹出信卡） -->
+                <div class="yb-subsection yb-reveal" id="ybLovePromiseSection">
+                    <div class="yb-subhead">
+                        <p class="yb-kicker">LOVE &amp; PROMISES · 2026 → FOREVER</p>
+                        <h3 class="yb-sub-title">这一年，我们留下的爱与承诺</h3>
+                        <p class="yb-sub-lead">纸会泛黄，但被你认真写进人生里的感觉永远崭新——轻点从信封中跃出的每一张信笺，重温 2026 的爱，也拆开我写给未来的承诺。</p>
+                    </div>
+
+                    <div class="yb-magic-stage" id="ybMagicEnvStage">
+                        <div class="yb-magic-toolbar">
+                            <span class="yb-magic-hint">✦ 轻点任意一张信卡展开细读 · 第 4 张为写给未来的承诺</span>
+                            <button type="button" class="yb-pill-btn yb-magic-replay-btn" id="ybMagicReplayBtn">✦ 再看一次信封弹卡</button>
+                        </div>
+
+                        <div class="yb-magic-envelope-arena" id="ybMagicArena">
+                            <div class="yb-magic-env-flap" aria-hidden="true">
+                                <span class="yb-magic-flap-lining"></span>
+                            </div>
+                            <div class="yb-magic-env-back" aria-hidden="true">
+                                <span class="yb-magic-env-glow"></span>
+                            </div>
+                            <div class="yb-magic-fan" id="ybMagicFan" role="tablist" aria-label="爱与承诺信卡"></div>
+                            <div class="yb-magic-env-front" aria-hidden="true">
+                                <span class="yb-mef-left"></span>
+                                <span class="yb-mef-right"></span>
+                                <span class="yb-mef-bottom"></span>
+                                <span class="yb-mef-rim"></span>
+                                <div class="yb-magic-medallion">
+                                    <svg viewBox="0 0 60 60" aria-hidden="true">
+                                        <circle cx="30" cy="30" r="26" fill="none" stroke="rgba(255,243,204,0.75)" stroke-width="1.3"/>
+                                        <circle cx="30" cy="30" r="21" fill="none" stroke="rgba(255,243,204,0.38)" stroke-width="0.8" stroke-dasharray="2 3"/>
+                                        <path d="M30 40 C27.8 37.8, 19 31.6, 19 25.4 C19 21.8, 22 19.5, 25.3 19.5 C27.6 19.5, 29.2 20.9, 30 22.8 C30.8 20.9, 32.4 19.5, 34.7 19.5 C38 19.5, 41 21.8, 41 25.4 C41 31.6, 32.2 37.8, 30 40 Z" fill="none" stroke="#fff4cf" stroke-width="1.8" stroke-linejoin="round"/>
+                                    </svg>
+                                </div>
+                                <span class="yb-magic-env-label">LOVE &amp; PROMISES · MMXXVI</span>
+                                <div class="yb-magic-sparkles">
+                                    <i></i><i></i><i></i><i></i><i></i><i></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="yb-magic-reader" id="ybMagicReader" aria-live="polite"></div>
+                    </div>
+                </div>
+
+                <!-- 3C-3: 年度之最 -->
+                <div class="yb-subsection yb-reveal">
+                    <header class="yb-section-head yb-reveal">
+                        <p class="yb-kicker">OUR 2026 · HALL OF CHERISHED MOMENTS</p>
+                        <h2 class="yb-section-title">年度之最 · 定格高光</h2>
+                    </header>
+                    <div class="yb-highlights-grid" id="ybHighlightsGrid"></div>
+                </div>
+
+                <!-- 3C-4: 我们说过的话 & 年度三词 -->
+                <div class="yb-subsection yb-reveal">
+                    <div class="yb-subhead">
+                        <p class="yb-kicker">WHAT WE SAID &amp; THREE WORDS</p>
+                        <h3 class="yb-sub-title">留在 2026 的声音与关键词</h3>
+                    </div>
+                    <div class="yb-quotes-marquee" id="ybQuotesMarquee">
+                        <div class="yb-quotes-track" id="ybQuotesTrack"></div>
+                    </div>
+                    <div class="yb-keywords-grid" id="ybKeywordsGrid"></div>
                 </div>
             </div>
         </section>

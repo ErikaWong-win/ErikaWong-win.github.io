@@ -251,6 +251,9 @@
         if (SETTINGS.triumphPhotos && typeof SETTINGS.triumphPhotos === "object") {
             Object.values(SETTINGS.triumphPhotos).forEach(addImg);
         }
+        if (SETTINGS.herYear && Array.isArray(SETTINGS.herYear.stars)) {
+            SETTINGS.herYear.stars.forEach((st) => addImg(st && st.img));
+        }
         (CFG.photos || []).forEach((p) => addImg(p && (p.src || p)));
 
         const texts = [];
@@ -569,7 +572,7 @@
                     });
                 }
                 setTimeout(() => {
-                    const target = document.getElementById("act-gallery");
+                    const target = document.getElementById("act-her") || document.getElementById("act-gallery");
                     if (target) target.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth" });
                 }, REDUCED ? 0 : 480);
             });
@@ -841,9 +844,8 @@
         }
     }
 
-    // ==================== 第二幕：上半场 35mm 生日卷前情提要（伏笔 Callback）→ 7.20 分界门 → 下半场全新首映 ====================
-    // 站在 2026 年底回头看的独家伏笔批注（不再照搬生日页旧文案，亦可在 CONFIG.yearbook.callbackNotes 中自定义覆盖）
-    function getCallbackNote(item, index, total) {
+    // ==================== 2026 四季放映册（单模块娓娓道来全年经历，去首映化） ====================
+    function getCallbackNote(item) {
         const customMap = (SETTINGS.callbackNotes && typeof SETTINGS.callbackNotes === "object") ? SETTINGS.callbackNotes : {};
         const key = `${item.date}|${cleanText(item.title)}`;
         if (customMap[key]) return customMap[key];
@@ -851,365 +853,259 @@
 
         const title = cleanText(item.title);
         const byKeyword = [
-            ["老板", "当时你以为只是一场普通的初春赏花，没人猜到那张野餐垫会变成我们一整年的片头。"],
+            ["老板", "当时以为只是一场普通的初春赏花，没人猜到那张野餐垫会变成我们一整年的片头。"],
             ["关公", "那天你指着枯黄草坪说夏天要再来——后来我们真的并肩走过了整个夏天。"],
             ["有一句话", `手心全是汗、说漏一半的那句话，到今天已经兑现了 ${STATS.days} 天，且仍在续费中。`],
             ["紧握你的手", "那天在樱花树下你先伸过来牵住我的手——从那以后，这一整年我都没松开过。"],
             ["鸭子", "全网唯一在动物园认真探讨鸭子一百种做法的情侣，到年底依然是彼此最佳的干饭拍档。"],
             ["水母", "想当长生不老水母的愿望还没过期，深海蓝光里的那句约定，年底依然算数。"],
-            ["苦旅", "年初在田子坊写下「循此苦旅，终抵群星」——你看，今年我们真的走到了更亮的地方。"],
+            ["苦旅", "初春在田子坊写下「循此苦旅，终抵群星」——年底回头看，我们真的做到了。"],
             ["樱花飞舞", "那半天翘班换来的漫天樱花雨，年底回头再翻，依然是 2026 含糖量最高的一帧。"],
             ["韭菜", "连割韭菜都能笑成表情包的默契，从那天起就注定了这一年怎么过都不会无聊。"],
-            ["恍恍惚惚", "南京路的米线和脱口秀，是我们在上海无数个 chill 夜晚的第一个样板。"],
-            ["小帽子", "这顶麦秸小帽子的出场，其实悄悄预告了月底花鸟岛的海风名场面。"],
-            ["公主", "周蕊蕊陛下巡视城堡这一章——后来的每一天，你依然是这座小宇宙唯一的女主角。"],
+            ["恍恍惚惚", "南京路的米线和脱口秀，是我们在上海无数个轻松夜晚的第一个样板。"],
+            ["小帽子", "这顶麦秸小帽子的出场，悄悄预告了月底花鸟岛的海风名场面。"],
+            ["公主", "周蕊蕊陛下巡视城堡这一章——往后每一天，你依然是这座小宇宙唯一的女主角。"],
             ["花的盛开", "向着光的方向盛开的那朵花，这一年里真的越长越明媚、越有底气了。"],
-            ["烟花易逝", "那天你抱着拼图流着泪说「我就知道我没选错」——到了年底，这个答案还是满分吗？"],
-            ["山海之间", "7 月 20 日的生日网站把故事停在了花鸟岛的海风里；而从这一帧往后，全是你还没看过的 2026 下半场。"]
+            ["烟花易逝", "那天你抱着拼图流着泪说「我就知道我没选错」——走到年底，我依然想让你一直这样笃定。"],
+            ["山海之间", "花鸟岛的蓝天、灯塔和海风，把我们的初夏定格成了一首慢悠悠的诗。"],
+            ["漫展", "一起逛漫展、仰头看大大机器人的午后——和你分享热爱的事，快乐总会翻倍。"],
+            ["23 岁生日", "陪你在姑苏晚风里过完 23 岁生日，看你笑得比灯笼还亮，这就是夏天最甜的注脚。"],
+            ["七夕", "在临港的海风与星空下度过我们的第一个七夕——镜头记录了笑脸，心里记住了温度。"],
+            ["秋天", "无论去苏州还是玩剧本杀，只要你在身边，每个寻常周末都能变成好玩的冒险。"]
         ];
         const hit = byKeyword.find(([kw]) => title.includes(kw));
         if (hit) return hit[1];
-        if (index === total - 1) {
-            return "上半年的胶片在这里轻轻定格——跨过 7 月 20 日那道时间线，后面全是属于下半年、你从未看过的新篇章。";
-        }
-        return `2026 年底再翻回 ${item.date.replace(/-/g, ".")} 这一帧，才发现原来当时埋下的心动伏笔，后来全都在日常里兑现了。`;
+        return `岁末再翻回 ${item.date.replace(/-/g, ".")} 这一帧，那些当时以为寻常的笑声，原来全都是 2026 最珍贵的收藏。`;
     }
 
     function setupAct2() {
         const projectorEl = document.getElementById("ybReelProjector");
-        const bridgeEl = document.getElementById("ybBirthdayBridge");
-        const container = document.getElementById("ybChapters");
-        const futureEl = document.getElementById("ybFutureFilm");
-        if (!container) return;
+        if (!projectorEl || !YEAR_STORIES.length) {
+            if (projectorEl) projectorEl.hidden = true;
+            return;
+        }
 
-        // 按 2026-06-01 切分：上半场（生日已看过的 2~5 月）进 35mm 伏笔放映机；下半场（6~12 月新放的照片）独享首映大片展厅
-        const cutoff = String(SETTINGS.callbackCutoff || `${YEAR}-06-01`);
-        const recapStories = YEAR_STORIES.filter((s) => s.date < cutoff);
-        const premiereStories = YEAR_STORIES.filter((s) => s.date >= cutoff);
+        const seasonsWrap = document.getElementById("ybReelSeasons");
+        const screenEl = document.getElementById("ybReelScreen");
+        const imgEl = document.getElementById("ybReelImg");
+        const shutterEl = document.getElementById("ybReelShutter");
+        const stampEl = document.getElementById("ybReelStamp");
+        const photoDotsEl = document.getElementById("ybReelPhotoDots");
+        const badgesEl = document.getElementById("ybReelBadges");
+        const epTitleEl = document.getElementById("ybReelEpTitle");
+        const callbackEl = document.getElementById("ybReelCallback");
+        const origBodyEl = document.getElementById("ybReelOrigBody");
+        const counterEl = document.getElementById("ybReelCounter");
+        const codeEl = document.getElementById("ybReelCode");
+        const stripEl = document.getElementById("ybFilmstrip");
+        const montageBtn = document.getElementById("ybMontageBtn");
+        const montageText = document.getElementById("ybMontageText");
+        const montageIcon = montageBtn ? montageBtn.querySelector(".yb-montage-icon") : null;
 
-        // ---------- 2A: 上半场 35mm 电影胶片前情提要放映机 ----------
-        if (projectorEl && recapStories.length) {
-            const screenEl = document.getElementById("ybReelScreen");
-            const imgEl = document.getElementById("ybReelImg");
-            const shutterEl = document.getElementById("ybReelShutter");
-            const stampEl = document.getElementById("ybReelStamp");
-            const photoDotsEl = document.getElementById("ybReelPhotoDots");
-            const badgesEl = document.getElementById("ybReelBadges");
-            const epTitleEl = document.getElementById("ybReelEpTitle");
-            const callbackEl = document.getElementById("ybReelCallback");
-            const origDetails = document.getElementById("ybReelOrig");
-            const origBodyEl = document.getElementById("ybReelOrigBody");
-            const counterEl = document.getElementById("ybReelCounter");
-            const stripEl = document.getElementById("ybFilmstrip");
-            const montageBtn = document.getElementById("ybMontageBtn");
-            const montageText = document.getElementById("ybMontageText");
-            const montageIcon = montageBtn ? montageBtn.querySelector(".yb-montage-icon") : null;
+        const SEASON_DEFS = [
+            { id: "all", label: "全年记忆", test: () => true },
+            { id: "spring", label: "春 · 02–04月", test: (m) => m >= 1 && m <= 4 },
+            { id: "summer", label: "夏 · 05–08月", test: (m) => m >= 5 && m <= 8 },
+            { id: "autumn", label: "秋冬 · 09–12月", test: (m) => m >= 9 && m <= 12 }
+        ];
 
-            let reelIdx = 0;
-            let subPhotoIdx = 0;
-            let montageTimer = null;
-            let montageOn = false;
-            const stripCells = [];
+        let activeSeason = "all";
+        let activeList = YEAR_STORIES.slice();
+        let reelIdx = 0;
+        let subPhotoIdx = 0;
+        let montageTimer = null;
+        let montageOn = false;
+        let stripCells = [];
 
-            function triggerShutter() {
-                if (!shutterEl || REDUCED) return;
-                shutterEl.classList.remove("is-flashing");
-                void shutterEl.offsetWidth;
-                shutterEl.classList.add("is-flashing");
+        function triggerShutter() {
+            if (!shutterEl || REDUCED) return;
+            shutterEl.classList.remove("is-flashing");
+            void shutterEl.offsetWidth;
+            shutterEl.classList.add("is-flashing");
+        }
+
+        function showReelSubPhoto(item, idx) {
+            const imgs = imagesOf(item);
+            if (!imgs.length || !imgEl) return;
+            subPhotoIdx = Math.max(0, Math.min(imgs.length - 1, idx));
+            applySmartImage(imgEl, imgs[subPhotoIdx], { noSize: true, lazy: true });
+            if (photoDotsEl) {
+                Array.from(photoDotsEl.children).forEach((b, i) => b.classList.toggle("is-active", i === subPhotoIdx));
             }
+        }
 
-            function showReelSubPhoto(item, idx) {
-                const imgs = imagesOf(item);
-                if (!imgs.length || !imgEl) return;
-                subPhotoIdx = Math.max(0, Math.min(imgs.length - 1, idx));
-                applySmartImage(imgEl, imgs[subPhotoIdx], { noSize: true, lazy: true });
-                if (photoDotsEl) {
-                    Array.from(photoDotsEl.children).forEach((b, i) => b.classList.toggle("is-active", i === subPhotoIdx));
+        function selectReelFrame(idx, opts = {}) {
+            const total = activeList.length;
+            if (!total) return;
+            reelIdx = (idx + total) % total;
+            const item = activeList[reelIdx];
+            const imgs = imagesOf(item);
+            const moodInfo = moodForTheme(item.theme);
+            const themeObj = THEME_MAP[item.theme] || {};
+
+            if (!opts.silent) triggerShutter();
+
+            projectorEl.dataset.mood = moodInfo.mood;
+            projectorEl.dataset.moodLabel = `四季放映册 · ${moodInfo.label}`;
+            if (opts.syncMood !== false) {
+                const rect = projectorEl.getBoundingClientRect();
+                if (rect.top < window.innerHeight * 0.85 && rect.bottom > window.innerHeight * 0.15) {
+                    applyMood(moodInfo.mood, `四季放映册 · ${moodInfo.label}`);
                 }
             }
 
-            function selectReelFrame(idx, opts = {}) {
-                const total = recapStories.length;
-                reelIdx = (idx + total) % total;
-                const item = recapStories[reelIdx];
-                const imgs = imagesOf(item);
-                const moodInfo = moodForTheme(item.theme);
-                const themeObj = THEME_MAP[item.theme] || {};
+            if (counterEl) counterEl.textContent = `FRAME ${pad(reelIdx + 1)} / ${pad(total)}`;
+            if (stampEl) stampEl.textContent = `${pad(reelIdx + 1)} · ${item.date.replace(/-/g, ".")}`;
 
-                if (!opts.silent) triggerShutter();
-
-                // 更新投影机自身 mood 属性；若投影机当前在视口内，立刻联动星河背景变色！
-                projectorEl.dataset.mood = moodInfo.mood;
-                projectorEl.dataset.moodLabel = `前情提要 · ${moodInfo.label}`;
-                if (opts.syncMood !== false) {
-                    const rect = projectorEl.getBoundingClientRect();
-                    if (rect.top < window.innerHeight * 0.85 && rect.bottom > window.innerHeight * 0.15) {
-                        applyMood(moodInfo.mood, `前情提要 · ${moodInfo.label}`);
-                    }
-                }
-
-                if (counterEl) counterEl.textContent = `FRAME ${pad(reelIdx + 1)} / ${pad(total)}`;
-                if (stampEl) stampEl.textContent = `${pad(reelIdx + 1)}A · ${item.date.replace(/-/g, ".")}`;
-
-                // 渲染子图切换点
-                if (photoDotsEl) {
-                    photoDotsEl.innerHTML = "";
-                    if (imgs.length > 1) {
-                        imgs.forEach((_, pi) => {
-                            const b = document.createElement("button");
-                            b.type = "button";
-                            b.setAttribute("aria-label", `第 ${pi + 1} 张`);
-                            b.addEventListener("click", (e) => {
-                                e.stopPropagation();
-                                showReelSubPhoto(item, pi);
-                            });
-                            photoDotsEl.appendChild(b);
+            if (photoDotsEl) {
+                photoDotsEl.innerHTML = "";
+                if (imgs.length > 1) {
+                    imgs.forEach((_, pi) => {
+                        const b = document.createElement("button");
+                        b.type = "button";
+                        b.setAttribute("aria-label", `第 ${pi + 1} 张`);
+                        b.addEventListener("click", (e) => {
+                            e.stopPropagation();
+                            showReelSubPhoto(item, pi);
                         });
-                    }
-                }
-                showReelSubPhoto(item, 0);
-
-                // 徽章 & 标题 & 年底回看伏笔批注 & 折叠原记
-                const d = parseDate(item.date);
-                const diff = isNaN(START_DATE.getTime()) ? null : dayDiff(START_DATE, d);
-                const dayBadge = diff === null ? ""
-                    : diff === 0 ? "D+0 · 告白日"
-                        : diff > 0 ? `D+${diff}`
-                            : `相遇第 ${Math.abs(diff)} 天前`;
-                if (badgesEl) {
-                    badgesEl.innerHTML = `
-                        <time class="yb-story-date">${esc(item.date.replace(/-/g, "."))}</time>
-                        ${dayBadge ? `<span class="yb-story-day">${esc(dayBadge)}</span>` : ""}
-                        ${themeObj.label ? `<span class="yb-story-theme">${esc(themeObj.emoji || "")} ${esc(themeObj.label)}</span>` : ""}
-                    `;
-                }
-                if (epTitleEl) epTitleEl.textContent = `原片名：《${cleanText(item.title).replace(/\n+/g, " ")}》`;
-                if (callbackEl) callbackEl.textContent = `「${getCallbackNote(item, reelIdx, total)}」`;
-                if (origBodyEl) origBodyEl.innerHTML = paragraphsHtml(item.desc);
-                if (origDetails && !opts.keepOpen) origDetails.open = false;
-
-                stripCells.forEach((cell, i) => cell.classList.toggle("is-active", i === reelIdx));
-                if (!opts.noScrollStrip && stripCells[reelIdx] && stripEl) {
-                    const cell = stripCells[reelIdx];
-                    const targetLeft = cell.offsetLeft - stripEl.clientWidth * 0.5 + cell.clientWidth * 0.5;
-                    stripEl.scrollTo({ left: Math.max(0, targetLeft), behavior: REDUCED ? "auto" : "smooth" });
-                }
-            }
-
-            // 构建底部 35mm 胶片带
-            if (stripEl) {
-                stripEl.innerHTML = "";
-                recapStories.forEach((item, i) => {
-                    const cell = document.createElement("button");
-                    cell.type = "button";
-                    cell.className = "yb-film-cell";
-                    cell.setAttribute("role", "option");
-                    cell.setAttribute("aria-label", `${item.date} ${cleanText(item.title)}`);
-                    const imgs = imagesOf(item);
-                    const thumb = document.createElement("img");
-                    thumb.alt = cleanText(item.title);
-                    if (imgs.length) applySmartImage(thumb, imgs[0], { preferThumb: true, lazy: true, noSize: true });
-                    const cap = document.createElement("span");
-                    cap.className = "yb-film-cell-cap";
-                    cap.innerHTML = `<span>${pad(i + 1)}A</span><span>${esc(item.date.slice(5).replace("-", "."))}</span>`;
-                    cell.append(thumb, cap);
-                    cell.addEventListener("click", () => {
-                        stopMontage();
-                        selectReelFrame(i);
+                        photoDotsEl.appendChild(b);
                     });
-                    stripEl.appendChild(cell);
-                    stripCells.push(cell);
-                });
+                }
             }
+            showReelSubPhoto(item, 0);
 
-            // 点击放映屏放大该故事全部高清原图
-            if (screenEl) {
-                screenEl.addEventListener("click", () => {
-                    const item = recapStories[reelIdx];
-                    const imgs = imagesOf(item);
-                    if (!imgs.length) return;
-                    const payload = imgs.map((s) => ({
-                        src: s,
-                        date: item.date.replace(/-/g, "."),
-                        title: cleanText(item.title)
-                    }));
-                    openLightbox(payload, subPhotoIdx);
-                });
+            const d = parseDate(item.date);
+            const diff = isNaN(START_DATE.getTime()) ? null : dayDiff(START_DATE, d);
+            const dayBadge = diff === null ? ""
+                : diff === 0 ? "D+0 · 告白日"
+                    : diff > 0 ? `D+${diff}`
+                        : `相恋前 ${Math.abs(diff)} 天`;
+            if (badgesEl) {
+                badgesEl.innerHTML = `
+                    <time class="yb-story-date">${esc(item.date.replace(/-/g, "."))}</time>
+                    ${dayBadge ? `<span class="yb-story-day">${esc(dayBadge)}</span>` : ""}
+                    ${themeObj.label ? `<span class="yb-story-theme">${esc(themeObj.emoji || "")} ${esc(themeObj.label)}</span>` : ""}
+                `;
             }
+            if (epTitleEl) epTitleEl.textContent = cleanText(item.title).replace(/\n+/g, " ");
+            if (origBodyEl) origBodyEl.innerHTML = paragraphsHtml(item.desc);
+            if (callbackEl) callbackEl.textContent = `「${getCallbackNote(item)}」`;
 
-            function stopMontage() {
-                montageOn = false;
-                clearInterval(montageTimer);
-                montageTimer = null;
-                if (montageBtn) montageBtn.setAttribute("aria-pressed", "false");
-                if (montageIcon) montageIcon.textContent = "▶";
-                if (montageText) montageText.textContent = "快闪回放上半年";
+            stripCells.forEach((cell, i) => cell.classList.toggle("is-active", i === reelIdx));
+            if (!opts.noScrollStrip && stripCells[reelIdx] && stripEl) {
+                const cell = stripCells[reelIdx];
+                const targetLeft = cell.offsetLeft - stripEl.clientWidth * 0.5 + cell.clientWidth * 0.5;
+                stripEl.scrollTo({ left: Math.max(0, targetLeft), behavior: REDUCED ? "auto" : "smooth" });
             }
-
-            function startMontage() {
-                if (montageOn) { stopMontage(); return; }
-                montageOn = true;
-                if (montageBtn) montageBtn.setAttribute("aria-pressed", "true");
-                if (montageIcon) montageIcon.textContent = "❚❚";
-                if (montageText) montageText.textContent = "暂停快闪";
-                if (reelIdx === recapStories.length - 1) selectReelFrame(0);
-                montageTimer = setInterval(() => {
-                    if (reelIdx >= recapStories.length - 1) {
-                        stopMontage();
-                        showToast("✦ 上半场前情提要放映完毕，向下跨过 7.20 开启下半场新篇 ↓", 3600);
-                        return;
-                    }
-                    selectReelFrame(reelIdx + 1);
-                }, 2400);
-            }
-
-            if (montageBtn) montageBtn.addEventListener("click", startMontage);
-            document.getElementById("ybReelPrev")?.addEventListener("click", () => { stopMontage(); selectReelFrame(reelIdx - 1); });
-            document.getElementById("ybReelNext")?.addEventListener("click", () => { stopMontage(); selectReelFrame(reelIdx + 1); });
-
-            selectReelFrame(0, { silent: true, syncMood: false, noScrollStrip: true });
-        } else if (projectorEl) {
-            projectorEl.hidden = true;
-            if (bridgeEl) bridgeEl.hidden = true;
         }
 
-        // ---------- 2C: 下半场全新未公开首映展厅（6~12 月新故事独享大片画报 + 物理拍立得叠卡） ----------
-        const secondHalfChapters = SETTINGS.chapters.filter((ch) => {
-            const months = Array.isArray(ch.months) && ch.months.length === 2 ? ch.months : [1, 12];
-            return months[1] >= 6;
-        });
-
-        const usedPremiere = new Set();
-        const activePremiereChapters = [];
-        const pendingChapters = [];
-
-        secondHalfChapters.forEach((ch) => {
-            const months = Array.isArray(ch.months) && ch.months.length === 2 ? ch.months : [6, 12];
-            const items = premiereStories.filter((s) => {
-                const m = parseDate(s.date).getMonth() + 1;
-                return m >= months[0] && m <= months[1];
-            });
-            if (items.length) {
-                items.forEach((s) => usedPremiere.add(s));
-                activePremiereChapters.push({ config: ch, items });
-            } else {
-                pendingChapters.push(ch);
-            }
-        });
-
-        const leftoverPremiere = premiereStories.filter((s) => !usedPremiere.has(s));
-        if (leftoverPremiere.length) {
-            activePremiereChapters.push({
-                config: { title: "下半年新篇", note: "你从未看过的新照片与新故事。" },
-                items: leftoverPremiere
-            });
-        }
-
-        let storyCounter = 0;
-        activePremiereChapters.forEach((ch, chIdx) => {
-            const block = document.createElement("div");
-            block.className = "yb-chapter-block";
-            const first = ch.items[0].date.replace(/-/g, ".");
-            const last = ch.items[ch.items.length - 1].date.replace(/-/g, ".");
-
-            const banner = document.createElement("header");
-            banner.className = "yb-chapter-banner yb-reveal";
-            banner.innerHTML = `
-                <span class="yb-chapter-num" aria-hidden="true">${pad(chIdx + 1)}</span>
-                <div class="yb-chapter-meta">
-                    <h3 class="yb-chapter-title">下半场 · ${esc(ch.config.title || "")}（首次放映）</h3>
-                    <p class="yb-chapter-note">${esc(ch.config.note || "")}</p>
-                </div>
-                <span class="yb-chapter-range">${esc(first)} — ${esc(last.slice(5))} · ${ch.items.length} 篇全新收录</span>
-            `;
-            block.appendChild(banner);
-
-            const list = document.createElement("div");
-            list.className = "yb-story-list";
-
-            ch.items.forEach((item) => {
-                const idx = storyCounter++;
-                const moodInfo = moodForTheme(item.theme);
-                const themeObj = THEME_MAP[item.theme] || {};
-                const d = parseDate(item.date);
-                const diff = isNaN(START_DATE.getTime()) ? null : dayDiff(START_DATE, d);
-                const dayBadge = diff === null ? "" : `D+${diff}`;
-
-                const card = document.createElement("article");
-                card.className = "yb-story-card is-premiere yb-reveal" + (idx % 2 === 1 ? " is-reversed" : "");
-                card.dataset.mood = moodInfo.mood;
-                card.dataset.moodLabel = `下半场新篇 · ${moodInfo.label}`;
-
-                const media = document.createElement("div");
-                media.className = "yb-story-media";
+        function rebuildFilmstrip() {
+            stripCells = [];
+            if (!stripEl) return;
+            stripEl.innerHTML = "";
+            activeList.forEach((item, i) => {
+                const cell = document.createElement("button");
+                cell.type = "button";
+                cell.className = "yb-film-cell";
+                cell.setAttribute("role", "option");
+                cell.setAttribute("aria-label", `${item.date} ${cleanText(item.title)}`);
                 const imgs = imagesOf(item);
-                const galleryPayload = imgs.map((s) => ({
+                const thumb = document.createElement("img");
+                thumb.alt = cleanText(item.title);
+                if (imgs.length) applySmartImage(thumb, imgs[0], { preferThumb: true, lazy: true, noSize: true });
+                const cap = document.createElement("span");
+                cap.className = "yb-film-cell-cap";
+                cap.innerHTML = `<span>${pad(i + 1)}</span><span>${esc(item.date.slice(5).replace("-", "."))}</span>`;
+                cell.append(thumb, cap);
+                cell.addEventListener("click", () => {
+                    stopMontage();
+                    selectReelFrame(i);
+                });
+                stripEl.appendChild(cell);
+                stripCells.push(cell);
+            });
+        }
+
+        function switchSeason(seasonId, silent) {
+            stopMontage();
+            activeSeason = seasonId;
+            const def = SEASON_DEFS.find((s) => s.id === seasonId) || SEASON_DEFS[0];
+            activeList = YEAR_STORIES.filter((s) => def.test(parseDate(s.date).getMonth() + 1));
+            if (!activeList.length) activeList = YEAR_STORIES.slice();
+            if (codeEl) codeEl.textContent = `REEL ${YEAR} · ${def.label}（${activeList.length} 帧）`;
+            if (seasonsWrap) {
+                Array.from(seasonsWrap.children).forEach((btn) => {
+                    const act = btn.dataset.season === seasonId;
+                    btn.classList.toggle("is-active", act);
+                    btn.setAttribute("aria-selected", String(act));
+                });
+            }
+            rebuildFilmstrip();
+            selectReelFrame(0, { silent: !!silent, syncMood: !silent, noScrollStrip: true });
+        }
+
+        if (seasonsWrap) {
+            seasonsWrap.innerHTML = "";
+            SEASON_DEFS.forEach((def) => {
+                const cnt = YEAR_STORIES.filter((s) => def.test(parseDate(s.date).getMonth() + 1)).length;
+                if (!cnt) return;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "yb-season-pill" + (def.id === "all" ? " is-active" : "");
+                btn.dataset.season = def.id;
+                btn.setAttribute("role", "tab");
+                btn.setAttribute("aria-selected", String(def.id === "all"));
+                btn.innerHTML = `<span>${esc(def.label)}</span><em>${cnt}</em>`;
+                btn.addEventListener("click", () => switchSeason(def.id, false));
+                seasonsWrap.appendChild(btn);
+            });
+        }
+
+        if (screenEl) {
+            screenEl.addEventListener("click", () => {
+                const item = activeList[reelIdx];
+                const imgs = imagesOf(item);
+                if (!imgs.length) return;
+                const payload = imgs.map((s) => ({
                     src: s,
                     date: item.date.replace(/-/g, "."),
                     title: cleanText(item.title)
                 }));
-
-                if (imgs.length > 1) {
-                    media.appendChild(createPolaroidDeck(imgs, item.date.replace(/-/g, "."), cleanText(item.title), galleryPayload));
-                } else if (imgs.length === 1) {
-                    const fig = document.createElement("figure");
-                    fig.className = "yb-single-frame";
-                    fig.dataset.cursor = "放大";
-                    const img = document.createElement("img");
-                    img.alt = cleanText(item.title);
-                    applySmartImage(img, imgs[0], { lazy: true });
-                    const pill = document.createElement("span");
-                    pill.className = "yb-zoom-pill";
-                    pill.textContent = "✦ 放大细看";
-                    fig.append(img, pill);
-                    fig.addEventListener("click", () => openLightbox(galleryPayload, 0));
-                    media.appendChild(fig);
-                }
-
-                const copy = document.createElement("div");
-                copy.className = "yb-story-copy";
-                const titleLines = cleanText(item.title).split(/\n+/).map(esc).join("<br>");
-                copy.innerHTML = `
-                    <div class="yb-story-badges">
-                        <time class="yb-story-date">${esc(item.date.replace(/-/g, "."))}</time>
-                        ${dayBadge ? `<span class="yb-story-day">${esc(dayBadge)}</span>` : ""}
-                        ${themeObj.label ? `<span class="yb-story-theme">${esc(themeObj.emoji || "")} ${esc(themeObj.label)}</span>` : ""}
-                    </div>
-                    <h4 class="yb-story-title">${titleLines}</h4>
-                    <div class="yb-story-desc">${paragraphsHtml(item.desc)}</div>
-                `;
-
-                card.append(media, copy);
-                list.appendChild(card);
+                openLightbox(payload, subPhotoIdx);
             });
-
-            block.appendChild(list);
-            container.appendChild(block);
-        });
-
-        // 尚未发布的下半场预告片单（自动列出后台待显影的夏/秋/冬章节）
-        if (futureEl && pendingChapters.length) {
-            futureEl.hidden = false;
-            const icons = { "夏天": "✨ 盛夏流萤 · 6–8 月", "秋天": "🍂 金秋远行 · 9–11 月", "冬天": "❄️ 初冬与跨年 · 12 月" };
-            const draftHints = ALL_STORIES
-                .filter((s) => s && s.draft && String(s.date || "").startsWith(`${YEAR}-`))
-                .map((s) => `${s.date.slice(5).replace("-", ".")} ${cleanText(s.title).replace(/^（待补）/, "")}`);
-            const slots = pendingChapters.map((ch) => `
-                <div class="yb-future-slot">
-                    <b>${esc(icons[ch.title] || ("🎞️ " + ch.title))}</b>
-                    <span>待首映 · 后台填入新照片并取消草稿后，立刻以全画幅大片 + 物理拍立得叠卡点亮</span>
-                </div>
-            `).join("");
-            futureEl.innerHTML = `
-                <p class="yb-kicker">REEL 02 · SECOND HALF PREMIERE VAULT</p>
-                <h3 class="yb-sub-title">2026 下半场 · 全新未公开首映区</h3>
-                <p class="yb-sub-lead">${premiereStories.length
-                    ? "还有以下季节胶片等待显影；在后台补录新照片并取消草稿后，这里会自动生长出全新的季节画报与粒子特效。"
-                    : "你即将放入的 6–12 月全新照片与故事，会独享这一整片「首次放映」大片展厅（物理拍立得叠卡 + 盛夏萤火 / 金秋枫叶 / 初冬初雪特效），与上半场 35mm 回忆胶片形成惊艳反差。"}</p>
-                <div class="yb-future-slots">${slots}</div>
-                ${draftHints.length ? `<p class="yb-orbit-hint">后台当前已预留槽位：${esc(draftHints.join(" · "))}</p>` : ""}
-            `;
         }
+
+        function stopMontage() {
+            montageOn = false;
+            clearInterval(montageTimer);
+            montageTimer = null;
+            if (montageBtn) montageBtn.setAttribute("aria-pressed", "false");
+            if (montageIcon) montageIcon.textContent = "▶";
+            if (montageText) montageText.textContent = "缓速重温 2026";
+        }
+
+        function startMontage() {
+            if (montageOn) { stopMontage(); return; }
+            montageOn = true;
+            if (montageBtn) montageBtn.setAttribute("aria-pressed", "true");
+            if (montageIcon) montageIcon.textContent = "❚❚";
+            if (montageText) montageText.textContent = "暂停重温";
+            if (reelIdx === activeList.length - 1) selectReelFrame(0);
+            montageTimer = setInterval(() => {
+                if (reelIdx >= activeList.length - 1) {
+                    stopMontage();
+                    showToast("✦ 这一年的四季记忆已重温完毕", 3200);
+                    return;
+                }
+                selectReelFrame(reelIdx + 1);
+            }, 3200);
+        }
+
+        if (montageBtn) montageBtn.addEventListener("click", startMontage);
+        document.getElementById("ybReelPrev")?.addEventListener("click", () => { stopMontage(); selectReelFrame(reelIdx - 1); });
+        document.getElementById("ybReelNext")?.addEventListener("click", () => { stopMontage(); selectReelFrame(reelIdx + 1); });
+
+        switchSeason("all", true);
     }
 
     function createPolaroidDeck(srcs, dateStr, titleStr, galleryPayload) {
@@ -1434,10 +1330,43 @@
     };
 
     const FEATURE_CTA_LABELS = {
-        qixi: "推门进入《临港 · 第一个七夕》专题页",
-        birthday: "翻开《东方明珠生日 × 尼泊尔手账本》专题页",
-        blessing: "敬启《上海 · 父亲的嘱托与祝福》专题页"
+        qixi: "推开星门 · 重温临港七夕银河",
+        birthday: "解开棉绳 · 翻开尼泊尔手工手账本",
+        blessing: "轻启家书 · 重温两家人的温柔托举"
     };
+
+    const VAULT_STORAGE_KEY = "yb_2026_visited_features";
+    const visitedFeatures = new Set();
+    try {
+        const saved = JSON.parse(localStorage.getItem(VAULT_STORAGE_KEY) || "[]");
+        if (Array.isArray(saved)) saved.forEach((k) => visitedFeatures.add(k));
+    } catch (_) {}
+
+    function syncMapVaultUI() {
+        const progEl = document.getElementById("ybVaultProgress");
+        const count = ["qixi", "birthday", "blessing"].filter((k) => visitedFeatures.has(k)).length;
+        if (progEl) {
+            progEl.innerHTML = count >= 3
+                ? `✦ 地图藏珍 <b>3/3 · 已悉数重温</b>`
+                : `✦ 地图藏珍 <b>${count}/3</b>`;
+        }
+        const curStop = mapState.stops[mapState.active];
+        const curKey = (curStop && curStop.featureKey) || "";
+        document.querySelectorAll(".yb-vault-chip[data-vault-key]").forEach((btn) => {
+            const k = btn.dataset.vaultKey;
+            btn.classList.toggle("is-visited", visitedFeatures.has(k));
+            btn.classList.toggle("is-focused", curKey === k);
+        });
+    }
+
+    function markFeatureVisited(key) {
+        if (!key || !["qixi", "birthday", "blessing"].includes(key)) return;
+        if (!visitedFeatures.has(key)) {
+            visitedFeatures.add(key);
+            try { localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(Array.from(visitedFeatures))); } catch (_) {}
+        }
+        syncMapVaultUI();
+    }
 
     function getFirstHalfStops() {
         return FOOTPRINTS.map((f, idx) => ({
@@ -1484,11 +1413,11 @@
 
         mapState.canvas = canvas;
         mapState.ctx = canvas.getContext("2d");
-        mapState.mode = secondStops.length ? "second" : "all";
+        mapState.mode = "all";
 
         const dotsWrap = document.getElementById("ybMapDots");
         const timelineEl = document.getElementById("ybAtlasTimeline");
-        const metaEl = document.getElementById("ybAtlasMeta");
+        const inspectorEl = document.getElementById("ybMapInspector");
         const modeTabs = Array.from(document.querySelectorAll(".yb-atlas-tab"));
         const featureBtn = document.getElementById("ybInspectorFeatureBtn");
         const featureBtnText = document.getElementById("ybInspectorFeatureText");
@@ -1590,7 +1519,7 @@
                     btn.innerHTML = `
                         <span class="yb-tl-date">${esc(f.shortDate || f.date || "")}</span>
                         <span class="yb-tl-name">${esc(f.icon || "✦")} ${esc(f.shortName || f.city)}</span>
-                        ${f.featureKey ? `<span class="yb-tl-pill">✦ 独立专题</span>` : ""}
+                        ${f.featureKey ? `<span class="yb-tl-pill">✦ 内含珍藏</span>` : ""}
                     `;
                     btn.addEventListener("click", () => {
                         mapState.replaying = false;
@@ -1657,7 +1586,7 @@
                     artEl.innerHTML = `
                         ${poster.svg}
                         <span class="yb-inspector-art-cap">${esc(poster.cap)}</span>
-                        <span class="yb-inspector-art-tip">预留实拍写真位 · 填入 config.js 自动显影</span>
+                        <span class="yb-inspector-art-tip">${f.featureKey ? "✦ 点击下方流金按钮 · 开启这一站的专属光影珍藏" : "这一站的温柔时光 · 已存入 2026 星图"}</span>
                     `;
                 }
                 if (photoBtn) photoBtn.dataset.cursor = f.featureKey ? "进入专题" : "查看";
@@ -1679,21 +1608,30 @@
 
             const phaseTag = document.getElementById("ybInspectorPhaseTag");
             if (phaseTag) {
-                const isSecond = f.half === "second";
-                phaseTag.textContent = isSecond ? (f.featureKey ? "★ 独立专题" : "✦ 下半场首映") : "档案 · 上半场";
-                phaseTag.classList.toggle("is-archive", !isSecond);
+                const isSpecial = !!f.featureKey;
+                phaseTag.textContent = isSpecial
+                    ? (visitedFeatures.has(f.featureKey) ? "✦ 藏珍 · 已重温" : "✦ 星图藏珍")
+                    : "2026 足迹";
+                phaseTag.classList.toggle("is-archive", !isSpecial);
+            }
+
+            if (inspectorEl) {
+                inspectorEl.dataset.featureTone = f.featureKey || "";
             }
 
             if (featureBtn) {
                 if (f.featureKey) {
                     featureBtn.hidden = false;
                     featureBtn.dataset.openKey = f.featureKey;
-                    if (featureBtnText) featureBtnText.textContent = FEATURE_CTA_LABELS[f.featureKey] || "推门进入独立专题页";
+                    featureBtn.dataset.tone = f.featureKey;
+                    if (featureBtnText) featureBtnText.textContent = FEATURE_CTA_LABELS[f.featureKey] || "推开星门 · 进入专属珍藏";
                 } else {
                     featureBtn.hidden = true;
                     featureBtn.dataset.openKey = "";
+                    featureBtn.dataset.tone = "";
                 }
             }
+            syncMapVaultUI();
 
             if (dotsWrap) {
                 Array.from(dotsWrap.children).forEach((d, i) => d.classList.toggle("is-active", i === mapState.active));
@@ -1726,21 +1664,41 @@
                 tab.setAttribute("aria-selected", String(act));
             });
 
-            if (metaEl) {
-                metaEl.textContent = mode === "second"
-                    ? "当前视角 · 下半场全新旅程（含 3 座独立专题页）"
-                    : mode === "all"
-                        ? `当前视角 · 2026 全年 ${mapState.stops.length} 处完整时空版图`
-                        : `当前视角 · 上半场 ${mapState.stops.length} 处春日经典档案`;
-            }
-
             computeNodes();
             rebuildNavigationUI();
             selectStop(0, !silent);
         }
 
         modeTabs.forEach((tab) => {
-            tab.addEventListener("click", () => switchMapMode(tab.dataset.mapMode || "second", false));
+            tab.addEventListener("click", () => switchMapMode(tab.dataset.mapMode || "all", false));
+        });
+
+        // 右上角「地图藏珍 0/3」迷你星丸联动：未选中时飞到该坐标并亮起右侧流金按钮，已选中再点直接推门进入
+        document.querySelectorAll(".yb-vault-chip[data-vault-key]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const key = btn.dataset.vaultKey;
+                if (!key) return;
+                const cur = mapState.stops[mapState.active];
+                if (cur && cur.featureKey === key && typeof openSpecialFeature === "function") {
+                    openSpecialFeature(key);
+                    return;
+                }
+                let targetIdx = mapState.stops.findIndex((s) => s.featureKey === key);
+                if (targetIdx < 0) {
+                    switchMapMode("all", true);
+                    targetIdx = mapState.stops.findIndex((s) => s.featureKey === key);
+                }
+                if (targetIdx >= 0) {
+                    mapState.replaying = false;
+                    mapState.replayProgress = 1;
+                    selectStop(targetIdx, true);
+                    if (featureBtn) {
+                        featureBtn.classList.remove("is-nudge");
+                        void featureBtn.offsetWidth;
+                        featureBtn.classList.add("is-nudge");
+                    }
+                }
+            });
         });
 
         featureBtn?.addEventListener("click", () => {
@@ -1817,7 +1775,7 @@
                 mapState.replaying = true;
                 mapState.replayProgress = 0;
                 selectStop(0, true);
-                const label = mapState.mode === "second" ? "下半年 5 站全新旅程" : `2026 共 ${mapState.stops.length} 处足迹`;
+                const label = mapState.mode === "second" ? "夏秋 5 处足迹" : `2026 共 ${mapState.stops.length} 处足迹`;
                 showToast(`✈ 小纸飞机起飞！正在重演${label}…`);
             });
         }
@@ -2571,10 +2529,10 @@
         ctx.font = '15px "Ma Shan Zheng", "Noto Serif SC", serif';
         ctx.fillStyle = "rgba(255, 242, 214, 0.84)";
         const mapCaption = mapState.mode === "second"
-            ? "✦ 2026 下半场 · 时空手绘漫游图"
+            ? "✦ 2026 夏秋 · 07–10 月手绘星图"
             : mapState.mode === "all"
-                ? "✦ 2026 全年 14 站 · 长三角足迹全景"
-                : "✦ 2026 上半场 · 春日手绘档案";
+                ? `✦ 2026 全年 ${nodes.length} 站 · 长三角足迹手绘星图`
+                : "✦ 2026 春夏 · 02–05 月手绘星图";
         ctx.fillText(mapCaption, 18, 30);
 
         // 右上可爱手绘指北针 + 小月亮
@@ -2681,16 +2639,50 @@
                 ctx.globalAlpha = 0.72;
             }
 
-            // 三大专题站点自带柔金脉冲光晕
-            if (isAct || isHov || isSpecial) {
+            // 方案 A：三处藏珍站点绘制克制优雅的“一等亮星”双环微光（看过后收束为温润实心小金环）
+            if (isSpecial) {
+                const fKey = n.data.featureKey;
+                const isVisited = visitedFeatures.has(fKey);
+                const toneRgb = fKey === "qixi" ? "168, 214, 255" : fKey === "birthday" ? "248, 178, 206" : "248, 214, 138";
+                if (!isVisited) {
+                    // 慢速旋转极细虚线星环
+                    ctx.save();
+                    ctx.translate(px, py);
+                    ctx.rotate(t * 0.42 + i);
+                    ctx.strokeStyle = `rgba(${toneRgb}, ${isAct ? 0.85 : 0.56})`;
+                    ctx.lineWidth = isAct ? 1.8 : 1.25;
+                    ctx.setLineDash([4, 5]);
+                    ctx.beginPath();
+                    ctx.arc(0, 0, r + 6.5, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.restore();
+
+                    // 低调缓息外涟漪
+                    const wavePhase = ((t * 0.42 + i * 0.33) % 1);
+                    const waveR = r + 4 + wavePhase * 11;
+                    const waveA = (1 - wavePhase) * (isAct ? 0.42 : 0.24);
+                    ctx.strokeStyle = `rgba(${toneRgb}, ${waveA.toFixed(3)})`;
+                    ctx.lineWidth = 1.1;
+                    ctx.beginPath();
+                    ctx.arc(px, py, waveR, 0, Math.PI * 2);
+                    ctx.stroke();
+                } else {
+                    ctx.strokeStyle = `rgba(248, 216, 146, ${isAct ? 0.72 : 0.36})`;
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.arc(px, py, r + 4.5, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+            } else if (isAct || isHov) {
                 const pulse = 0.5 + 0.5 * Math.sin(t * 3.4 + i);
                 ctx.strokeStyle = isAct
-                    ? `rgba(255, 224, 152, ${0.52 + pulse * 0.38})`
-                    : `rgba(246, 208, 126, ${0.22 + pulse * 0.24})`;
-                ctx.lineWidth = isAct ? 2.1 : 1.3;
+                    ? `rgba(255, 224, 152, ${0.46 + pulse * 0.34})`
+                    : `rgba(246, 208, 126, ${0.22 + pulse * 0.22})`;
+                ctx.lineWidth = isAct ? 1.8 : 1.2;
                 ctx.setLineDash([4, 4]);
                 ctx.beginPath();
-                ctx.arc(px, py, r + 5 + pulse * 3, 0, Math.PI * 2);
+                ctx.arc(px, py, r + 4.5 + pulse * 2.5, 0, Math.PI * 2);
                 ctx.stroke();
                 ctx.setLineDash([]);
             }
@@ -2718,9 +2710,10 @@
             drawStickerIcon(ctx, n.kind, t, n.data.icon);
             ctx.restore();
 
-            // 左上角迷你序标气泡（三大专题标星 ★）
+            // 左上角迷你序标气泡（藏珍亮星标 ✦，重温后标 ✓）
             const br = compactMap ? 6.2 : 7.5;
-            ctx.fillStyle = isAct ? "#e66b88" : (isSpecial ? "#d69538" : "#5a4238");
+            const visitedStar = isSpecial && visitedFeatures.has(n.data.featureKey);
+            ctx.fillStyle = isAct ? "#e66b88" : (visitedStar ? "#c69948" : (isSpecial ? "#d69538" : "#5a4238"));
             ctx.beginPath();
             ctx.arc(px - r * 0.72, py - r * 0.72, br, 0, Math.PI * 2);
             ctx.fill();
@@ -2728,7 +2721,7 @@
             ctx.fillStyle = "#fffaf0";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            ctx.fillText(isSpecial ? "★" : String(i + 1), px - r * 0.72, py - r * 0.72 + 0.5);
+            ctx.fillText(isSpecial ? (visitedStar ? "✓" : "✦") : String(i + 1), px - r * 0.72, py - r * 0.72 + 0.5);
 
             // 可爱奶油手写风地名小标签（下半场模式附日期徽章）
             const rawLabel = n.data.shortName || n.data.city || "";
@@ -3833,11 +3826,29 @@
             });
         }
 
-        // 自动缓慢电影巡航滚动
+        // 自动缓慢电影巡航滚动（浮点累加 + 关闭 smooth 抢占，兼容 60/120/144Hz 屏、手机端与车机）
         const cruiseBtn = document.getElementById("ybCruiseBtn");
         let cruising = false;
+        let cruisePos = 0;
+        let lastAppliedY = 0;
+
+        function instantScrollY(y) {
+            const target = Math.max(0, Math.round(y));
+            try {
+                window.scrollTo({ top: target, left: 0, behavior: "instant" });
+            } catch (_) {
+                window.scrollTo(0, target);
+            }
+            lastAppliedY = window.scrollY || window.pageYOffset || target;
+        }
+
         function setCruise(on) {
             cruising = on;
+            document.documentElement.classList.toggle("is-cruising", on);
+            if (on) {
+                cruisePos = window.scrollY || window.pageYOffset || 0;
+                lastAppliedY = cruisePos;
+            }
             if (!cruiseBtn) return;
             cruiseBtn.setAttribute("aria-pressed", String(on));
             const icon = cruiseBtn.querySelector(".yb-cruise-icon");
@@ -3845,30 +3856,65 @@
             if (icon) icon.textContent = on ? "❚❚" : "▶";
             if (txt) txt.textContent = on ? "暂停放映" : "自动放映";
         }
+
         if (cruiseBtn) {
             cruiseBtn.addEventListener("click", () => {
                 if (!cruising) {
                     if (audioEl && audioEl.paused) startMusic();
+                    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+                    const curY = window.scrollY || window.pageYOffset || 0;
                     setCruise(true);
-                    showToast("✦ 已开启缓慢电影放映，随时滚动即可接管");
+                    if (maxScroll > 16 && curY >= maxScroll - 16) {
+                        cruisePos = 0;
+                        instantScrollY(0);
+                        showToast("✦ 已回到序幕，开启缓慢电影放映");
+                    } else {
+                        showToast("✦ 已开启缓慢电影放映，滑动即可随时接管");
+                    }
                 } else {
                     setCruise(false);
                 }
             });
         }
-        ["wheel", "touchstart", "keydown"].forEach((ev) => {
-            window.addEventListener(ev, () => { if (cruising) setCruise(false); }, { passive: true });
+
+        window.addEventListener("wheel", () => { if (cruising) setCruise(false); }, { passive: true });
+        window.addEventListener("touchmove", () => { if (cruising) setCruise(false); }, { passive: true });
+        window.addEventListener("keydown", (e) => {
+            if (!cruising) return;
+            if (cruiseBtn && cruiseBtn.contains(e.target)) return;
+            if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " ", "Escape"].includes(e.key)) {
+                setCruise(false);
+            }
         });
+
+        const spotlightModalEl = document.getElementById("ybSpotlightModal");
 
         return {
             stepCruise(dt) {
                 if (!cruising) return;
-                const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-                if (window.scrollY >= maxScroll - 8) {
+                // 若正在看灯箱大图或弹窗，暂停推进但不取消放映
+                if ((lightboxEl && lightboxEl.classList.contains("is-open"))
+                    || (spotlightModalEl && spotlightModalEl.classList.contains("is-open"))) {
+                    return;
+                }
+                const curY = window.scrollY || window.pageYOffset || 0;
+                // 若用户手动拖动了浏览器滚动条或点击右侧锚点跳转，自动交回控制权
+                if (Math.abs(curY - lastAppliedY) > 96) {
                     setCruise(false);
                     return;
                 }
-                window.scrollBy(0, dt * 52);
+                const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+                if (curY >= maxScroll - 4 && cruisePos >= maxScroll - 4) {
+                    setCruise(false);
+                    showToast("✦ 自动放映已抵达终章");
+                    return;
+                }
+                const speed = window.innerWidth <= 640 ? 54 : 66;
+                cruisePos = Math.min(maxScroll, cruisePos + dt * speed);
+                const nextY = Math.round(cruisePos);
+                if (nextY !== Math.round(lastAppliedY)) {
+                    instantScrollY(nextY);
+                }
             }
         };
     }
@@ -6707,6 +6753,7 @@
             else if (valid === "birthday") renderBirthdayPavilion();
             else renderBlessingPavilion();
 
+            markFeatureVisited(valid);
             resizeFeatureCanvas();
         }
 
@@ -7790,6 +7837,1079 @@
         ctx.restore();
     }
 
+    // ==================== 三篇章专属交互引擎：你这一年 / 我这一年 / 双星合流 ====================
+    const HER_ART_VIGNETTES = {
+        love: {
+            glow: "rgba(248, 174, 204, 0.28)",
+            cap: "STAR 01 · SPRING BLOSSOM",
+            sub: "初春微风里，樱花与心动同时落进眼里",
+            svg: `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true">
+                <circle cx="48" cy="48" r="36" stroke="rgba(255,212,226,0.28)" stroke-width="1" stroke-dasharray="3 4"/>
+                <path d="M48 68 C44 63, 24 50, 24 36 C24 28, 30 23, 37 23 C42 23, 46 26, 48 31 C50 26, 54 23, 59 23 C66 23, 72 28, 72 36 C72 50, 52 63, 48 68 Z" stroke="#ffd4e4" stroke-width="1.8" fill="rgba(246,166,198,0.16)"/>
+                <circle cx="48" cy="44" r="3" fill="#fff4d6"/>
+            </svg>`
+        },
+        defense: {
+            glow: "rgba(246, 206, 148, 0.28)",
+            cap: "STAR 02 · THESIS & DEFENSE",
+            sub: "灯下无数遍打磨，把我的名字写进了毕业致谢",
+            svg: `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true">
+                <rect x="24" y="20" width="48" height="58" rx="6" stroke="#f7d698" stroke-width="1.6" fill="rgba(246,204,132,0.08)"/>
+                <line x1="34" y1="36" x2="62" y2="36" stroke="rgba(255,234,196,0.68)" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="34" y1="46" x2="58" y2="46" stroke="rgba(255,234,196,0.48)" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="34" y1="56" x2="52" y2="56" stroke="rgba(255,234,196,0.36)" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M58 67 L61 60 L64 67 L70 68 L65 72 L66 78 L61 75 L56 78 L57 72 L52 68 Z" fill="#ffd8e6" opacity="0.9"/>
+            </svg>`
+        },
+        graduation: {
+            glow: "rgba(252, 214, 134, 0.30)",
+            cap: "STAR 03 · SUMMER GRADUATION",
+            sub: "六月向日葵与白裙，学生时代最明媚的句点",
+            svg: `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true">
+                <polygon points="48,22 76,36 48,50 20,36" stroke="#ffe2a4" stroke-width="1.8" fill="rgba(250,214,136,0.14)"/>
+                <path d="M30 43 V58 C30 64, 66 64, 66 58 V43" stroke="#ffd8e6" stroke-width="1.6"/>
+                <line x1="74" y1="37" x2="74" y2="59" stroke="#f7d288" stroke-width="1.6" stroke-linecap="round"/>
+                <circle cx="74" cy="61" r="3.2" fill="#ffe9b8"/>
+            </svg>`
+        },
+        home: {
+            glow: "rgba(250, 198, 134, 0.28)",
+            cap: "STAR 04 · JUNE NEW HOME",
+            sub: "六月搬进青浦小窝 · 暖灯亮起，日子有了自己的温度",
+            svg: `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true">
+                <path d="M20 48 L48 24 L76 48" stroke="#ffd99c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M27 45 V72 H69 V45" stroke="rgba(255,226,204,0.72)" stroke-width="1.6"/>
+                <rect x="41" y="51" width="14" height="14" rx="2" fill="rgba(255,220,148,0.34)" stroke="#ffe5ad" stroke-width="1.4"/>
+                <line x1="48" y1="51" x2="48" y2="65" stroke="#ffe5ad" stroke-width="1"/>
+                <line x1="41" y1="58" x2="55" y2="58" stroke="#ffe5ad" stroke-width="1"/>
+                <circle cx="48" cy="37" r="2.6" fill="#ffd0e2"/>
+            </svg>`
+        },
+        firstjob: {
+            glow: "rgba(182, 206, 255, 0.24)",
+            cap: "STAR 05 · FIRST CHAPTER AT WORK",
+            sub: "从实习生到产品经理 · 勇敢踏进更广阔的大人世界",
+            svg: `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true">
+                <rect x="20" y="34" width="56" height="38" rx="8" stroke="#f6d8a2" stroke-width="1.7" fill="rgba(246,210,150,0.08)"/>
+                <path d="M36 34 V28 C36 25, 39 23, 42 23 H54 C57 23, 60 25, 60 28 V34" stroke="#ffd4e4" stroke-width="1.6"/>
+                <path d="M20 48 Q48 56 76 48" stroke="rgba(255,232,196,0.5)" stroke-width="1.3"/>
+                <circle cx="48" cy="52" r="3" fill="#ffe7b6"/>
+            </svg>`
+        },
+        qixi: {
+            glow: "rgba(156, 198, 255, 0.28)",
+            cap: "STAR 06 · FIRST QIXI IN LINGANG",
+            sub: "东海晚风与星河之下，我们的第一座鹊桥",
+            svg: `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true">
+                <path d="M16 64 Q48 34 80 64" stroke="#ffd6e6" stroke-width="1.8" stroke-dasharray="4 4"/>
+                <circle cx="31" cy="34" r="3.5" fill="#ffd2e4"/>
+                <circle cx="65" cy="34" r="3.5" fill="#ffe2a4"/>
+                <path d="M35 34 Q48 25 61 34" stroke="rgba(255,238,204,0.52)" stroke-width="1.2"/>
+                <path d="M20 72 Q36 67 48 72 T76 72" stroke="rgba(166,214,255,0.52)" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>`
+        },
+        storm: {
+            glow: "rgba(242, 184, 134, 0.26)",
+            cap: "STAR 07 · THROUGH THE STORM",
+            sub: "穿越迷雾与风浪，凭清醒与韧劲杀出重围",
+            svg: `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true">
+                <path d="M16 70 L38 40 L52 54 L68 30 L82 70 Z" stroke="#f7cf92" stroke-width="1.7" fill="rgba(246,198,128,0.10)" stroke-linejoin="round"/>
+                <circle cx="68" cy="24" r="4" fill="#fff2cc"/>
+                <path d="M56 24 H80 M68 12 V36" stroke="rgba(255,238,194,0.45)" stroke-width="1.1"/>
+            </svg>`
+        },
+        shine: {
+            glow: "rgba(255, 206, 174, 0.34)",
+            cap: "STAR 08 · SHINING ON A NEW STAGE",
+            sub: "换上更辽阔的舞台 · 你的光芒耀眼得让人移不开眼",
+            svg: `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true">
+                <circle cx="48" cy="48" r="32" stroke="rgba(255,214,186,0.28)" stroke-width="1" stroke-dasharray="2 5"/>
+                <path d="M48 16 L54 42 L80 48 L54 54 L48 80 L42 54 L16 48 L42 42 Z" stroke="#ffe4b2" stroke-width="1.7" fill="rgba(255,204,218,0.22)" stroke-linejoin="round"/>
+                <circle cx="48" cy="48" r="5" fill="#fff8e8"/>
+            </svg>`
+        }
+    };
+
+    const herState = {
+        canvas: null,
+        ctx: null,
+        w: 0,
+        h: 0,
+        t: 0,
+        stars: [],
+        points: [],
+        active: 0,
+        litSet: new Set([0]),
+        ripples: [],
+        motes: [],
+        tourTimer: null,
+        touring: false
+    };
+
+    function setupHerYear() {
+        const cfg = (SETTINGS.herYear && typeof SETTINGS.herYear === "object") ? SETTINGS.herYear : {};
+        const stars = Array.isArray(cfg.stars) && cfg.stars.length ? cfg.stars : [];
+        if (!stars.length) return;
+        herState.stars = stars;
+
+        const setText = (id, v) => { const el = document.getElementById(id); if (el && v) el.textContent = v; };
+        setText("ybHerKicker", cfg.kicker);
+        setText("ybHerTitle", cfg.title);
+        setText("ybHerSubtitle", cfg.subtitle);
+        setText("ybHerCrownQuote", cfg.crownQuote);
+        setText("ybHerCrownSign", cfg.crownSign);
+
+        const nodesWrap = document.getElementById("ybHerNodes");
+        const dotsWrap = document.getElementById("ybHerDots");
+        const canvas = document.getElementById("ybHerCanvas");
+        const arcWrap = document.getElementById("ybHerArcWrap");
+        if (!nodesWrap || !canvas || !arcWrap) return;
+
+        herState.canvas = canvas;
+        herState.ctx = canvas.getContext("2d");
+
+        // 计算 8 颗成长星辰的柔和上升星轨归一化坐标（左下初春 → 右上星冕）
+        const n = stars.length;
+        herState.points = stars.map((_, i) => {
+            const p = n > 1 ? i / (n - 1) : 0.5;
+            const nx = 0.07 + p * 0.86;
+            const wave = Math.sin(p * Math.PI * 1.8) * 0.065;
+            const ny = 0.76 - p * 0.50 - wave;
+            return { nx, ny };
+        });
+
+        // 背景星尘微粒
+        herState.motes = Array.from({ length: 28 }, () => ({
+            x: Math.random(),
+            y: Math.random(),
+            r: 0.9 + Math.random() * 1.5,
+            vy: 0.012 + Math.random() * 0.022,
+            phase: Math.random() * Math.PI * 2,
+            rose: Math.random() < 0.6
+        }));
+
+        nodesWrap.innerHTML = "";
+        if (dotsWrap) dotsWrap.innerHTML = "";
+
+        stars.forEach((st, idx) => {
+            const pt = herState.points[idx];
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "yb-her-node";
+            btn.setAttribute("role", "tab");
+            btn.style.setProperty("--nx", `${(pt.nx * 100).toFixed(2)}%`);
+            btn.style.setProperty("--ny", `${(pt.ny * 100).toFixed(2)}%`);
+            btn.innerHTML = `
+                <span class="yb-her-node-star" aria-hidden="true">${esc(st.icon || "✦")}</span>
+                <span class="yb-her-node-label">${esc(st.tag || st.title || "")}</span>
+                <span class="yb-her-node-month">${esc(st.month || "")}</span>
+            `;
+            btn.addEventListener("click", () => {
+                stopTour();
+                selectHerStar(idx, true);
+            });
+            nodesWrap.appendChild(btn);
+
+            if (dotsWrap) {
+                const dot = document.createElement("button");
+                dot.type = "button";
+                dot.setAttribute("aria-label", `查看第 ${idx + 1} 颗星：${st.tag || ""}`);
+                dot.addEventListener("click", () => {
+                    stopTour();
+                    selectHerStar(idx, true);
+                });
+                dotsWrap.appendChild(dot);
+            }
+        });
+
+        function resizeHerCanvas() {
+            const rect = arcWrap.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, perfTier === "lite" ? 1 : 1.5);
+            herState.w = Math.max(260, Math.round(rect.width));
+            herState.h = Math.max(180, Math.round(rect.height));
+            canvas.width = Math.round(herState.w * dpr);
+            canvas.height = Math.round(herState.h * dpr);
+            herState.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        resizeHerCanvas();
+        herState.resize = resizeHerCanvas;
+        window.addEventListener("resize", resizeHerCanvas, { passive: true });
+
+        function spawnHerRipple(idx) {
+            const pt = herState.points[idx];
+            if (!pt || !herState.w) return;
+            const topOffset = 54;
+            const usableH = Math.max(120, herState.h - topOffset - 16);
+            herState.ripples.push({
+                x: pt.nx * herState.w,
+                y: topOffset + pt.ny * usableH,
+                r: 10,
+                speed: 78,
+                alpha: 0.72
+            });
+            if (herState.ripples.length > 8) herState.ripples.shift();
+        }
+
+        function selectHerStar(idx, animate) {
+            const total = herState.stars.length;
+            if (!total) return;
+            herState.active = (idx + total) % total;
+            herState.litSet.add(herState.active);
+            const st = herState.stars[herState.active];
+
+            const card = document.getElementById("ybHerCard");
+            if (card && animate && !REDUCED) {
+                card.classList.remove("is-switching");
+                void card.offsetWidth;
+                card.classList.add("is-switching");
+            }
+
+            const img = document.getElementById("ybHerImg");
+            const art = document.getElementById("ybHerArt");
+            const visual = document.getElementById("ybHerVisual");
+            const hasPhoto = !!(st.img && String(st.img).trim());
+
+            if (hasPhoto) {
+                if (img) {
+                    img.hidden = false;
+                    img.alt = st.title || st.tag || "你这一年";
+                    applySmartImage(img, st.img, { noSize: true, lazy: true });
+                }
+                if (art) art.hidden = true;
+                if (visual) visual.dataset.cursor = "放大";
+            } else {
+                const v = HER_ART_VIGNETTES[st.art] || HER_ART_VIGNETTES.shine;
+                if (img) img.hidden = true;
+                if (art) {
+                    art.hidden = false;
+                    art.style.setProperty("--her-art-glow", v.glow);
+                    art.innerHTML = `
+                        ${v.svg}
+                        <span class="yb-her-art-cap">${esc(v.cap)}</span>
+                        <span class="yb-her-art-sub">${esc(v.sub)}</span>
+                    `;
+                }
+                if (visual) visual.dataset.cursor = "下一颗星";
+            }
+
+            setText("ybHerStamp", `STAR ${pad(herState.active + 1)} / ${pad(total)}`);
+            setText("ybHerMonth", st.month || "2026");
+            setText("ybHerTag", `${st.icon || "✦"} ${st.tag || ""}`);
+            setText("ybHerCardTitle", st.title || "");
+            setText("ybHerStory", st.story || "");
+            setText("ybHerEye", st.myEye || "");
+
+            const badge = document.getElementById("ybHerProgressBadge");
+            if (badge) {
+                badge.textContent = herState.litSet.size >= total
+                    ? `✦ 全部 ${total} 颗成长星辰已点亮 · 2026 的你熠熠生辉`
+                    : `✦ 已点亮 ${herState.litSet.size} / ${total} 颗成长星辰`;
+            }
+
+            Array.from(nodesWrap.children).forEach((el, i) => {
+                const isAct = i === herState.active;
+                el.classList.toggle("is-active", isAct);
+                el.classList.toggle("is-lit", herState.litSet.has(i) || i <= herState.active);
+                el.setAttribute("aria-selected", String(isAct));
+                if (isAct && animate && window.innerWidth <= 760) {
+                    el.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+                }
+            });
+            if (dotsWrap) {
+                Array.from(dotsWrap.children).forEach((d, i) => d.classList.toggle("is-active", i === herState.active));
+            }
+            if (animate) spawnHerRipple(herState.active);
+        }
+
+        const tourBtn = document.getElementById("ybHerTourBtn");
+        const tourText = document.getElementById("ybHerTourText");
+        function stopTour() {
+            herState.touring = false;
+            clearInterval(herState.tourTimer);
+            herState.tourTimer = null;
+            if (tourBtn) tourBtn.setAttribute("aria-pressed", "false");
+            if (tourText) tourText.textContent = "自动巡礼她的一年";
+        }
+        function startTour() {
+            herState.touring = true;
+            if (tourBtn) tourBtn.setAttribute("aria-pressed", "true");
+            if (tourText) tourText.textContent = "暂停自动巡礼";
+            clearInterval(herState.tourTimer);
+            herState.tourTimer = setInterval(() => {
+                if (herState.active >= herState.stars.length - 1) {
+                    stopTour();
+                    showToast("✨ 全部 8 颗成长星辰巡礼完毕——2026 的你真的超棒！");
+                    return;
+                }
+                selectHerStar(herState.active + 1, true);
+            }, 4200);
+        }
+
+        tourBtn?.addEventListener("click", () => {
+            if (herState.touring) stopTour();
+            else {
+                if (herState.active >= herState.stars.length - 1) selectHerStar(0, true);
+                startTour();
+            }
+        });
+
+        document.getElementById("ybHerPrev")?.addEventListener("click", () => {
+            stopTour();
+            selectHerStar(herState.active - 1, true);
+        });
+        document.getElementById("ybHerNext")?.addEventListener("click", () => {
+            stopTour();
+            selectHerStar(herState.active + 1, true);
+        });
+
+        document.getElementById("ybHerVisual")?.addEventListener("click", () => {
+            const cur = herState.stars[herState.active];
+            if (!cur) return;
+            if (cur.img && String(cur.img).trim()) {
+                const payload = herState.stars
+                    .filter((s) => s.img && String(s.img).trim())
+                    .map((s) => ({ src: s.img, date: `2026 · ${s.month}`, title: `${s.tag} · ${s.title}` }));
+                const idx = Math.max(0, payload.findIndex((p) => p.src === cur.img));
+                openLightbox(payload, idx);
+            } else {
+                stopTour();
+                selectHerStar(herState.active + 1, true);
+            }
+        });
+
+        selectHerStar(0, false);
+    }
+
+    function renderHerCanvas(dt) {
+        const ctx = herState.ctx;
+        if (!ctx || !herState.w || !herState.h) return;
+        const w = herState.w, h = herState.h;
+        herState.t += dt;
+        const t = herState.t;
+        ctx.clearRect(0, 0, w, h);
+
+        // 移动端横排列表不画曲线以免与按钮错位，只保留柔光星尘
+        const drawCurve = w > 760 && herState.points.length > 1;
+        const topOffset = 54;
+        const usableH = Math.max(120, h - topOffset - 16);
+
+        ctx.save();
+        if (drawCurve) {
+            const coords = herState.points.map((pt) => ({
+                x: pt.nx * w,
+                y: topOffset + pt.ny * usableH
+            }));
+
+            // 底层完整未点亮星轨虚线
+            ctx.beginPath();
+            ctx.moveTo(coords[0].x, coords[0].y);
+            for (let i = 1; i < coords.length; i++) {
+                const prev = coords[i - 1];
+                const cur = coords[i];
+                const cx = (prev.x + cur.x) * 0.5;
+                ctx.quadraticCurveTo(prev.x, prev.y, cx, (prev.y + cur.y) * 0.5);
+                if (i === coords.length - 1) ctx.lineTo(cur.x, cur.y);
+            }
+            ctx.strokeStyle = "rgba(246, 178, 206, 0.20)";
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([5, 6]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 已点亮成长星轨光弧（玫瑰粉 → 暖金）
+            const activeEnd = Math.max(0, Math.min(coords.length - 1, herState.active));
+            if (activeEnd > 0) {
+                const grad = ctx.createLinearGradient(coords[0].x, coords[0].y, coords[activeEnd].x, coords[activeEnd].y);
+                grad.addColorStop(0, "rgba(246, 166, 198, 0.72)");
+                grad.addColorStop(1, "rgba(255, 224, 152, 0.94)");
+
+                ctx.beginPath();
+                ctx.moveTo(coords[0].x, coords[0].y);
+                for (let i = 1; i <= activeEnd; i++) {
+                    const prev = coords[i - 1];
+                    const cur = coords[i];
+                    const cx = (prev.x + cur.x) * 0.5;
+                    ctx.quadraticCurveTo(prev.x, prev.y, cx, (prev.y + cur.y) * 0.5);
+                    if (i === activeEnd) ctx.lineTo(cur.x, cur.y);
+                }
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = 3.2;
+                ctx.stroke();
+            }
+
+            // 当前活跃星辰呼吸光晕
+            const ac = coords[activeEnd];
+            if (ac) {
+                const rad = 32 + Math.sin(t * 2.6) * 6;
+                const rg = ctx.createRadialGradient(ac.x, ac.y, 2, ac.x, ac.y, rad);
+                rg.addColorStop(0, "rgba(255, 224, 196, 0.44)");
+                rg.addColorStop(0.55, "rgba(246, 164, 198, 0.16)");
+                rg.addColorStop(1, "rgba(246, 164, 198, 0)");
+                ctx.fillStyle = rg;
+                ctx.beginPath();
+                ctx.arc(ac.x, ac.y, rad, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // 上升星尘微粒
+        ctx.globalCompositeOperation = "lighter";
+        const cap = perfTier === "lite" ? 12 : herState.motes.length;
+        for (let i = 0; i < cap; i++) {
+            const m = herState.motes[i];
+            if (!REDUCED) {
+                m.y -= m.vy * dt;
+                if (m.y < -0.05) { m.y = 1.05; m.x = Math.random(); }
+            }
+            const x = m.x * w + Math.sin(t * 0.8 + m.phase) * 10;
+            const y = m.y * h;
+            const tw = 0.25 + 0.55 * Math.sin(t * 2.0 + m.phase);
+            ctx.fillStyle = m.rose
+                ? `rgba(248, 174, 204, ${Math.max(0, tw * 0.55)})`
+                : `rgba(252, 222, 152, ${Math.max(0, tw * 0.62)})`;
+            ctx.beginPath();
+            ctx.arc(x, y, m.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // 点击星辰时漾开的玫瑰金涟漪
+        for (let i = herState.ripples.length - 1; i >= 0; i--) {
+            const rp = herState.ripples[i];
+            rp.r += rp.speed * dt;
+            rp.alpha -= dt * 0.65;
+            if (rp.alpha <= 0) { herState.ripples.splice(i, 1); continue; }
+            ctx.strokeStyle = `rgba(255, 208, 214, ${Math.max(0, rp.alpha)})`;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
+
+    // 第二篇章 · 《我这一年》流动世界 × 纹丝不动的鎏金北极星锚点
+    const himState = { canvas: null, ctx: null, w: 0, h: 0, t: 0, streams: [] };
+
+    function setupMyYear() {
+        const cfg = (SETTINGS.myYear && typeof SETTINGS.myYear === "object") ? SETTINGS.myYear : {};
+        const setText = (id, v) => { const el = document.getElementById(id); if (el && v) el.textContent = v; };
+        setText("ybHimKicker", cfg.kicker);
+        setText("ybHimTitle", cfg.title);
+        setText("ybHimSubtitle", cfg.subtitle);
+        setText("ybHimAnchorMeta", cfg.anchorMeta);
+        setText("ybHimAnchorOath", cfg.anchorPromise);
+
+        const grid = document.getElementById("ybHimPillars");
+        const pillars = Array.isArray(cfg.pillars) ? cfg.pillars : [];
+        if (grid && pillars.length) {
+            grid.classList.remove("yb-him-journal");
+            grid.classList.add("yb-him-prose");
+            grid.innerHTML = pillars.map((p, idx) => {
+                const rawText = String(p.text || "");
+                const hl = String(p.highlight || "").trim();
+                let bodyHtml = esc(rawText);
+                if (hl && rawText.includes(hl)) {
+                    bodyHtml = esc(rawText).replace(esc(hl), `<em class="yb-prose-glow">${esc(hl)}</em>`);
+                }
+                const whisper = p.whisper || p.tag || "";
+                return `
+                    <article class="yb-prose-stanza${idx === 0 ? " is-lit" : ""}" data-stanza-idx="${idx}">
+                        <span class="yb-prose-aura" aria-hidden="true"></span>
+                        ${whisper ? `<p class="yb-prose-whisper">${esc(whisper)}</p>` : ""}
+                        <h3 class="yb-prose-title">${esc(p.title || "")}</h3>
+                        <p class="yb-prose-body">${bodyHtml}</p>
+                        ${idx < pillars.length - 1 ? `<span class="yb-prose-sep" aria-hidden="true"><i></i><b>✦</b><i></i></span>` : ""}
+                    </article>
+                `;
+            }).join("");
+
+            // 深夜台灯聚光灯效果：滚到哪一段，哪一段柔光苏醒，其余退成静谧淡影
+            const stanzas = Array.from(grid.querySelectorAll(".yb-prose-stanza"));
+            let manualLockUntil = 0;
+            function focusStanza(activeIdx) {
+                stanzas.forEach((el, i) => {
+                    el.classList.toggle("is-lit", i === activeIdx);
+                    el.classList.toggle("is-near", Math.abs(i - activeIdx) === 1);
+                });
+            }
+            stanzas.forEach((el, idx) => {
+                el.addEventListener("click", () => {
+                    manualLockUntil = performance.now() + 900;
+                    focusStanza(idx);
+                });
+                el.addEventListener("mouseenter", () => {
+                    if (window.matchMedia && window.matchMedia("(hover: hover)").matches) {
+                        focusStanza(idx);
+                    }
+                });
+            });
+
+            if (!REDUCED && stanzas.length > 1) {
+                let proseTick = false;
+                function syncProseSpotlight() {
+                    proseTick = false;
+                    if (performance.now() < manualLockUntil) return;
+                    const gRect = grid.getBoundingClientRect();
+                    if (gRect.bottom < -120 || gRect.top > window.innerHeight + 120) return;
+                    const mid = window.innerHeight * 0.48;
+                    let bestIdx = 0;
+                    let bestDist = Infinity;
+                    for (let i = 0; i < stanzas.length; i++) {
+                        const r = stanzas[i].getBoundingClientRect();
+                        const dist = Math.abs((r.top + r.bottom) * 0.5 - mid);
+                        if (dist < bestDist) { bestDist = dist; bestIdx = i; }
+                    }
+                    focusStanza(bestIdx);
+                }
+                const onProseScroll = () => {
+                    if (proseTick) return;
+                    proseTick = true;
+                    requestAnimationFrame(syncProseSpotlight);
+                };
+                window.addEventListener("scroll", onProseScroll, { passive: true });
+                window.addEventListener("resize", onProseScroll, { passive: true });
+                syncProseSpotlight();
+            } else {
+                stanzas.forEach((el) => el.classList.add("is-lit"));
+            }
+        }
+
+        const stage = document.getElementById("ybHimStage");
+        const canvas = document.getElementById("ybHimCanvas");
+        if (!stage || !canvas) return;
+        himState.canvas = canvas;
+        himState.ctx = canvas.getContext("2d");
+
+        himState.streams = Array.from({ length: 34 }, () => {
+            const side = Math.random() < 0.5 ? -1 : 1;
+            return {
+                x: Math.random(),
+                y: Math.random(),
+                vx: (0.045 + Math.random() * 0.085) * side,
+                vy: (Math.random() - 0.5) * 0.015,
+                len: 26 + Math.random() * 64,
+                alpha: 0.14 + Math.random() * 0.28,
+                warm: Math.random() < 0.45
+            };
+        });
+
+        function resizeHim() {
+            const rect = stage.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, perfTier === "lite" ? 1 : 1.5);
+            himState.w = Math.max(260, Math.round(rect.width));
+            himState.h = Math.max(220, Math.round(rect.height));
+            canvas.width = Math.round(himState.w * dpr);
+            canvas.height = Math.round(himState.h * dpr);
+            himState.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        resizeHim();
+        himState.resize = resizeHim;
+        window.addEventListener("resize", resizeHim, { passive: true });
+    }
+
+    function renderHimCanvas(dt) {
+        const ctx = himState.ctx;
+        if (!ctx || !himState.w || !himState.h) return;
+        const w = himState.w, h = himState.h;
+        himState.t += dt;
+        const t = himState.t;
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = w * 0.5, cy = h * 0.5;
+        ctx.save();
+
+        // 四周变幻流转的星风轨迹（象征千变万化的世界）
+        const cap = perfTier === "lite" ? 14 : himState.streams.length;
+        for (let i = 0; i < cap; i++) {
+            const s = himState.streams[i];
+            if (!REDUCED) {
+                s.x += s.vx * dt;
+                s.y += s.vy * dt;
+                if (s.x > 1.15) s.x = -0.15;
+                if (s.x < -0.15) s.x = 1.15;
+                if (s.y > 1.1) s.y = -0.1;
+                if (s.y < -0.1) s.y = 1.1;
+            }
+            const x = s.x * w;
+            const y = s.y * h;
+            // 靠近中央锚点时柔缓淡出，让中心始终宁静坚定
+            const distNorm = Math.hypot((x - cx) / (w * 0.45), (y - cy) / (h * 0.55));
+            const fade = Math.max(0.12, Math.min(1, distNorm * 1.1));
+            const dx = s.vx > 0 ? -s.len : s.len;
+            const lg = ctx.createLinearGradient(x, y, x + dx, y);
+            const col = s.warm ? "244, 206, 134" : "188, 208, 245";
+            lg.addColorStop(0, `rgba(${col}, ${(s.alpha * fade).toFixed(3)})`);
+            lg.addColorStop(1, `rgba(${col}, 0)`);
+            ctx.strokeStyle = lg;
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + dx, y - s.vy * 42);
+            ctx.stroke();
+        }
+
+        // 中央纹丝不动的鎏金经线与呼吸圆环（象征“坚定地站在你身边”）
+        const beam = ctx.createLinearGradient(cx, 0, cx, h);
+        beam.addColorStop(0, "rgba(246, 208, 132, 0)");
+        beam.addColorStop(0.5, "rgba(246, 208, 132, 0.24)");
+        beam.addColorStop(1, "rgba(246, 208, 132, 0)");
+        ctx.strokeStyle = beam;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(cx, 12);
+        ctx.lineTo(cx, h - 12);
+        ctx.stroke();
+
+        for (let rIdx = 0; rIdx < 2; rIdx++) {
+            const phase = ((t * 0.26 + rIdx * 0.5) % 1);
+            const rad = 28 + phase * Math.min(w, h) * 0.42;
+            const a = (1 - phase) * 0.22;
+            ctx.strokeStyle = `rgba(248, 214, 142, ${a.toFixed(3)})`;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
+
+    // 第三篇章 · 《以上种种，汇聚成了我们这一年》无框时空隧道汇聚引擎（方案 A · 记忆残影吸入奇点 → 诗句缓浮）
+    const mergeState = {
+        canvas: null,
+        ctx: null,
+        stage: null,
+        w: 0,
+        h: 0,
+        t: 0,
+        phase: "waiting", // waiting | playing | settled
+        vortexT: 0,
+        revealed: false,
+        triggeredOnce: false,
+        streaks: [],
+        fragments: [],
+        thumbImgs: [],
+        sparks: []
+    };
+
+    function setupMergeBridge() {
+        const cfg = (SETTINGS.mergeBridge && typeof SETTINGS.mergeBridge === "object") ? SETTINGS.mergeBridge : {};
+        const setText = (id, v) => { const el = document.getElementById(id); if (el && v) el.textContent = v; };
+        setText("ybMergeKicker", cfg.kicker);
+        setText("ybMergeSubtitle", cfg.subtitle);
+        const lEl = document.getElementById("ybMergeLeftTag");
+        const rEl = document.getElementById("ybMergeRightTag");
+        if (lEl && cfg.leftTag) lEl.innerHTML = `<i></i> ${esc(cfg.leftTag)}`;
+        if (rEl && cfg.rightTag) rEl.innerHTML = `${esc(cfg.rightTag)} <i></i>`;
+
+        // 将主标题拆成逐字缓浮节点（玫瑰象牙 → 柔白 → 香槟金平滑过渡，窄屏在逗号处优雅换行）
+        const titleEl = document.getElementById("ybMergeTitle");
+        const titleStr = String(cfg.title || "以上种种，汇聚成了我们这一年");
+        if (titleEl) {
+            const chars = Array.from(titleStr);
+            const palette = ["#ffdbe9", "#ffe3ee", "#ffeaf2", "#fff1f5", "#fff7f2", "#fffaf2", "#fff8ea", "#fff2dc", "#fee9c7", "#fde2b4", "#fcdba4", "#fbd496", "#f9ce8c"];
+            titleEl.innerHTML = chars.map((ch, idx) => {
+                const col = palette[Math.min(palette.length - 1, Math.floor((idx / Math.max(1, chars.length - 1)) * palette.length))];
+                const delay = 140 + idx * 62;
+                const br = (ch === "，" || ch === ",") ? `<span class="yb-mchar-br" aria-hidden="true"></span>` : "";
+                return `<span class="yb-mchar" style="--mc:${col};--md:${delay}ms">${esc(ch)}</span>${br}`;
+            }).join("");
+        }
+
+        const stage = document.getElementById("ybMergeStage");
+        const canvas = document.getElementById("ybMergeCanvas");
+        if (!stage || !canvas) return;
+        mergeState.stage = stage;
+        mergeState.canvas = canvas;
+        mergeState.ctx = canvas.getContext("2d");
+
+        // 预加载至多 4 张已缓存 400px 缩略图，供桌面/中端移动端的记忆微片吸入使用（lite 档不绘制位图）
+        const thumbCandidates = [];
+        const pushThumb = (src) => {
+            if (!src || thumbCandidates.length >= 4) return;
+            const th = thumbPath(src);
+            if (th && !thumbCandidates.includes(th)) thumbCandidates.push(th);
+        };
+        if (SETTINGS.herYear && Array.isArray(SETTINGS.herYear.stars)) {
+            SETTINGS.herYear.stars.forEach((s) => pushThumb(s && s.img));
+        }
+        (CFG.heartbeatMoments || []).forEach((m) => pushThumb(m && m.img));
+        mergeState.thumbImgs = thumbCandidates.map((src) => {
+            const im = new Image();
+            im.decoding = "async";
+            im.src = src;
+            return im;
+        });
+
+        // 从前两章动态提取真实浏览过的记忆标签
+        const herTags = (SETTINGS.herYear && Array.isArray(SETTINGS.herYear.stars) && SETTINGS.herYear.stars.length)
+            ? SETTINGS.herYear.stars.map((s) => s.tag).filter(Boolean)
+            : ["顾村樱花", "论文致谢", "毕业白裙", "六月小窝", "初入职场", "临港七夕", "熬过风波", "新舞台发光"];
+        const himTags = (SETTINGS.myYear && Array.isArray(SETTINGS.myYear.pillars) && SETTINGS.myYear.pillars.length)
+            ? SETTINGS.myYear.pillars.map((p) => String(p.whisper || p.title || "").split("·").pop().trim()).filter(Boolean)
+            : ["关于偏爱", "关于忐忑", "关于照料", "关于远方", "关于安心", "关于余生"];
+
+        function buildVortexPool() {
+            const isNarrow = window.innerWidth <= 640;
+            const tier = perfTier;
+            const streakCount = tier === "lite" ? 14 : (isNarrow || tier === "balanced" ? 24 : 42);
+            const textLimit = tier === "lite" ? 8 : (isNarrow || tier === "balanced" ? 8 : 10);
+            const photoLimit = tier === "lite" ? 0 : (isNarrow || tier === "balanced" ? 2 : 4);
+
+            mergeState.streaks = Array.from({ length: streakCount }, (_, i) => ({
+                angle: (Math.PI * 2 * i) / streakCount + (Math.random() - 0.5) * 0.22,
+                phase: Math.random(),
+                speed: 0.65 + Math.random() * 0.65,
+                rose: i % 2 === 0,
+                width: 0.8 + Math.random() * 1.1
+            }));
+
+            const frags = [];
+            const combined = [];
+            const maxLen = Math.max(herTags.length, himTags.length);
+            for (let i = 0; i < maxLen; i++) {
+                if (herTags[i]) combined.push({ text: herTags[i], rose: true });
+                if (himTags[i]) combined.push({ text: himTags[i], rose: false });
+            }
+
+            const pickedTexts = combined.slice(0, textLimit);
+            const totalFrags = pickedTexts.length + Math.min(photoLimit, mergeState.thumbImgs.length);
+            pickedTexts.forEach((item, idx) => {
+                // 上半弧偏重分布，营造“刚看过的上方章节被吸入”的真实空间感
+                const spread = -Math.PI * 0.92 + (idx / Math.max(1, totalFrags - 1)) * Math.PI * 1.84;
+                frags.push({
+                    kind: "text",
+                    text: item.text,
+                    rose: item.rose,
+                    startAngle: spread + (Math.random() - 0.5) * 0.25,
+                    spin: (item.rose ? 1 : -1) * (1.85 + Math.random() * 0.75),
+                    startR: 0.72 + Math.random() * 0.34,
+                    delay: (idx / Math.max(1, totalFrags)) * 0.52,
+                    dur: 1.08 + Math.random() * 0.24
+                });
+            });
+
+            const pCount = Math.min(photoLimit, mergeState.thumbImgs.length);
+            for (let pi = 0; pi < pCount; pi++) {
+                const ang = -Math.PI * 0.78 + (pi / Math.max(1, pCount)) * Math.PI * 1.56;
+                frags.push({
+                    kind: "photo",
+                    img: mergeState.thumbImgs[pi],
+                    rose: pi % 2 === 0,
+                    startAngle: ang,
+                    spin: (pi % 2 === 0 ? 1 : -1) * 2.1,
+                    startR: 0.78 + (pi % 2) * 0.16,
+                    delay: 0.12 + pi * 0.16,
+                    dur: 1.18
+                });
+            }
+            mergeState.fragments = frags;
+        }
+
+        mergeState.sparks = Array.from({ length: 28 }, (_, i) => ({
+            u: Math.random(),
+            speed: 0.13 + Math.random() * 0.15,
+            fromLeft: i % 2 === 0,
+            spread: (Math.random() - 0.5) * 26,
+            r: 1.0 + Math.random() * 1.5
+        }));
+
+        function resizeMerge() {
+            const rect = stage.getBoundingClientRect();
+            const isNarrow = window.innerWidth <= 640;
+            const maxDpr = perfTier === "lite" ? 1 : (isNarrow || perfTier === "balanced" ? 1.25 : 1.5);
+            const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+            mergeState.w = Math.max(260, Math.round(rect.width));
+            mergeState.h = Math.max(280, Math.round(rect.height));
+            canvas.width = Math.round(mergeState.w * dpr);
+            canvas.height = Math.round(mergeState.h * dpr);
+            mergeState.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        resizeMerge();
+        mergeState.resize = resizeMerge;
+        window.addEventListener("resize", resizeMerge, { passive: true });
+
+        function playMergeVortex() {
+            if (REDUCED) {
+                mergeState.phase = "settled";
+                mergeState.revealed = true;
+                stage.classList.add("is-revealed");
+                return;
+            }
+            resizeMerge();
+            buildVortexPool();
+            mergeState.phase = "playing";
+            mergeState.vortexT = 0;
+            mergeState.revealed = false;
+            stage.classList.remove("is-revealed");
+            if (cosmosEngine && cosmosEngine.triggerWarp) {
+                cosmosEngine.triggerWarp(0.45);
+            }
+        }
+        mergeState.play = playMergeVortex;
+
+        document.getElementById("ybMergeReplayBtn")?.addEventListener("click", () => {
+            playMergeVortex();
+        });
+
+        // 滑到视口时自动播放一次时空汇聚（不锁滚动条；移动端与桌面端节奏一致）
+        if (REDUCED) {
+            mergeState.phase = "settled";
+            mergeState.revealed = true;
+            stage.classList.add("is-revealed");
+        } else if ("IntersectionObserver" in window) {
+            const triggerIO = new IntersectionObserver((entries) => {
+                if (entries[0].isIntersecting && !mergeState.triggeredOnce) {
+                    mergeState.triggeredOnce = true;
+                    playMergeVortex();
+                    triggerIO.disconnect();
+                }
+            }, { threshold: 0.3 });
+            triggerIO.observe(stage);
+        } else {
+            mergeState.triggeredOnce = true;
+            playMergeVortex();
+        }
+    }
+
+    function renderMergeCanvas(dt) {
+        const ctx = mergeState.ctx;
+        if (!ctx || !mergeState.w || !mergeState.h) return;
+        const w = mergeState.w, h = mergeState.h;
+        mergeState.t += dt;
+        const t = mergeState.t;
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = w * 0.5, cy = h * 0.5;
+        const maxR = Math.hypot(cx, cy);
+        const isNarrow = w <= 640;
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+
+        // ===== 阶段一/二：时空隧道吸入与奇点轻绽（0.0s ~ 3.4s） =====
+        if (mergeState.phase === "playing") {
+            mergeState.vortexT += dt;
+            const vt = mergeState.vortexT;
+
+            // 1. 纵深透视时空环（0.0 ~ 2.0s 收缩吸入中心）
+            const tunnelFade = vt < 1.55 ? Math.min(1, vt / 0.3) : Math.max(0, 1 - (vt - 1.55) / 0.75);
+            if (tunnelFade > 0.01) {
+                for (let ri = 0; ri < 4; ri++) {
+                    const p = ((vt * 0.75 + ri * 0.25) % 1);
+                    const inv = 1 - p;
+                    const rx = maxR * 0.92 * inv * inv + 14;
+                    const ry = rx * (isNarrow ? 0.68 : 0.54);
+                    const alpha = Math.sin(p * Math.PI) * 0.22 * tunnelFade;
+                    ctx.strokeStyle = ri % 2 === 0
+                        ? `rgba(248, 178, 206, ${alpha.toFixed(3)})`
+                        : `rgba(246, 212, 140, ${alpha.toFixed(3)})`;
+                    ctx.lineWidth = 1.1;
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy, rx, ry, vt * 0.25 + ri * 0.4, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                // 2. 向心螺旋时空流线
+                for (let i = 0; i < mergeState.streaks.length; i++) {
+                    const s = mergeState.streaks[i];
+                    const p = (vt * s.speed + s.phase) % 1;
+                    const rOuter = maxR * (1 - p * p) * 0.96 + 10;
+                    const rInner = Math.max(6, rOuter - (isNarrow ? 34 : 58) * (0.4 + p * 0.8));
+                    const a0 = s.angle + p * 1.15;
+                    const a1 = a0 + 0.16;
+                    const x0 = cx + Math.cos(a0) * rOuter;
+                    const y0 = cy + Math.sin(a0) * rOuter * (isNarrow ? 0.72 : 0.62);
+                    const x1 = cx + Math.cos(a1) * rInner;
+                    const y1 = cy + Math.sin(a1) * rInner * (isNarrow ? 0.72 : 0.62);
+                    const alpha = Math.sin(p * Math.PI) * 0.46 * tunnelFade;
+                    ctx.strokeStyle = s.rose
+                        ? `rgba(248, 178, 206, ${alpha.toFixed(3)})`
+                        : `rgba(248, 214, 142, ${alpha.toFixed(3)})`;
+                    ctx.lineWidth = s.width;
+                    ctx.beginPath();
+                    ctx.moveTo(x0, y0);
+                    ctx.lineTo(x1, y1);
+                    ctx.stroke();
+                }
+            }
+
+            // 3. 真实记忆残影碎片（前两章关键词 + 缓存微缩图）沿对数螺旋坠入中心奇点
+            const fragFont = `${isNarrow ? 11 : 12.5}px "Noto Serif SC", serif`;
+            for (let i = 0; i < mergeState.fragments.length; i++) {
+                const f = mergeState.fragments[i];
+                const localT = (vt - f.delay) / f.dur;
+                if (localT < 0 || localT > 1) continue;
+
+                const ease = localT * localT * (2.2 - 1.2 * localT); // 柔和启动、末段加速吸入
+                const rNorm = Math.max(0, 1 - Math.pow(ease, 1.45));
+                const rad = maxR * f.startR * rNorm;
+                const ang = f.startAngle + f.spin * Math.pow(ease, 1.28);
+                const x = cx + Math.cos(ang) * rad;
+                const y = cy + Math.sin(ang) * rad * (isNarrow ? 0.74 : 0.62);
+                const scale = Math.max(0.12, 0.22 + 0.85 * rNorm);
+                const alpha = localT < 0.16 ? (localT / 0.16) : (localT > 0.82 ? (1 - localT) / 0.18 : 1);
+
+                // 碎片弧形拖尾
+                const tailAng = ang - f.spin * 0.12;
+                const tailRad = Math.min(maxR * 1.05, rad + (isNarrow ? 26 : 44));
+                const tx = cx + Math.cos(tailAng) * tailRad;
+                const ty = cy + Math.sin(tailAng) * tailRad * (isNarrow ? 0.74 : 0.62);
+                const tg = ctx.createLinearGradient(x, y, tx, ty);
+                const rgb = f.rose ? "250, 184, 212" : "250, 218, 148";
+                tg.addColorStop(0, `rgba(${rgb}, ${(alpha * 0.58).toFixed(3)})`);
+                tg.addColorStop(1, `rgba(${rgb}, 0)`);
+                ctx.strokeStyle = tg;
+                ctx.lineWidth = Math.max(0.8, 1.8 * scale);
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(tx, ty);
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.scale(scale, scale);
+                ctx.globalAlpha = Math.max(0, alpha * 0.92);
+
+                if (f.kind === "photo" && f.img && f.img.complete && f.img.naturalWidth > 0) {
+                    const pw = isNarrow ? 34 : 44;
+                    const ph = isNarrow ? 42 : 54;
+                    ctx.globalCompositeOperation = "source-over";
+                    ctx.rotate(ang * 0.18);
+                    drawRoundRectPath(ctx, -pw * 0.5, -ph * 0.5, pw, ph, 6);
+                    ctx.save();
+                    ctx.clip();
+                    ctx.drawImage(f.img, -pw * 0.5, -ph * 0.5, pw, ph);
+                    ctx.restore();
+                    ctx.strokeStyle = `rgba(${rgb}, 0.72)`;
+                    ctx.lineWidth = 1.2;
+                    drawRoundRectPath(ctx, -pw * 0.5, -ph * 0.5, pw, ph, 6);
+                    ctx.stroke();
+                } else if (f.kind === "text") {
+                    ctx.font = fragFont;
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    const tw = ctx.measureText(f.text).width;
+                    const pw = tw + 18;
+                    const ph = 24;
+                    ctx.fillStyle = f.rose ? "rgba(68, 26, 48, 0.52)" : "rgba(56, 38, 18, 0.52)";
+                    ctx.strokeStyle = `rgba(${rgb}, 0.58)`;
+                    ctx.lineWidth = 1;
+                    drawRoundRectPath(ctx, -pw * 0.5, -ph * 0.5, pw, ph, 12);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = f.rose ? "#ffe8f2" : "#fff1d2";
+                    ctx.fillText(f.text, 0, 0.5);
+                }
+                ctx.restore();
+            }
+
+            // 4. 奇点星核汇聚与双环轻绽（1.35s ~ 2.65s）
+            const coreIn = Math.max(0, Math.min(1, (vt - 0.5) / 1.15));
+            const coreOut = vt > 1.78 ? Math.max(0, 1 - (vt - 1.78) / 1.1) : 1;
+            const coreAmp = coreIn * coreOut;
+            if (coreAmp > 0.01) {
+                const rad = 22 + coreIn * (isNarrow ? 64 : 92);
+                const cg = ctx.createRadialGradient(cx, cy, 2, cx, cy, rad);
+                cg.addColorStop(0, `rgba(255, 248, 236, ${(0.55 * coreAmp).toFixed(3)})`);
+                cg.addColorStop(0.35, `rgba(252, 204, 186, ${(0.28 * coreAmp).toFixed(3)})`);
+                cg.addColorStop(1, "rgba(252, 204, 186, 0)");
+                ctx.fillStyle = cg;
+                ctx.beginPath();
+                ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            if (vt > 1.62 && vt < 2.85) {
+                for (let k = 0; k < 2; k++) {
+                    const rp = (vt - 1.62 - k * 0.14) / 0.95;
+                    if (rp <= 0 || rp >= 1) continue;
+                    const rr = 14 + Math.pow(rp, 0.72) * Math.min(w * 0.42, 260);
+                    const ra = (1 - rp) * 0.44;
+                    ctx.strokeStyle = k === 0
+                        ? `rgba(250, 188, 214, ${ra.toFixed(3)})`
+                        : `rgba(250, 222, 152, ${ra.toFixed(3)})`;
+                    ctx.lineWidth = 1.4 - rp * 0.6;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+            }
+
+            // 5. 1.92s 触发诗句逐字缓浮
+            if (vt >= 1.92 && !mergeState.revealed && mergeState.stage) {
+                mergeState.revealed = true;
+                mergeState.stage.classList.add("is-revealed");
+            }
+
+            // 6. 3.3s 后平滑过渡到静谧双星光轨态
+            if (vt >= 3.3) {
+                mergeState.phase = "settled";
+            }
+        }
+
+        // ===== 静谧常态：玫瑰金 × 香槟金双星光轨温柔交汇（演完后渐入，低算力） =====
+        const calmAlpha = mergeState.phase === "settled"
+            ? 1
+            : (mergeState.phase === "playing" ? Math.max(0, Math.min(1, (mergeState.vortexT - 2.15) / 1.15)) : 0.25);
+
+        if (calmAlpha > 0.01) {
+            ctx.globalAlpha = calmAlpha;
+
+            const gL = ctx.createLinearGradient(0, cy, cx, cy);
+            gL.addColorStop(0, "rgba(246, 164, 198, 0.02)");
+            gL.addColorStop(0.68, "rgba(248, 174, 206, 0.28)");
+            gL.addColorStop(1, "rgba(255, 232, 214, 0.50)");
+            ctx.strokeStyle = gL;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(0, cy + Math.sin(t * 0.85) * 18);
+            ctx.bezierCurveTo(w * 0.18, cy - 48, w * 0.34, cy + 38, cx, cy);
+            ctx.stroke();
+
+            const gR = ctx.createLinearGradient(w, cy, cx, cy);
+            gR.addColorStop(0, "rgba(244, 204, 126, 0.02)");
+            gR.addColorStop(0.68, "rgba(246, 208, 134, 0.28)");
+            gR.addColorStop(1, "rgba(255, 236, 210, 0.50)");
+            ctx.strokeStyle = gR;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(w, cy - Math.sin(t * 0.85) * 18);
+            ctx.bezierCurveTo(w * 0.82, cy + 48, w * 0.66, cy - 38, cx, cy);
+            ctx.stroke();
+
+            const coreRad = (isNarrow ? 64 : 88) + Math.sin(t * 2.0) * 10;
+            const core = ctx.createRadialGradient(cx, cy, 4, cx, cy, coreRad);
+            core.addColorStop(0, "rgba(255, 240, 222, 0.18)");
+            core.addColorStop(0.48, "rgba(248, 192, 186, 0.08)");
+            core.addColorStop(1, "rgba(248, 192, 186, 0)");
+            ctx.fillStyle = core;
+            ctx.beginPath();
+            ctx.arc(cx, cy, coreRad, 0, Math.PI * 2);
+            ctx.fill();
+
+            const cap = perfTier === "lite" ? 12 : (isNarrow ? 18 : mergeState.sparks.length);
+            for (let i = 0; i < cap; i++) {
+                const sp = mergeState.sparks[i];
+                if (!REDUCED) {
+                    sp.u += sp.speed * dt;
+                    if (sp.u > 1) sp.u -= 1;
+                }
+                const u = sp.u;
+                const x = sp.fromLeft ? (u * cx) : (w - u * cx);
+                const curveY = Math.sin(u * Math.PI * 1.5 + (sp.fromLeft ? 0 : Math.PI)) * (1 - u) * 30;
+                const y = cy + curveY + sp.spread * (1 - u * 0.75);
+                const alpha = Math.sin(u * Math.PI) * 0.64;
+                ctx.fillStyle = sp.fromLeft
+                    ? `rgba(255, 188, 214, ${Math.max(0, alpha).toFixed(3)})`
+                    : `rgba(255, 224, 154, ${Math.max(0, alpha).toFixed(3)})`;
+                ctx.beginPath();
+                ctx.arc(x, y, sp.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        ctx.restore();
+    }
+
     // ==================== 模块级故障隔离启动 & 视口按需唤醒 + 实时掉帧自适应 ====================
     function safeRun(name, fn) {
         try { return fn(); } catch (err) {
@@ -7818,9 +8938,11 @@
     }
 
     scheduleIdle(() => {
+        safeRun("herYear", setupHerYear);
+        safeRun("myYear", setupMyYear);
+        safeRun("mergeBridge", setupMergeBridge);
         safeRun("act1", setupAct1);
         safeRun("act2", setupAct2);
-        safeRun("birthdayBridge", setupBirthdayBridge);
         if (scrollCtrl && scrollCtrl.refresh) scrollCtrl.refresh();
     }, 35);
 
@@ -7855,11 +8977,13 @@
     }
 
     // 统一视口门控：默认全部休眠（含首屏下方的 3D 星环），仅当滚近视口 220px 内才唤醒，彻底消除首屏离屏计算
-    const visFlags = { orbit: false, bridge: false, triumph: false, map: false, sync: false, sky: false, christmas: false, clover: false };
+    const visFlags = { her: false, him: false, merge: false, orbit: false, triumph: false, map: false, sync: false, sky: false, christmas: false, clover: false };
     if ("IntersectionObserver" in window) {
         const stagePairs = [
+            ["her", document.getElementById("ybHerArcWrap")],
+            ["him", document.getElementById("ybHimStage")],
+            ["merge", document.getElementById("ybMergeStage")],
             ["orbit", document.getElementById("ybOrbitStage")],
-            ["bridge", document.getElementById("ybBridgeCard")],
             ["triumph", document.getElementById("ybTriumphTheater")],
             ["map", document.getElementById("ybMapWrap")],
             ["sync", document.getElementById("ybSyncTheater")],
@@ -7872,7 +8996,12 @@
                 const key = en.target.dataset.visKey;
                 if (key) {
                     visFlags[key] = en.isIntersecting;
-                    if (key === "sky" && en.isIntersecting && fwEngine) fwEngine.resize();
+                    if (en.isIntersecting) {
+                        if (key === "her" && herState.resize) herState.resize();
+                        if (key === "him" && himState.resize) himState.resize();
+                        if (key === "merge" && mergeState.resize) mergeState.resize();
+                        if (key === "sky" && fwEngine) fwEngine.resize();
+                    }
                 }
             });
         }, { rootMargin: "220px 0px", threshold: 0.01 });
@@ -7882,7 +9011,7 @@
             visIO.observe(el);
         });
     } else {
-        visFlags.orbit = visFlags.bridge = visFlags.triumph = visFlags.map = visFlags.sync = visFlags.sky = visFlags.christmas = visFlags.clover = true;
+        visFlags.her = visFlags.him = visFlags.merge = visFlags.orbit = visFlags.triumph = visFlags.map = visFlags.sync = visFlags.sky = visFlags.christmas = visFlags.clover = true;
     }
 
     let resizeTimer = null;
@@ -7949,8 +9078,10 @@
             cosmosEngine.render(dt);
         }
         if (atmoEngine) atmoEngine.render(dt);
+        if (visFlags.her) renderHerCanvas(dt);
+        if (visFlags.him) renderHimCanvas(dt);
+        if (visFlags.merge) renderMergeCanvas(dt);
         if (visFlags.orbit) updateOrbitGallery(dt);
-        if (visFlags.bridge) renderBridgeCanvas(dt);
         if (visFlags.triumph) renderTriumphCanvas(dt);
         if (visFlags.map) renderConstellationMap(dt);
         if (visFlags.sync) renderMindSyncCanvas(dt);

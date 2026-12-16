@@ -222,6 +222,7 @@ const SECTIONS = [
     { id: "milestones", title: "里程碑 milestones", render: renderMilestones },
     { id: "anniversary", title: "周年页 anniversary", render: renderAnniversary },
     { id: "yearbook", title: "年度总结 yearbook", render: renderYearbook },
+    { id: "trilogy", title: "三篇章 · 你/我/我们", render: renderTrilogy },
     { id: "secondHalf", title: "下半场星图与配图", render: renderSecondHalf },
     { id: "birthday", title: "生日页 birthday", render: renderBirthday }
 ];
@@ -684,6 +685,64 @@ function renderYearbook() {
         fieldText("封存结束（countdown.unlockAt，可留空）", y.countdown.unlockAt, (v) => { y.countdown.unlockAt = v; }) +
         '</div>' +
         fieldText("背景音乐路径（music，留空用主站音乐）", y.music, (v) => { y.music = v; }) +
+        '</div>';
+}
+
+function renderTrilogy() {
+    const y = state.CONFIG.yearbook = state.CONFIG.yearbook || {};
+    const her = y.herYear = (y.herYear && typeof y.herYear === "object") ? y.herYear : { stars: [] };
+    if (!Array.isArray(her.stars)) her.stars = [];
+    const my = y.myYear = (y.myYear && typeof y.myYear === "object") ? y.myYear : { pillars: [] };
+    if (!Array.isArray(my.pillars)) my.pillars = [];
+    const merge = y.mergeBridge = (y.mergeBridge && typeof y.mergeBridge === "object") ? y.mergeBridge : {};
+
+    return '<h2>三篇章叙事 · 你走过的这一年 / 我所经历的这一年 / 于是，成了我们的这一年</h2>' +
+        '<div class="desc">管理三篇章主线文案与配图。第一篇章的 8 颗成长星辰留空图片时会自动显示专属微光插画；点「选择图片 → 上传新图片」可随时替换成实拍照片。</div>' +
+        '<div class="card"><h3 class="card-title">第一篇章 · 《你走过的这一年》基础文案</h3>' +
+        '<div class="field-row">' +
+        fieldText("章节标题", her.title, (v) => { her.title = v; }) +
+        fieldText("英文副标（kicker）", her.kicker, (v) => { her.kicker = v; }) +
+        '</div>' +
+        fieldArea("导语（subtitle）", her.subtitle, (v) => { her.subtitle = v; }, 2) +
+        fieldArea("本篇结尾加冕寄语（crownQuote）", her.crownQuote, (v) => { her.crownQuote = v; }, 2) +
+        fieldText("结尾落款（crownSign）", her.crownSign, (v) => { her.crownSign = v; }) +
+        '</div>' +
+        '<div class="card"><h3 class="card-title">第一篇章 · 她的 8 颗成长星辰（支持增删与调序）</h3>' +
+        renderList(null, her.stars, (st) => {
+            return '<div class="field-row">' +
+                fieldText("月份（如 06 月）", st.month, (v) => { st.month = v; }) +
+                fieldText("星辰标签（如 搬进自己的小窝）", st.tag, (v) => { st.tag = v; }) +
+                fieldText("图标 emoji", st.icon, (v) => { st.icon = v; }) +
+                '</div>' +
+                fieldText("主标题（title）", st.title, (v) => { st.title = v; }) +
+                fieldArea("她的这一步（story）", st.story, (v) => { st.story = v; }, 3) +
+                fieldArea("我站在一旁看见的你（myEye）", st.myEye, (v) => { st.myEye = v; }, 2) +
+                fieldImage("配图（留空则显示专属微光艺术插画）", st.img || "", (v) => { st.img = v; });
+        }, () => ({ id: "star_" + Date.now(), month: "", tag: "", icon: "✨", art: "shine", title: "", story: "", myEye: "", img: "" }), "新增一颗成长星辰") +
+        '</div>' +
+        '<div class="card"><h3 class="card-title">第二篇章 · 《我所经历的这一年》（陪伴者视角）</h3>' +
+        '<div class="field-row">' +
+        fieldText("章节标题", my.title, (v) => { my.title = v; }) +
+        fieldText("英文副标（kicker）", my.kicker, (v) => { my.kicker = v; }) +
+        '</div>' +
+        fieldArea("导语（subtitle）", my.subtitle, (v) => { my.subtitle = v; }, 2) +
+        fieldText("锚点誓言（anchorPromise）", my.anchorPromise, (v) => { my.anchorPromise = v; }) +
+        renderList(null, my.pillars, (p) => {
+            return '<div class="field-row">' +
+                fieldText("眉批微字（whisper，如 初春 · 关于偏爱）", p.whisper || p.tag || "", (v) => { p.whisper = v; }) +
+                fieldText("散文小标题（title）", p.title, (v) => { p.title = v; }) +
+                '</div>' +
+                fieldArea("独白正文（text）", p.text, (v) => { p.text = v; }, 3) +
+                fieldText("暖金微光点亮句（highlight，从正文中摘半句，选填）", p.highlight || "", (v) => { p.highlight = v; });
+        }, () => ({ whisper: "", title: "", text: "", highlight: "" }), "新增一段独白") +
+        '</div>' +
+        '<div class="card"><h3 class="card-title">第三篇章 · 《以上种种，汇聚成了我们这一年》时空汇聚转场</h3>' +
+        '<div class="field-row">' +
+        fieldText("左侧光轨标签（你）", merge.leftTag, (v) => { merge.leftTag = v; }) +
+        fieldText("右侧光轨标签（我）", merge.rightTag, (v) => { merge.rightTag = v; }) +
+        '</div>' +
+        fieldText("合流大标题（title）", merge.title, (v) => { merge.title = v; }) +
+        fieldArea("合流导语（subtitle）", merge.subtitle, (v) => { merge.subtitle = v; }, 2) +
         '</div>';
 }
 
