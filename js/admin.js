@@ -222,6 +222,7 @@ const SECTIONS = [
     { id: "milestones", title: "里程碑 milestones", render: renderMilestones },
     { id: "anniversary", title: "周年页 anniversary", render: renderAnniversary },
     { id: "yearbook", title: "年度总结 yearbook", render: renderYearbook },
+    { id: "secondHalf", title: "下半场星图与配图", render: renderSecondHalf },
     { id: "birthday", title: "生日页 birthday", render: renderBirthday }
 ];
 
@@ -382,8 +383,8 @@ function renderStory() {
 
 function renderFootprints() {
     const items = state.CONFIG.footprints;
-    return '<h2>足迹地图 footprints</h2>' +
-        '<div class="desc">地图上的回忆地标，按时间顺序排列。经纬度可在地图网站上右键复制。</div>' +
+    return '<h2>足迹地图 footprints（上半场 · 02–05 月）</h2>' +
+        '<div class="desc">地图上的上半场回忆地标，按时间顺序排列。经纬度可在地图网站上右键复制。<br>👉 <b>2026 下半场时空星图（苏州平江路、临港七夕、东方明珠生日、莫干山露营、两家人的祝福）</b>请在左侧菜单 <b>「下半场星图与配图」</b> 里配置照片和文案。</div>' +
         renderList(null, items, (item) => {
             if (!Array.isArray(item.photos)) item.photos = item.photos ? [item.photos] : [];
             return fieldText("城市 · 地点（city）", item.city, (v) => { item.city = v; }) +
@@ -683,6 +684,64 @@ function renderYearbook() {
         fieldText("封存结束（countdown.unlockAt，可留空）", y.countdown.unlockAt, (v) => { y.countdown.unlockAt = v; }) +
         '</div>' +
         fieldText("背景音乐路径（music，留空用主站音乐）", y.music, (v) => { y.music = v; }) +
+        '</div>';
+}
+
+function renderSecondHalf() {
+    const y = state.CONFIG.yearbook = state.CONFIG.yearbook || {};
+    if (!Array.isArray(y.secondHalfAtlas)) y.secondHalfAtlas = [];
+    y.specialFeatures = (y.specialFeatures && typeof y.specialFeatures === "object") ? y.specialFeatures : {};
+    y.specialFeatures.qixi = y.specialFeatures.qixi || {};
+    if (!Array.isArray(y.specialFeatures.qixi.photos)) y.specialFeatures.qixi.photos = [];
+    y.specialFeatures.blessing = y.specialFeatures.blessing || {};
+    if (!Array.isArray(y.specialFeatures.blessing.photos)) y.specialFeatures.blessing.photos = [];
+    y.triumphPhotos = (y.triumphPhotos && typeof y.triumphPhotos === "object") ? y.triumphPhotos : { storm: "", grind: "", temple: "", dawn: "" };
+
+    const featureBadges = {
+        qixi: "★ 关联独立专题 I · 临港七夕",
+        birthday: "★ 关联独立专题 II · 尼泊尔手账本",
+        blessing: "★ 关联独立专题 III · 两家人的祝福"
+    };
+
+    const atlasCards = y.secondHalfAtlas.map((stop, idx) => {
+        if (!Array.isArray(stop.photos)) stop.photos = stop.photos ? [stop.photos] : [];
+        const badge = stop.featureKey && featureBadges[stop.featureKey] ? ('<i>' + esc(featureBadges[stop.featureKey]) + '</i>') : ('<i>第 ' + (idx + 1) + ' 站</i>');
+        return '<div class="card">' +
+            '<div class="card-head">' +
+            '<span class="card-title">' + esc((stop.icon || "✦") + " " + (stop.shortDate || "") + " · " + (stop.city || stop.shortName || ("第 " + (idx + 1) + " 站"))) + '</span>' +
+            '<span class="card-ops">' + badge + '</span>' +
+            '</div>' +
+            fieldImageList("实拍照片（第 1 张为地图右侧封面大图；传多张后点击大图可在灯箱全部滑看）", stop.photos, 0, (arr) => { stop.photos = arr; }) +
+            '<div class="field-row">' +
+            fieldText("日期（date）", stop.date, (v) => { stop.date = v; }) +
+            fieldText("地点标题（city）", stop.city, (v) => { stop.city = v; }) +
+            '</div>' +
+            fieldText("副标题（tagline）", stop.tagline, (v) => { stop.tagline = v; }) +
+            fieldArea("故事简介（note）", stop.note, (v) => { stop.note = v; }, 3) +
+            '</div>';
+    }).join("");
+
+    const triumphStages = [
+        { key: "storm", label: "第 1 幕 · 动荡时刻（storm）" },
+        { key: "grind", label: "第 2 幕 · 深夜并肩（grind）" },
+        { key: "temple", label: "第 3 幕 · 龙华寺祈愿（temple）" },
+        { key: "dawn", label: "第 4 幕 · 新舞台启程（dawn）" }
+    ];
+    const triumphFields = triumphStages.map((s) =>
+        fieldImage(s.label, y.triumphPhotos[s.key] || "", (v) => { y.triumphPhotos[s.key] = v; })
+    ).join("");
+
+    return '<h2>下半场星图与配图（2026 下半场首映）</h2>' +
+        '<div class="desc">配置 <b>第三幕 · 下半场时空星图（07–10 月 5 站）</b> 的实拍写真、专题馆照片与逆袭篇章配图。点击「+ 添加图片 → 上传新图片」可直接从电脑上传照片；填好后点右上角 <b>保存</b>，前台就会自动替换原先的预留插画位。</div>' +
+        (atlasCards || '<div class="card"><div class="desc">当前配置里没有 secondHalfAtlas 站点数据。</div></div>') +
+        '<div class="card"><h3 class="card-title">独立专题馆额外配图（选填）</h3>' +
+        '<div class="desc">如果这里留空，专题馆 I（临港七夕）和专题馆 III（两家人的祝福）会自动复用上面对应星图站点里的照片；如果你想在专题页里放更多不同的照片，可以在下面单独配置。</div>' +
+        fieldImageList("专题馆 I · 临港第一个七夕画廊（qixi.photos）", y.specialFeatures.qixi.photos, 0, (arr) => { y.specialFeatures.qixi.photos = arr; }) +
+        fieldImageList("专题馆 III · 两家人的祝福画廊（blessing.photos）", y.specialFeatures.blessing.photos, 0, (arr) => { y.specialFeatures.blessing.photos = arr; }) +
+        '</div>' +
+        '<div class="card"><h3 class="card-title">第二幕下半场 · 职场并肩逆袭四幕配图（选填）</h3>' +
+        '<div class="desc">留空时显示内置艺术画面，填入照片后自动替换为实拍图。</div>' +
+        triumphFields +
         '</div>';
 }
 

@@ -506,21 +506,22 @@ const CONFIG = {
     },
     {
       "date": "2026-07-19",
-      "title": "和你第一次去漫展",
-      "desc": "和你的第一个生日",
+      "title": "我们的第一次漫展！",
+      "desc": "我们一起看了大大机器人！",
       "img": [
-        "images/11392ceb452849a39f78664b39617d79.jpg",
-        "images/8c7044f4ac8bd3cb8509d840ab0f0924.jpg",
-        "images/919c9bd2ab158db433f283526bc13856.jpg"
+        "images/8c255254d10e461018601b42aec0b4b4.jpg",
+        "images/29fe20acdaa91973ef096eb5ad7a1eae.jpg",
+        "images/e12a7a4ac976b06eb87f078cc972665a.jpg",
+        "images/45febd3d254d735586e5f37c13660728.jpg"
       ],
       "theme": "summer",
       "draft": false,
-      "featured": true
+      "featured": false
     },
     {
       "date": "2026-07-20",
       "title": "你的 23 岁生日",
-      "desc": "TODO：生日那天我们做了什么、蛋糕是什么味道、她许了什么愿望。</br>这条也可以留到 7 月 20 日当天再补。",
+      "desc": "蕊蕊真棒！苏州真棒",
       "img": [
         "images/08bbc4c35261c116602569ac309a4072.jpg",
         "images/11392ceb452849a39f78664b39617d79.jpg",
@@ -532,25 +533,33 @@ const CONFIG = {
     },
     {
       "date": "2026-08-19",
-      "title": "（待补）七夕",
-      "desc": "TODO：这一天有没有见面？送了什么？说了什么？",
-      "img": "",
-      "theme": "autumn",
-      "draft": true
+      "title": "我们的第一个七夕！",
+      "desc": "拍照还是得找女服务员！",
+      "img": [
+        "images/fa99a23306ab535bfe7a1c968ba10c43.jpg",
+        "images/2ee5ff83d086cf5e9f4710b40a29bdcb.jpg",
+        "images/8f809a0b9cbdb2573fdb6a79dc082730.jpg"
+      ],
+      "theme": "summer",
+      "draft": false
     },
     {
-      "date": "2026-10-01",
-      "title": "（待补）秋天的一次远行",
-      "desc": "TODO：国庆假期去了哪里，路上有没有吵一架又和好。",
-      "img": "",
+      "date": "2026-10-16",
+      "title": "秋天去哪玩",
+      "desc": "苏州/剧本杀，和你在一起哪里都好玩！",
+      "img": [
+        "images/09052d82a52cdb9c0f5b8afde3b50dbc.jpg",
+        "images/16b81d7373c0d8b85e1457f3855fb2f0.jpg",
+        "images/92b1452672857cddc66dc4b26b6be39e.jpg"
+      ],
       "theme": "autumn",
-      "draft": true
+      "draft": false
     },
     {
-      "date": "2027-01-01",
+      "date": "2026-12-01",
       "title": "（待补）第一次一起跨年",
       "desc": "TODO：跨年的那一秒你们在哪里，说了什么。",
-      "img": "",
+      "img": "images/zoo3.jpg",
       "theme": "winter",
       "draft": true
     },

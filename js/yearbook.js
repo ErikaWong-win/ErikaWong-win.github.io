@@ -243,6 +243,14 @@
         YEAR_STORIES.forEach((s) => imagesOf(s).forEach(addImg));
         (CFG.heartbeatMoments || []).forEach((m) => addImg(m && m.img));
         FOOTPRINTS.forEach((f) => (f.photos || []).forEach(addImg));
+        (SETTINGS.secondHalfAtlas || []).forEach((f) => (f && f.photos || []).forEach(addImg));
+        if (SETTINGS.specialFeatures) {
+            (SETTINGS.specialFeatures.qixi && SETTINGS.specialFeatures.qixi.photos || []).forEach(addImg);
+            (SETTINGS.specialFeatures.blessing && SETTINGS.specialFeatures.blessing.photos || []).forEach(addImg);
+        }
+        if (SETTINGS.triumphPhotos && typeof SETTINGS.triumphPhotos === "object") {
+            Object.values(SETTINGS.triumphPhotos).forEach(addImg);
+        }
         (CFG.photos || []).forEach((p) => addImg(p && (p.src || p)));
 
         const texts = [];
@@ -1639,7 +1647,7 @@
                     applySmartImage(img, f.photos[0], { noSize: true, lazy: true });
                 }
                 if (artEl) artEl.hidden = true;
-                if (photoBtn) photoBtn.dataset.cursor = "放大";
+                if (photoBtn) photoBtn.dataset.cursor = f.photos.length > 1 ? `共 ${f.photos.length} 张 · 放大` : "放大";
             } else {
                 const poster = MAP_ART_POSTERS[f.kind] || MAP_ART_POSTERS.suzhou;
                 if (img) img.hidden = true;
@@ -1656,7 +1664,9 @@
             }
 
             const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-            set("ybInspectorIndex", `${pad(mapState.active + 1)} / ${pad(stops.length)}`);
+            set("ybInspectorIndex", hasPhoto && f.photos.length > 1
+                ? `${pad(mapState.active + 1)} / ${pad(stops.length)} · ${f.photos.length} 张`
+                : `${pad(mapState.active + 1)} / ${pad(stops.length)}`);
             set("ybInspectorDate", f.date || String(YEAR));
             set("ybInspectorCity", `${f.icon || "✦"} ${f.city || f.shortName}`);
             const tagEl = document.getElementById("ybInspectorTagline");
@@ -1749,17 +1759,25 @@
                     openSpecialFeature(cur.featureKey);
                     return;
                 }
-                const withPhotos = mapState.stops.filter((s) => s.photos && s.photos.length);
-                if (!withPhotos.length) {
-                    showToast("📷 在 js/config.js 填入这一站的照片路径，点开即可放大高清浏览！");
+                const payload = [];
+                let startIdx = 0;
+                mapState.stops.forEach((f) => {
+                    if (!f.photos || !f.photos.length) return;
+                    if (f === cur) startIdx = payload.length;
+                    f.photos.forEach((src, pi) => {
+                        payload.push({
+                            src,
+                            date: f.date || String(YEAR),
+                            title: f.photos.length > 1
+                                ? `${f.city || f.shortName}（${pi + 1}/${f.photos.length}）`
+                                : (f.city || f.shortName)
+                        });
+                    });
+                });
+                if (!payload.length) {
+                    showToast("📷 在配置后台「下半场星图与配图」添加这一站的照片，点开即可高清浏览！");
                     return;
                 }
-                const payload = withPhotos.map((f) => ({
-                    src: f.photos[0],
-                    date: f.date || String(YEAR),
-                    title: f.city || f.shortName
-                }));
-                const startIdx = Math.max(0, withPhotos.indexOf(cur));
                 openLightbox(payload, startIdx);
             });
         }
@@ -5935,7 +5953,10 @@
                 "2026 年 8 月 19 日，我们在临港度过了人生里的第一个七夕。",
                 "海风温柔，星河清澈，属于我们的第一座鹊桥在这一晚轻轻亮起。"
             ];
-            const photos = Array.isArray(c.photos) ? c.photos.filter(Boolean) : [];
+            const atlasFallback = (SETTINGS.secondHalfAtlas || []).find((s) => s && s.featureKey === "qixi");
+            const photos = (Array.isArray(c.photos) && c.photos.filter(Boolean).length)
+                ? c.photos.filter(Boolean)
+                : ((atlasFallback && Array.isArray(atlasFallback.photos)) ? atlasFallback.photos.filter(Boolean) : []);
             body.innerHTML = `
                 <div class="yb-fp-hero">
                     <p class="yb-kicker">${esc(c.kicker || "SPECIAL PAVILION I · 2026.08.19 · LINGANG")}</p>
@@ -6617,7 +6638,10 @@
                 "2026 年 10 月 24 日，你的父亲来上海看望你，并郑重交代我要好好照顾你、衷心祝愿我们幸福。"
             ];
             const homeCards = Array.isArray(c.homeCards) ? c.homeCards : [];
-            const photos = Array.isArray(c.photos) ? c.photos.filter(Boolean) : [];
+            const atlasFallback = (SETTINGS.secondHalfAtlas || []).find((s) => s && s.featureKey === "blessing");
+            const photos = (Array.isArray(c.photos) && c.photos.filter(Boolean).length)
+                ? c.photos.filter(Boolean)
+                : ((atlasFallback && Array.isArray(atlasFallback.photos)) ? atlasFallback.photos.filter(Boolean) : []);
             body.innerHTML = `
                 <div class="yb-fp-hero">
                     <p class="yb-kicker">${esc(c.kicker || "SPECIAL PAVILION III · 2026 AUTUMN · SHANGHAI")}</p>
