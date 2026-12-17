@@ -234,7 +234,8 @@ function renderBasics() {
     return '<h2>基础信息</h2>' +
         '<div class="desc">站点主题、在一起的开始日期、背景音乐路径和 GitHub 仓库信息。</div>' +
         '<div class="card">' +
-        fieldSelect("站点主题（siteTheme）", c.siteTheme || "yearbook", [
+        fieldSelect("站点主题（siteTheme）", c.siteTheme || "journal", [
+            { value: "journal", label: "2026 印象手账本（3D 拟物翻页 · 主入口）" },
             { value: "yearbook", label: "2026 年度放映「星尘与四季」" },
             { value: "album", label: "私人手作相册" },
             { value: "anniversary", label: "周年纪念版「第一年」" },

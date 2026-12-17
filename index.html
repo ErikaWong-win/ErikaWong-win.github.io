@@ -11,14 +11,24 @@
             const params = new URLSearchParams(location.search);
             const requested = params.get("theme");
             const legacy = ["anniversary", "birthday"];
-            const allowed = ["yearbook", "album", ...legacy];
-            const theme = allowed.includes(requested) ? requested : (CONFIG.siteTheme || "yearbook");
+            const allowed = ["journal", "yearbook", "album", ...legacy];
+            const theme = allowed.includes(requested) ? requested : (CONFIG.siteTheme || "journal");
             const oldPreview = !requested && ["cinema", "celebrate", "d"].some(key => params.has(key));
             if (legacy.includes(theme) || oldPreview) {
                 document.documentElement.style.visibility = "hidden";
                 const target = new URL("celebration.html", location.href);
                 target.search = location.search;
                 target.searchParams.set("theme", legacy.includes(theme) ? theme : "anniversary");
+                target.hash = location.hash;
+                location.replace(target.href);
+                return;
+            }
+            if (theme === "journal") {
+                document.documentElement.style.background = "#141016";
+                document.documentElement.style.visibility = "hidden";
+                const target = new URL("journal.html", location.href);
+                target.search = location.search;
+                target.searchParams.delete("theme");
                 target.hash = location.hash;
                 location.replace(target.href);
                 return;

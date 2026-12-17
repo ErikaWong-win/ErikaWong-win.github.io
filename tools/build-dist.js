@@ -25,6 +25,7 @@ const MAX_SINGLE_FILE_BYTES = 25 * 1024 * 1024; // 25 MiB（EdgeOne Pages / Clou
 // 根目录直接发布的文件
 const ROOT_FILES = [
     "index.html",
+    "journal.html",
     "yearbook.html",
     "celebration.html",
     "CNAME"
@@ -102,8 +103,10 @@ function copyUnmappedReferencedImages(albumMap) {
     const scanFiles = [
         "js/config.js",
         "index.html",
+        "journal.html",
         "yearbook.html",
         "celebration.html",
+        "js/journal.js",
         "js/yearbook.js",
         "js/script.js",
         "js/album.js",

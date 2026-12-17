@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#efe0c9">
+    <meta name="description" content="致蕊蕊，把我们的 2026，一页一页画给你看。">
+    <title>致蕊蕊 · 我们的 2026 手账</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23fff1cd'/%3E%3Cpath d='M16 26C1 15 4 7 10 7Q14 7 16 12Q18 7 22 7C28 7 31 15 16 26' fill='%23a35140'/%3E%3C/svg%3E">
+    <link rel="preload" as="image" href="images/journal/cover.webp">
+    <link rel="preload" as="image" href="images/journal/desk.webp">
+    <link rel="preload" href="fonts/journal-pen.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/journal-hand.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/journal.css">
+    <script src="js/config.js" defer></script>
+    <script src="js/album-photos.js" defer></script>
+    <script src="js/journal.js" defer></script>
+</head>
+<body data-state="closed" data-spread="0" data-theme="pastel">
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <symbol id="pressed-flower" viewBox="0 0 67 104">
+            <g stroke="#86702d" fill="none" stroke-width="1.5" stroke-linecap="round">
+                <path d="M11 99Q20 63 47 24M26 60Q32 45 21 30M17 80Q28 61 51 58M36 43L51 39"/>
+                <path fill="#9a913f" d="M30 54Q16 47 19 32Q27 36 30 54M31 64Q43 51 58 54Q53 62 31 64M18 77Q6 66 10 56Q19 60 18 77"/>
+            </g>
+            <g fill="#edb63e" stroke="#b47a1d" stroke-width=".7">
+                <path d="M43 25 Q27 19 30 14T43 19Q36 2 44 4T47 20Q52 2 59 10T51 22Q67 17 65 23T51 26Q61 36 56 37T47 29Q46 43 39 38T42 28Q25 33 26 26T43 25"/>
+                <circle cx="20" cy="29" r="5"/><circle cx="18" cy="24" r="4"/><circle cx="23" cy="23" r="3"/><circle cx="53" cy="40" r="4"/>
+            </g>
+            <circle fill="#8e4f19" cx="46" cy="24" r="6"/><path fill="#d38821" d="M42 22q3-7 8-1l-2 4-4-1z"/>
+        </symbol>
+        <symbol id="map-home" viewBox="0 0 48 42">
+            <g stroke="#905031" stroke-linejoin="round">
+                <path fill="#ffe4af" d="M6 39V19L21 5 40 20v19z"/><path fill="#bd5035" d="M2 22L21 2l8 6V4h6v10l10 9-5 2L21 8 6 26z"/>
+                <path fill="#a8673b" d="M16 39V26q4-4 8 0v13z"/><path fill="#92cfd3" d="M28 25h7v7h-7z"/>
+            </g>
+        </symbol>
+        <symbol id="map-fish" viewBox="0 0 54 30">
+            <path fill="#a8dfda" stroke="#276985" stroke-width="1.6" d="M4 12Q17 -3 39 14L51 7Q47 14 51 24L39 18Q18 33 4 12Z"/>
+            <path fill="#f4cc84" stroke="#276985" d="M21 12l9 5-11 3zM19 6q7-10 15 3z"/><circle cx="12" cy="13" r="2" fill="#30526c"/>
+        </symbol>
+        <symbol id="window-rose" viewBox="0 0 44 80">
+            <path fill="#637345" stroke="#b7a264" d="M19 76Q30 51 20 32Q29 55 8 47Q11 60 23 58Q23 63 20 67Q41 60 38 48Q24 54 19 76"/>
+            <g fill="#a53846" stroke="#ffccaa" stroke-width="1.2"><path d="M22 41C7 40-1 15 10 14Q11 2 23 8Q36 3 37 18C43 30 30 41 22 41Z"/><path d="M12 15Q7 21 25 32Q21 19 34 13Q16 6 17 19Q26 29 28 16Q17 15 25 20M8 25Q23 23 25 40M35 23Q25 27 25 38"/></g>
+        </symbol>
+        <symbol id="book" viewBox="0 0 24 24">
+            <path d="M12 6Q7 2.5 2 4.8v14Q7 16.7 12 20q5-3.3 10-1.2v-14Q17 2.5 12 6v14M5 8q2.1-.55 4.2.6M5 11.5q2.1-.55 4.2.6M19 8q-2.1-.55-4.2.6M19 11.5q-2.1-.55-4.2.6"/>
+        </symbol>
+        <symbol id="heart" viewBox="0 0 32 28">
+            <path d="M16 26C11 21 0 13 2 6 4-1 12 2 15 9 18 3 25-2 29 3 34 10 22 21 16 26Z"/>
+        </symbol>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    </svg>
+    <div class="im-table-backdrop" aria-hidden="true"></div>
+    <header class="im-topbar">
+        <button class="tool close-book" id="imCloseBookBtn" title="合上手账 (Esc)">
+            <svg aria-hidden="true"><use href="#book"/></svg>合上手账
+        </button>
+        <div class="tools">
+            <button class="tool" id="imMusicBtn" aria-label="背景音乐" aria-pressed="false" title="播放或暂停音乐">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.4V5.8L20 3v11.6M9 9.4l11-2.8"/><g fill="currentColor" stroke-width="1"><ellipse cx="6" cy="18" rx="3" ry="2.45" transform="rotate(-19 6 18)"/><ellipse cx="17" cy="15" rx="3" ry="2.45" transform="rotate(-19 17 15)"/></g></svg>
+                <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            </button>
+            <button class="tool" id="imTocBtn" aria-expanded="false" aria-controls="imTocDrawer" aria-label="手账目录" title="手账目录">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6h12m-12 6h12m-12 6h12"/><path d="M3.5 6h.1m-.1 6h.1m-.1 6h.1" stroke-width="2.8"/></svg>
+            </button>
+            <button class="tool" id="fullScreen" title="全屏阅读" aria-label="全屏阅读" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4H4v4.5m11.5-4.5H20v4.5M4 15.5V20h4.5m11.5-4.5V20h-4.5"/></svg>
+            </button>
+        </div>
+    </header>
+    <audio id="imAudio" loop preload="none" playsinline></audio>
+    <audio id="imXmasAudio" loop preload="none" playsinline></audio>
+    <main class="im-stage" aria-label="致蕊蕊的手绘本">
+        <div class="im-book-scene" id="imBookScene">
+            <div class="volume" id="volume">
+                <div class="block right-block" aria-hidden="true">
+                    <div class="board"></div>
+                    <div class="edge foot"></div>
+                    <div class="edge fore"></div>
+                    <div class="edge head"></div>
+                    <div class="ribbon"></div>
+                </div>
+                <div class="block left-block" aria-hidden="true">
+                    <div class="board"></div>
+                    <div class="edge foot"></div>
+                    <div class="edge fore"></div>
+                </div>
+                <div class="im-open-book" id="imOpenBook" aria-hidden="true" inert>
+                    <article class="im-spread-body" id="imSpreadBody"></article>
+                    <button class="corner back" id="imDogearPrev" title="上一页" aria-label="翻回上一页"></button>
+                    <button class="corner" id="imDogearNext" title="下一页" aria-label="翻往下一页"></button>
+                </div>
+                <div id="imPageTurner" aria-hidden="true" inert></div>
+                <div class="sunlight"></div>
+                <div class="flyleaf first" aria-hidden="true"><div class="leaf-back"></div></div>
+                <div class="flyleaf last" aria-hidden="true"><div class="leaf-back"></div></div>
+                <div class="im-closed-rig" id="imClosedRig" role="button" tabindex="0" aria-label="翻开手账，致蕊蕊，我们的 2026">
+                    <div class="spine" aria-hidden="true"></div>
+                    <div class="cover-side" aria-hidden="true"></div>
+                    <div class="cover-foot" aria-hidden="true"></div>
+                    <div class="cover-lining"></div>
+                    <div class="cover">
+                        <div class="binding" aria-hidden="true"></div>
+                        <div class="inscription">
+                            <h1>致蕊蕊</h1>
+                            <span class="ornament"><svg aria-hidden="true"><use href="#heart"/></svg></span>
+                            <span class="year">Our 2026</span>
+                        </div>
+                        <div class="fastening" aria-hidden="true">
+                            <div class="flap"></div>
+                            <div class="string">
+                                <div class="loop"></div>
+                                <div class="cord"></div>
+                                <div class="cord second"></div>
+                                <div class="tail"><span></span></div>
+                            </div>
+                            <div class="wood"><i></i><i></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button id="openHint" aria-label="轻触翻开手账">
+            <span class="flourish"></span>
+            <svg aria-hidden="true"><use href="#book"/></svg>
+            <span>轻触翻开手账</span>
+            <span class="flourish"></span>
+        </button>
+    </main>
+    <canvas id="imAmbientCanvas" aria-hidden="true"></canvas>
+    <footer class="im-bottombar" aria-label="翻页控制">
+        <button class="tool prev" id="imPrevBtn" aria-label="上一页" title="上一页 (←)"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <button id="imProgressBtn" title="手账目录" aria-live="polite"><span id="imBottomTitle"></span><span id="imBottomNum"></span></button>
+        <button class="tool" id="imNextBtn" aria-label="下一页" title="下一页 (→)"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <button class="tool" id="imAutoBtn" aria-pressed="false" aria-label="自动翻阅" title="自动翻阅">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 4 12 8-12 8z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14m8-14v14" stroke-width="3"/></svg>
+        </button>
+    </footer>
+
+    <!-- 手账水彩目录抽屉 -->
+    <aside class="im-toc-backdrop" id="imTocBackdrop" aria-hidden="true">
+        <div class="im-toc-drawer" id="imTocDrawer" role="dialog" aria-modal="true" aria-label="手账目录">
+            <div class="im-toc-head">
+                <div>
+                    <span class="im-toc-en">目录</span>
+                    <h2>致蕊蕊 · 2026 印象手账</h2>
+                </div>
+                <button type="button" class="im-close-btn" id="imTocClose" aria-label="关闭目录">×</button>
+            </div>
+            <p class="journal-stats" id="journalStats"></p>
+            <div class="im-toc-list" id="imTocList"></div>
+            <div class="im-toc-foot">
+                <a href="yearbook.html" class="im-toc-ext">2026 星空放映厅</a>
+                <a href="celebration.html?theme=birthday" class="im-toc-ext">回看 23 岁生日网页</a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 书中书 & 三大藏珍全屏立体弹层（完整 9 页印象派动态尼泊尔手账 + 临港七夕 + 两家人的祝福） -->
+    <div class="im-modal-backdrop" id="imPavilionModal" aria-hidden="true">
+        <div class="im-pavilion-shell" role="dialog" aria-modal="true" aria-label="手账藏珍画卷">
+            <header class="im-pavilion-head">
+                <div>
+                    <span class="im-pavilion-en" id="imPavilionBadge">09.01 · 你的尼泊尔手账</span>
+                    <h3 class="im-pavilion-title" id="imPavilionTitle">尼泊尔押花手工手账本</h3>
+                </div>
+                <button type="button" class="im-close-btn" id="imPavilionClose" aria-label="合上藏珍画卷">× 合上画卷</button>
+            </header>
+            <div class="im-pavilion-body" id="imPavilionBody"></div>
+        </div>
+    </div>
+
+    <!-- 高清照片灯箱 -->
+    <div class="im-lightbox" id="imLightbox" aria-hidden="true" role="dialog" aria-label="高清照片阅览">
+        <button type="button" class="im-lb-close" id="imLbClose" aria-label="关闭大图">×</button>
+        <button type="button" class="im-lb-arrow im-lb-prev" id="imLbPrev" aria-label="上一张">‹</button>
+        <figure class="im-lb-figure">
+            <img id="imLbImg" alt="回忆照片">
+            <figcaption id="imLbCap"></figcaption>
+        </figure>
+        <button type="button" class="im-lb-arrow im-lb-next" id="imLbNext" aria-label="下一张">›</button>
+    </div>
+
+    <!-- 温情轻提示 Toast -->
+    <div class="im-toast" id="imToast" role="status" aria-live="polite"></div>
+
+</body>
+</html>

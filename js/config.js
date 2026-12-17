@@ -153,7 +153,7 @@ const THEMES = {
 };
 
 const CONFIG = {
-  "siteTheme": "yearbook",
+  "siteTheme": "journal",
   "album": {
     "year": 2026,
     "title": "蕊蕊，和你一起的",
