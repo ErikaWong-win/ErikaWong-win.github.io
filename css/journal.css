@@ -652,87 +652,78 @@ body:not([data-state="closed"]) #openHint { visibility: hidden; opacity: 0; poin
     transition: all 0.22s ease;
 }
 
-/* Spread 04 · 清新淡雅印象派油画时空漩涡全景拉页 */
+/* Spread 04 · 画纸、颜料、干墨、湿墨，画笔可以越过书页边缘。 */
 .im-merge-gatefold {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    display: grid;
-    place-items: center;
-    padding: 28px;
-    text-align: center;
-    overflow: hidden;
-    background:
-        radial-gradient(ellipse 74% 68% at 50% 50%, rgba(255, 252, 245, 0.96) 0%, rgba(248, 232, 238, 0.88) 46%, rgba(230, 224, 242, 0.84) 100%);
+    position:relative;
+    container-type:size;
+    width:100%;height:100%;
+    overflow:hidden;
+    background:linear-gradient(#fff5dc15,#f8e6c807),url(../images/journal/garden.webp) left bottom /201% 202%;
 }
-
-.im-merge-inner {
-    position: relative;
-    z-index: 3;
-    max-width: 760px;
+.im-merge-gatefold > canvas, .garden-light, .garden-skip {
+    position:absolute; inset:0; width:100%; height:100%;
 }
-
-.im-merge-poles,
-.im-merge-kicker {
-    opacity: 0;
-    transform: translateY(10px);
-    transition: opacity 0.85s ease, transform 0.85s var(--ease-book);
+.garden-light {
+    opacity:0;
+    background:radial-gradient(ellipse 63% 57% at 50% 49%,#fff9ed 7%,#fff8e7f7 33%,#fff5e3d6 55%,#fff2db47 81%,transparent);
 }
-
-.im-merge-gatefold.is-revealed .im-merge-poles,
-.im-merge-gatefold.is-revealed .im-merge-kicker {
-    opacity: 1;
-    transform: none;
+.im-merge-gatefold[data-scene="paper"] .garden-paper { background:#fcf3de; }
+.garden-skip:focus-visible { outline-offset:-5px; }
+.garden-skip span {
+    position:absolute; bottom:5%;right:5%;color:#604128;
+    background:#fffaedb5; padding:.16em .66em .22em;
+    font:clamp(14px,calc(var(--page-w) * .03),19px) var(--script);
+    transform:rotate(-3deg);
+    clip-path:polygon(0 6%,100% 0,97% 38%,100% 98%,0 94%,3% 69%);
 }
-
-.im-merge-title {
-    margin: 10px 0 14px;
-    font-family: var(--pen);
-    font-size: clamp(1.58rem, 3.4vw, 2.68rem);
-    font-weight: 700;
-    line-height: 1.44;
-    letter-spacing: 0.08em;
+.garden-brush {
+    position:absolute; top:0; left:0; height:auto; pointer-events:none; max-width:none;
+    transform-origin:0 0; z-index:9;will-change:transform;
 }
-
-.im-mchar {
-    display: inline-block;
-    color: var(--mc, #5b3344);
-    opacity: 0;
-    transform: translateY(14px) scale(0.94);
-    transition: opacity 0.85s var(--ease-book), transform 0.85s var(--ease-book);
-    transition-delay: var(--md, 0ms);
-}
-
-.im-merge-gatefold.is-revealed .im-mchar {
-    opacity: 1;
-    transform: none;
-}
-
-.im-mchar-br { display: none; }
-
-.im-merge-sub {
-    margin: 0 auto 20px;
-    max-width: 34em;
-    font-family: var(--pen);
-    font-size: clamp(0.9rem, 1.5vw, 1.04rem);
-    line-height: 1.92;
-    color: #5b463d;
-    text-wrap: balance;
-    opacity: 0;
-    transform: translateY(12px);
-    transition: opacity 0.9s ease 0.85s, transform 0.9s var(--ease-book) 0.85s;
-}
-
-.im-merge-gatefold.is-revealed .im-merge-sub { opacity: 1; transform: none; }
-
 .im-merge-replay {
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(8px);
-    transition: opacity 0.75s ease 1.15s, transform 0.75s var(--ease-book) 1.15s;
+    position:absolute; top:72%; left:50%; transform:translateX(-50%) rotate(-2deg);
+    padding:.18em .95em .34em; color:#823b2c;
+    font:clamp(17px,calc(var(--page-w) * .045),26px)/1.3 var(--script);
+    text-shadow:0 0 4px #fff9ed,0 0 9px #fff9ed;
+    animation:ink-arrive .62s both;
+}
+.im-merge-replay::before {
+    content:""; position:absolute; inset:46% 2% 19%; z-index:-1;
+    background:linear-gradient(90deg,#efc290ab,#e7a197ab,#ffd28099);
+    clip-path:polygon(1% 7%,98% 0,94% 36%,100% 84%,66% 91%,47% 84%,0 100%,4% 40%);
+}
+.im-merge-replay:hover { color:#ad384c; }
+.im-merge-replay[hidden], .garden-skip[hidden] { display:none; }
+.garden-copy { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.garden-fallback .garden-copy {
+    inset:0; margin:auto; width:85%; height:fit-content; clip-path:none; text-align:center;
+    font:clamp(16px,2vw,24px)/1.6 var(--script);
+}
+.garden-fallback .garden-copy h2 { font:400 1.8em var(--hand); color:#8e4a37; }
+.garden-fallback canvas { display:none; }
+.garden-fallback .garden-light { opacity:1; }
+@media(max-width:599px), (max-aspect-ratio: 9/10), (max-width:850px) and (max-height:530px) {
+    .garden-brush { left:50%; }
+    .im-merge-replay { top:80%; }
+}
+@media (max-aspect-ratio: 9/10), (max-width:599px) and (orientation:portrait) {
+    /* 竖屏上保留完整的树冠和房屋，再将下半部分接到近景花田。 */
+    .im-merge-gatefold { background-size:400% 294%; background-position:22% bottom; }
+    .im-merge-gatefold::before {
+        content:"";position:absolute;inset:0 0 auto;height:clamp(49%, 104cqw, 79%);
+        background:url(../images/journal/garden.webp) left bottom / 201% 202%;
+        mask-image:linear-gradient(black 64%,transparent 99%);
+    }
+    .garden-light { background:radial-gradient(ellipse 85% 47% at 50% 54%,#fff9ef 11%,#fff8e8fa 45%,#fff4dfd6 64%,#fff6e325 93%,transparent); }
+    .im-merge-replay { top:76%; }
+}
+@container (max-aspect-ratio: 116/100) and (min-aspect-ratio: 72/100) {
+    .im-merge-replay { top:85%; }
+}
+@media(max-height:530px) and (orientation:landscape) {
+    .im-merge-replay { top:77%; }
 }
 
-.im-merge-gatefold.is-revealed .im-merge-replay { opacity: 1; pointer-events: auto; transform: none; }
 
 /* 四季剪贴墙 & 尼泊尔微缩画廊 */
 .im-scrap-tile {
@@ -1225,8 +1216,8 @@ body:not([data-state="closed"]) #openHint { visibility: hidden; opacity: 0; poin
 .is-gatefold::after { opacity:.28; }
 [data-art="1"] { --paint: url(../images/journal/spring.webp); --size: 100% 100%; --veil: linear-gradient(transparent,transparent); }
 [data-art="3"] { --position: right top; }
-[data-art="4"], [data-art="5"] { --position: left bottom; }
-[data-art="4"] { --veil: radial-gradient(ellipse at 50% 46%, #fff9eafa 16%, #fff3e3cc 47%, #fff4d430 74%,transparent); }
+[data-art="5"] { --position: left bottom; }
+[data-art="4"]::before { display:none; }
 :is([data-art="11"],[data-art="12"],[data-art="13"],[data-art="14"]) { --paint:url(../images/journal/lights.webp); }
 [data-art="14"] { --position: right bottom; }
 [data-art="8"],[data-art="10"] { --paint: var(--paper-image); --position: center 70%; --size: 100% 176%; }
@@ -1254,7 +1245,7 @@ body:not([data-state="closed"]) #openHint { visibility: hidden; opacity: 0; poin
 .im-page > * { flex-shrink:0; }
 .im-page,.im-spread-body,.im-toc-list,.im-pavilion-body,.im-xmas-gatefold { scrollbar-width: thin; scrollbar-color:#b7956970 transparent; }
 .im-page-folio { margin-bottom: 1px; }
-.im-spread-body :is(.im-merge-gatefold,.im-xmas-gatefold) { background:none; }
+.im-spread-body .im-xmas-gatefold { background:none; }
 .im-spread-body .im-h2 { font: 400 clamp(21px,calc(var(--page-w) * .062),35px)/1.32 var(--hand); text-wrap:balance; }
 .im-spread-body .im-h3 { font-family: var(--hand); font-size: 21px; font-weight:400; }
 .im-spread-body .im-text { font-size:clamp(14px,1.12vw,17px); color:#483222; }
@@ -1365,7 +1356,7 @@ body:not([data-state="closed"]) #openHint { visibility: hidden; opacity: 0; poin
     .dedication { font-size:calc(var(--page-w) * .0472); line-height:1.75; padding:0 10%; }
     .im-page > .im-text { background:#fff8eacc; box-shadow:0 0 12px 6px #fff8eacc; }
     .dedication .signed { padding-right:5%; }
-    .im-merge-gatefold, .im-xmas-gatefold { padding:16px; overflow:auto; }
+    .im-xmas-gatefold { padding:16px; overflow:auto; }
     .im-bottombar { bottom:2dvh; }
     #openHint { bottom:3dvh; }
 }
@@ -1422,10 +1413,9 @@ body:not([data-state="closed"]) #openHint { visibility: hidden; opacity: 0; poin
     #imBottomTitle { text-overflow:ellipsis; overflow:hidden; }
     .tool, #imBottomNum { flex-shrink:0; }
     #imBottomNum { font-size:13px; }
-    .im-mchar-br { display:block; height:0; }
     .im-grid-3 { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .im-pav-grid,.im-xmas-clues,.im-xmas-clues.is-four { grid-template-columns:1fr; }
-    .im-xmas-gatefold, .im-merge-gatefold { padding:20px 14px; justify-content:flex-start; overflow-y:auto; }
+    .im-xmas-gatefold { padding:20px 14px; justify-content:flex-start; overflow-y:auto; }
     .im-pavilion-body { padding:10px; }
     .im-pavilion-title { font-size:15px; }
 }
@@ -1460,12 +1450,12 @@ body:not([data-state="closed"]) #openHint { visibility: hidden; opacity: 0; poin
 .im-page .im-text { font:clamp(17px,calc(var(--page-w)*.039),22px)/1.54 var(--script); }
 .im-page .im-polaroid { box-shadow:1px 3px 5px #57301826,3px 9px 13px #714c2e1a; }
 .im-page .im-polaroid-cap { font-size:clamp(12px,calc(var(--page-w)*.03),16px); }
-.im-page .im-btn,.im-merge-inner .im-btn,.im-page .im-chip-pill {
+.im-page .im-btn,.im-page .im-chip-pill {
     border:none; border-radius:0; color:#693f28; font:400 clamp(13px,calc(var(--page-w)*.03),17px)/1.42 var(--pen);
     background:linear-gradient(transparent 20%,#fffae799 30% 90%, transparent); padding:5px 8px;
     box-shadow:inset 0 -2px #ab855565; white-space:nowrap;
 }
-.im-page .im-btn-rose,.im-page .im-btn:hover,.im-merge-inner .im-btn,.im-page .im-chip-pill.is-active {
+.im-page .im-btn-rose,.im-page .im-btn:hover,.im-page .im-chip-pill.is-active {
     color:#8b3a37; background:linear-gradient(-2deg,transparent 11%,#ebb69d70 12% 46%,transparent 47%); box-shadow:none;
 }
 .im-page .im-sticky {
@@ -1500,7 +1490,7 @@ body:not([data-state="closed"]) #openHint { visibility: hidden; opacity: 0; poin
 .im-page .im-day-stamp { border-radius:0; border:1px dashed #a879425c; background:#fff9e48c; }
 .fleuret { height:2.2em; width:2em; }
 .im-shutter svg { width:70%; height:80%; filter:drop-shadow(0 1px 3px #350616); }
-.im-xmas-title,.im-merge-title,.im-pavilion-title { font-family:var(--hand);font-weight:400; }
+.im-xmas-title,.im-pavilion-title { font-family:var(--hand);font-weight:400; }
 .im-toc-en { letter-spacing:.2em; font:16px var(--pen); }
 .im-toc-item { font-size:16px; }
 .im-toc-item.is-active { color:#923825; background:#ebd0964a; }
@@ -1558,7 +1548,6 @@ body:not([data-state="closed"]) #openHint { visibility: hidden; opacity: 0; poin
 .im-page .im-polaroid-cap span:first-child { text-wrap:pretty; }
 .im-page .im-polaroid-cap span:last-child { flex:none; }
 .im-page .im-sticky { color:#503525; }
-.im-merge-title { line-height:1.45; }
 .im-page .im-page-folio { padding-top:0; }
 .im-page .im-day-stamp strong { font-family:var(--hand); font-weight:400; }
 @media(min-width:600px) and (min-aspect-ratio:9/10) {

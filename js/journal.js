@@ -489,6 +489,7 @@
         if (!ambCtx || REDUCED) return;
         const { w, h, motes, burst } = ambState;
         ambCtx.clearRect(0, 0, w, h);
+        if (fx.garden?.hold) return;
         flyButterfly(ambCtx,dt);
         const theme = bodyEl.dataset.theme;
         for (const m of motes) {
@@ -523,9 +524,11 @@
     }
 
     // ==================== 当前活跃跨页实时印象派油画画布池（单画布低功耗） ====================
-    const fx = { spread: null, fw: null, lokta: null };
+    const fx = { spread: null, garden: null, fw: null, lokta: null };
 
     function clearSpreadFx() {
+        fx.garden?.destroy();
+        fx.garden = null;
         fx.spread = null;
         clearTimeout(state.mapTimer); state.mapTimer = null;
         fx.fw = null;
@@ -634,141 +637,6 @@
                 const px = (p.x + Math.sin(t * 0.9 + p.ph) * 0.016) * w;
                 paintPetal(ctx, px, p.y * h, p.r * 1.5, p.rot, p.col, 0.32 + 0.3 * (0.5 + 0.5 * Math.sin(t * 2 + p.ph)));
             }
-        } else if (mode === "mergeSwirl") {
-            renderPastelMergeSwirl(sp, dt);
-        }
-    }
-
-    // 2. Spread 04 清新淡雅莫奈印象派油画时空漩涡
-    function mountPastelMerge(foldoutEl, canvasEl) {
-        if (!foldoutEl || !canvasEl) return;
-        const ctx = canvasEl.getContext("2d");
-        if (!ctx) return;
-        const sp = {
-            el: foldoutEl, canvas: canvasEl, ctx, mode: "mergeSwirl",
-            w: 1, h: 1, t: 0, vt: 0, phase: "playing", revealed: false,
-            streaks: [], fragments: []
-        };
-        const herStars = (YB.herYear && Array.isArray(YB.herYear.stars)) ? YB.herYear.stars : [];
-        const myPillars = (YB.myYear && Array.isArray(YB.myYear.pillars)) ? YB.myYear.pillars : [];
-        const labels = [];
-        herStars.forEach((s) => { if (s && s.tag) labels.push({ text: s.tag, rose: true }); });
-        myPillars.forEach((p) => { if (p && p.whisper) labels.push({ text: p.whisper.split("·").pop().trim(), rose: false }); });
-        if (!labels.length) labels.push({ text: "顾村公园", rose: true }, { text: "青浦小窝", rose: false }, { text: "花鸟岛", rose: true }, { text: "龙华寺", rose: false });
-
-        const photoPool = [];
-        const addP = (p) => { if (p && photoPool.length < 4 && !photoPool.includes(p)) photoPool.push(p); };
-        herStars.forEach((s) => { if (s && s.img) addP(s.img); });
-        YEAR_STORIES.forEach((s) => { const im = imagesOf(s); if (im[0]) addP(im[0]); });
-
-        function resize() {
-            const cw = Math.max(280, Math.floor(foldoutEl.clientWidth || 640));
-            const ch = Math.max(260, Math.floor(foldoutEl.clientHeight || 420));
-            const dpr = getDpr();
-            sp.w = cw; sp.h = ch;
-            canvasEl.width = Math.floor(cw * dpr);
-            canvasEl.height = Math.floor(ch * dpr);
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        }
-
-        function seed() {
-            sp.streaks = []; sp.fragments = [];
-            const sc = perfTier === "lite" ? 16 : (perfTier === "balanced" ? 26 : 40);
-            const cols = ["#e28eab", "#e6b856", "#7cb2d8", "#b99ad6"];
-            for (let i = 0; i < sc; i++) sp.streaks.push({ ang: (i / sc) * 6.28, spd: 0.56 + Math.random() * 0.42, ph: Math.random(), col: cols[i % cols.length] });
-            const tc = perfTier === "lite" ? 6 : 10;
-            for (let i = 0; i < tc; i++) {
-                const pk = labels[i % labels.length];
-                sp.fragments.push({ kind: "text", text: inkText(pk.text), rose: pk.rose, a0: (i / tc) * 6.28, r0: 0.8 + Math.random() * 0.16, spin: (i % 2 === 0 ? 1 : -1) * 1.9, delay: (i / tc) * 0.46, dur: 1.15 });
-            }
-            const tm = perfTier === "lite" ? 0 : (perfTier === "balanced" ? 2 : 4);
-            for (let i = 0; i < Math.min(tm, photoPool.length); i++) {
-                const img = new Image(); smartImg(img, photoPool[i], { thumb: true });
-                sp.fragments.push({ kind: "photo", img, rose: i % 2 === 0, a0: (i / Math.max(1, tm)) * 6.28 + 0.4, r0: 0.84, spin: (i % 2 === 0 ? 1 : -1) * 2.0, delay: 0.1 + i * 0.14, dur: 1.24 });
-            }
-        }
-
-        sp.replay = () => {
-            if (REDUCED) { sp.phase = "settled"; sp.revealed = true; foldoutEl.classList.add("is-revealed"); return; }
-            sp.phase = "playing"; sp.vt = 0; sp.revealed = false;
-            foldoutEl.classList.remove("is-revealed");
-            seed();
-        };
-        sp.resize = resize;
-        resize();
-        sp.replay();
-        fx.spread = sp;
-    }
-
-    function renderPastelMergeSwirl(sp, dt) {
-        const { ctx, w, h } = sp;
-        const cx = w * 0.5, cy = h * 0.5, maxR = Math.hypot(cx, cy), isN = w <= 600;
-        if (sp.phase === "playing") {
-            sp.vt += dt;
-            const vt = sp.vt;
-            const fade = vt < 1.5 ? Math.min(1, vt / 0.28) : Math.max(0, 1 - (vt - 1.5) / 0.72);
-            if (fade > 0.01) {
-                for (const s of sp.streaks) {
-                    const p = (vt * s.spd + s.ph) % 1;
-                    const r = maxR * (1 - p * p) * 0.92 + 12;
-                    const a = s.ang + p * 1.4;
-                    paintDab(ctx, cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.65, 9 * (1 - p * 0.4), 3.2, a + 1.4, s.col, Math.sin(p * Math.PI) * 0.42 * fade);
-                }
-            }
-            const fFont = `${isN ? 10.5 : 12}px "JournalPen", cursive`;
-            for (const f of sp.fragments) {
-                const lt = (vt - f.delay) / f.dur;
-                if (lt < 0 || lt > 1) continue;
-                const ease = lt * lt * (2.2 - 1.2 * lt), rN = Math.max(0, 1 - Math.pow(ease, 1.45));
-                const rad = maxR * f.r0 * rN, ang = f.a0 + f.spin * Math.pow(ease, 1.25);
-                const x = cx + Math.cos(ang) * rad, y = cy + Math.sin(ang) * rad * 0.66;
-                const sc = Math.max(0.16, 0.26 + 0.8 * rN), al = lt < 0.16 ? lt / 0.16 : (lt > 0.82 ? (1 - lt) / 0.18 : 1);
-                ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.globalAlpha = Math.max(0, al * 0.94);
-                if (f.kind === "photo" && f.img && f.img.complete && f.img.naturalWidth > 0) {
-                    const pw = isN ? 36 : 46, ph = isN ? 44 : 56;
-                    ctx.rotate(ang * 0.15);
-                    ctx.fillStyle = "#fffefa";
-                    drawRoundRect(ctx, -pw * 0.5 - 3, -ph * 0.5 - 3, pw + 6, ph + 10, 4); ctx.fill();
-                    drawRoundRect(ctx, -pw * 0.5, -ph * 0.5, pw, ph, 3);
-                    ctx.save(); ctx.clip(); ctx.drawImage(f.img, -pw * 0.5, -ph * 0.5, pw, ph); ctx.restore();
-                } else if (f.kind === "text") {
-                    ctx.font = fFont; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-                    const tw = ctx.measureText(f.text).width + 18;
-                    ctx.fillStyle = f.rose ? "rgba(255, 240, 246, 0.92)" : "rgba(255, 248, 232, 0.92)";
-                    ctx.strokeStyle = f.rose ? "rgba(218, 126, 158, 0.65)" : "rgba(214, 168, 86, 0.65)";
-                    ctx.lineWidth = 1.1;
-                    drawRoundRect(ctx, -tw * 0.5, -12, tw, 24, 12); ctx.fill(); ctx.stroke();
-                    ctx.fillStyle = f.rose ? "#7c2d4a" : "#6b471a";
-                    ctx.fillText(f.text, 0, 0.5);
-                }
-                ctx.restore();
-            }
-            if (vt > 1.5 && vt < 2.7) {
-                for (let k = 0; k < 2; k++) {
-                    const rp = (vt - 1.5 - k * 0.14) / 0.92;
-                    if (rp <= 0 || rp >= 1) continue;
-                    const rr = 16 + Math.pow(rp, 0.72) * Math.min(w * 0.4, 240);
-                    ctx.strokeStyle = k === 0 ? `rgba(226, 142, 171, ${((1 - rp) * 0.48).toFixed(3)})` : `rgba(228, 184, 92, ${((1 - rp) * 0.48).toFixed(3)})`;
-                    ctx.lineWidth = 1.6 - rp * 0.6;
-                    ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.stroke();
-                }
-            }
-            if (vt >= 1.75 && !sp.revealed) { sp.revealed = true; sp.el.classList.add("is-revealed"); }
-            if (vt >= 3.0) sp.phase = "settled";
-        }
-        const calm = sp.phase === "settled" ? 1 : Math.max(0, Math.min(1, (sp.vt - 2.0) / 1.0));
-        if (calm > 0.01) {
-            ctx.save(); ctx.globalAlpha = calm * 0.75;
-            const gL = ctx.createLinearGradient(0, cy, cx, cy);
-            gL.addColorStop(0, "rgba(226, 142, 171, 0.04)"); gL.addColorStop(1, "rgba(218, 126, 158, 0.45)");
-            ctx.strokeStyle = gL; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(0, cy + Math.sin(sp.t * 0.85) * 18); ctx.bezierCurveTo(w * 0.2, cy - 42, w * 0.35, cy + 34, cx, cy); ctx.stroke();
-
-            const gR = ctx.createLinearGradient(w, cy, cx, cy);
-            gR.addColorStop(0, "rgba(228, 184, 92, 0.04)"); gR.addColorStop(1, "rgba(212, 162, 74, 0.45)");
-            ctx.strokeStyle = gR; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(w, cy - Math.sin(sp.t * 0.85) * 18); ctx.bezierCurveTo(w * 0.8, cy + 42, w * 0.65, cy - 34, cx, cy); ctx.stroke();
-            ctx.restore();
         }
     }
 
@@ -1399,37 +1267,38 @@
             return;
         }
 
-        // ---- 04 · 全景画卷：莫奈印象派油画时空漩涡（「以上种种，汇聚成了我们这一年」） ----
+        // ---- 04 · 花园跨页，画笔等翻页完成后才落下 ----
         if (idx === 4) {
-            const mb = YB.mergeBridge || {}, rawTitle = mb.title || "以上种种，汇聚成了我们这一年";
-            const pal = ["#9b3e5e", "#9d445d", "#9f4b5a", "#a05256", "#a05950", "#9e6048", "#9c6740", "#986d38", "#927232", "#8b742d", "#84732b", "#7d6f2a", "#786928", "#746226"];
-            const chars = Array.from(rawTitle);
-            const titleHtml = chars.map((ch, i) => {
-                const col = pal[Math.min(pal.length - 1, Math.round((i / Math.max(1, chars.length - 1)) * (pal.length - 1)))];
-                const br = (ch === "，" || ch === ",") ? `<span class="im-mchar-br" aria-hidden="true"></span>` : "";
-                return `<span class="im-mchar" style="--md:${i * 58}ms;--mc:${col}">${esc(ch)}</span>${br}`;
-            }).join("");
-
+            const title = inkText(YB.mergeBridge?.title || "以上种种，汇聚成了我们这一年");
+            const subtitle = inkText(YB.mergeBridge?.subtitle || "");
             spreadBody.innerHTML = `
-                <section class="im-merge-gatefold" id="imMergeFold">
-                    <canvas class="im-spread-paint-canvas" id="imMergeCanvas" aria-hidden="true"></canvas>
-                    <div class="im-merge-inner">
-                        <div class="im-merge-poles" style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;font-family:var(--pen);font-size:13px">
-                            <span style="color:#9e3f5f">${esc(mb.leftTag || "HER · 你的勇敢与蜕变")}</span>
-                            <span style="color:var(--ink-dim)">×</span>
-                            <span style="color:#8f6322">${esc(mb.rightTag || "HIM · 我的偏爱与守候")} </span>
-                        </div>
-                        <p class="im-merge-kicker" style="margin:8px 0 4px;font-family:var(--latin);font-size:12px;letter-spacing:0.24em;color:var(--butter-deep)">2026</p>
-                        <h2 class="im-merge-title">${titleHtml}</h2>
-                        <p class="im-merge-sub">${esc(mb.subtitle || "")}</p>
-                        <button type="button" class="im-btn im-btn-rose im-merge-replay" id="imMergeReplay">再看一遍</button>
+                <section class="im-merge-gatefold" id="imMergeFold" data-scene="paper">
+                    <div class="garden-light" aria-hidden="true"></div>
+                    <canvas class="garden-paper" id="imMergeCanvas" aria-hidden="true"></canvas>
+                    <canvas class="garden-ink" aria-hidden="true"></canvas>
+                    <canvas class="garden-wet" aria-hidden="true"></canvas>
+                    <div class="garden-copy">
+                        <p>你的勇敢，我的笃定</p>
+                        <h2>${esc(title)}</h2>
+                        <p>${esc(subtitle)}</p>
                     </div>
+                    <button type="button" class="garden-skip" aria-label="跳过绘画和题字"><span>轻点跳过</span></button>
+                    <button type="button" class="im-merge-replay" id="imMergeReplay" hidden>再看一遍</button>
                 </section>
             `;
-            mountPastelMerge(document.getElementById("imMergeFold"), document.getElementById("imMergeCanvas"));
-            document.getElementById("imMergeReplay")?.addEventListener("click", () => { if (fx.spread && fx.spread.replay) fx.spread.replay(); });
+            const fold = document.getElementById("imMergeFold");
+            if (!window.JournalGarden) {
+                fold.classList.add("garden-fallback");
+                fold.querySelector(".garden-skip").hidden = true;
+                return;
+            }
+            fx.garden = window.JournalGarden(fold, {
+                title, subtitle, reduced:REDUCED,
+                audible:() => !musicMuted && !audioMain.paused
+            });
             return;
         }
+
 
         // ---- 05 · 四季印象派油画相册 ----
         if (idx === 5) {
@@ -1874,7 +1743,7 @@
     }
 
     function resizeEffects() {
-        [fx.spread, fx.fw, fx.lokta].forEach(effect => effect?.resize?.());
+        [fx.spread, fx.garden, fx.fw, fx.lokta].forEach(effect => effect?.resize?.());
     }
 
     function setPage(dest, keepHash = false) {
@@ -2084,10 +1953,10 @@
         state.autoOn = true;
         autoBtn.setAttribute("aria-pressed", "true");
 
-        showToast("已开启自动翻阅，每 9 秒轻轻翻往下一页");
+        showToast("自动翻阅已开启，画完花园再翻页");
         clearInterval(state.autoTimer);
         state.autoTimer = setInterval(() => {
-            if (!state.autoOn || state.opening) return;
+            if (!state.autoOn || state.opening || fx.garden?.hold || tocBackdrop.classList.contains("is-open")) return;
             if (pavModal?.classList.contains("is-open") || lbEl?.classList.contains("is-open")) return;
             if (state.index >= SPREADS.length - 1) { stopAutoFlip(); showToast("整本 2026 印象手账已翻阅完毕"); return; }
             goToSpread(state.index + 1);
@@ -2167,7 +2036,7 @@
 
     // ==================== 唯一主渲染循环 ====================
     let lastTs = performance.now(), hidden = false;
-    document.addEventListener("visibilitychange", () => { hidden = document.hidden; lastTs = performance.now(); });
+    document.addEventListener("visibilitychange", () => { hidden = document.hidden; if (hidden) fx.garden?.frame(0,true); lastTs = performance.now(); });
 
     function frame(now) {
         requestAnimationFrame(frame);
@@ -2180,6 +2049,7 @@
         if (fx.lokta && pavModal?.classList.contains("is-open")) {
             renderLoktaFx(dt);
         } else {
+            fx.garden?.frame(dt, state.opening || tocBackdrop.classList.contains("is-open"));
             if (fx.spread) renderSpreadPaint(dt);
             if (fx.fw) renderFireworksFx(dt, sec);
         }
