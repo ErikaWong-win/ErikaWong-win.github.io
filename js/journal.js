@@ -489,7 +489,7 @@
         if (!ambCtx || REDUCED) return;
         const { w, h, motes, burst } = ambState;
         ambCtx.clearRect(0, 0, w, h);
-        if (fx.garden?.hold) return;
+        if (fx.garden?.hold || (state.index === 6 && state.triumphIdx === 0)) return;
         flyButterfly(ambCtx,dt);
         const theme = bodyEl.dataset.theme;
         for (const m of motes) {
@@ -551,6 +551,12 @@
             const cols = mode === "meadow" ? ["#f6bfd2", "#f9de8e", "#cde4be", "#fff4d8"]
                 : (mode === "apricot" ? ["#f7d694", "#f5c2cf", "#fbe9bf", "#e8d2f0"] : ["#f5bfd2", "#b8dcf2", "#f8dc94", "#d9c8ec"]);
             for (let i = 0; i < cnt(32); i++) sp.pts.push({ x: Math.random(), y: Math.random(), rx: 7 + Math.random() * 11, ry: 3 + Math.random() * 4.5, rot: (Math.random() - 0.5) * 1.4, ph: Math.random() * 6.28, col: cols[i % cols.length] });
+        } else if (mode === "rain") {
+            for (let i = 0; i < cnt(290); i++) {
+                const depth = Math.random() ** 2;
+                sp.pts.push({x:Math.random(), y:Math.random(), depth,
+                    speed:.34 + depth*.8 + Math.random()*.17, length:.009 + depth*.034});
+            }
         } else if (mode === "goldenPeak") {
             const cols = ["#f9c6b4", "#fce08c", "#f4a488", "#b4d2ec"];
             for (let i = 0; i < cnt(34); i++) sp.pts.push({ kind: i < 5 ? "bird" : "dab", x: Math.random(), y: i < 5 ? (0.1 + Math.random() * 0.25) : Math.random(), vx: (i % 2 === 0 ? 1 : -1) * (0.014 + Math.random() * 0.012), rx: 8 + Math.random() * 10, ry: 3 + Math.random() * 4, ph: Math.random() * 6.28, col: cols[i % cols.length] });
@@ -578,6 +584,7 @@
         const sp = fx.spread;
         if (!sp || REDUCED) return;
         const { ctx, w, h, mode, pts } = sp;
+        if (mode === "rain" && state.triumphIdx !== 0) return;
         sp.t += dt;
         const t = sp.t;
         ctx.clearRect(0, 0, w, h);
@@ -608,6 +615,26 @@
                 const al = 0.14 + 0.12 * (0.5 + 0.5 * Math.sin(t * 1.6 + p.ph));
                 paintDab(ctx, p.x * w + sx, p.y * h, p.rx, p.ry, p.rot, p.col, al);
             }
+        } else if (mode === "rain") {
+            // 远处雨丝密而缓，前景受阵风影响更大。落点在画纸外循环。
+            const wind = .28 + .07*Math.sin(t*1.3) + .035*Math.sin(t*3.2);
+            ctx.save();
+            ctx.lineCap = "round";
+            ctx.strokeStyle = "#e3f4ff";
+            for (const p of pts) {
+                const slant = wind + p.depth*.07;
+                p.y += dt*p.speed;
+                p.x -= dt*p.speed*slant*h/w;
+                if (p.y > 1.06) { p.y -= 1.12; p.x = Math.random(); }
+                if (p.x < -.04) p.x += 1.08;
+                ctx.globalAlpha = .18 + p.depth*.41;
+                ctx.lineWidth = Math.max(.65,w/640*(.54+p.depth*.83));
+                ctx.beginPath();
+                ctx.moveTo(p.x*w, p.y*h);
+                ctx.lineTo(p.x*w + p.length*h*slant, (p.y-p.length)*h);
+                ctx.stroke();
+            }
+            ctx.restore();
         } else if (mode === "goldenPeak") {
             for (const p of pts) {
                 if (p.kind === "dab") {
@@ -660,7 +687,9 @@
         spreadBody.innerHTML = `
             <section class="im-page im-page-l ridge-art">
                 <div class="ridge-sky" aria-hidden="true"></div>
-                <div class="fog-frame" aria-hidden="true"><div class="ridge-fog"></div></div>
+                <div class="fog-frame" aria-hidden="true">
+                    <div class="ridge-fog"></div><canvas class="ridge-rain"></canvas>
+                </div>
                 <svg class="mountain-lodge" aria-hidden="true" viewBox="0 0 96 58">
                     <path fill="#443d42" d="M3 52l12-8V28L31 9l40 5 13 18-6 1v11l14 5-39 2z"/>
                     <path fill="#765045" d="M16 30l15-16 14 17v16l-29-2z"/>
@@ -682,11 +711,12 @@
                 <span class="folio">12</span>
             </section>`;
         const entry = spreadBody.querySelector(".ridge-entry");
+        mountSpreadPaint(spreadBody.querySelector(".ridge-rain"), "rain");
         const buttons = spreadBody.querySelectorAll("[data-ti]");
         function select(i) {
             const st = TRIUMPH_STAGES[i];
             state.triumphIdx = i;
-            spreadBody.querySelector(".ridge-art").dataset.scene = st.id;
+            spreadBody.querySelectorAll(".im-page").forEach(page => page.dataset.scene = st.id);
             buttons.forEach((b,j) => b.setAttribute("aria-pressed", i === j));
             const [,heading, first, second, line] = RIDGE_NOTES[i];
             const wish = st.id === "temple";
@@ -1040,8 +1070,9 @@
         stopAutoFlip();
         const sf = YB.specialFeatures || {};
         const isLetter = key === "diary" || key === "letter";
+        pavModal.dataset.folio = key;
         pavModal.classList.toggle("reading-diary", isLetter);
-        document.getElementById("imPavilionClose").textContent = isLetter ? "收好" : "合上画卷";
+        document.getElementById("imPavilionClose").textContent = isLetter ? "收好" : "合上这一页";
         pavBody.scrollTop = 0;
         if (key === "letter") {
             pavBadge.textContent = detail.kicker;
@@ -1063,29 +1094,46 @@
         } else if (key === "birthday") {
             const b = sf.birthday || {}, pages = Array.isArray(b.journalPages) ? b.journalPages : [];
             let pIdx = Math.max(0, Math.min(Math.max(0, pages.length - 1), detail));
-            if (pavBadge) pavBadge.textContent = "09.01 · 你的尼泊尔手账 · 印象派动态画卷";
+            if (pavBadge) pavBadge.textContent = "2026.09.01　·　你亲手做的生日礼物";
             if (pavTitle) pavTitle.textContent = b.journalTitle || "尼泊尔押花手工手账本";
             const renderP = () => {
                 const pg = pages[pIdx] || { title: "尼泊尔手工手账", photo: "images/journal/1.webp", scene: "butterfly" };
                 const isRose = pg.interactive === "roseWindow", isCandle = pg.interactive === "eternalCandle";
+                const focused = pavBody.contains(document.activeElement) ? document.activeElement : null;
                 pavBody.innerHTML = `
-                    <div class="im-lokta-stage"><img id="imLoktaImg" alt="${esc(pg.title)}"><canvas class="im-lokta-canvas" id="imLoktaCanvas" aria-hidden="true"></canvas></div>
-                    <div class="im-lokta-bar">
-                        <button type="button" class="im-btn" id="imLkPrev">← 上一页</button>
-                        <span style="font-family:var(--latin);color:#f4d692">${esc(pg.pageNo || ("PAGE 0" + (pIdx + 1)))} / 0${pages.length}</span>
-                        <button type="button" class="im-btn" id="imLkNext">下一页 →</button>
-                        ${isRose ? `<button type="button" class="im-btn" id="imLkRose">推开玫瑰窗看日出</button>` : ""}
-                        ${isCandle ? `<button type="button" class="im-btn" id="imLkCandle">吹一口气许愿（吹不灭）</button>` : ""}
-                        <button type="button" class="im-btn" id="imLkZoom">放大原图</button>
+                    <div class="lokta-entry">
+                        <button type="button" class="im-lokta-stage" id="imLkZoom" aria-label="放大原图">
+                            <img id="imLoktaImg" alt="${esc(pg.title)}">
+                            <canvas class="im-lokta-canvas" id="imLoktaCanvas" aria-hidden="true"></canvas>
+                        </button>
+                        <section class="lokta-note" aria-live="polite">
+                            <small>${esc(inkText(pg.badge || ""))}</small>
+                            <h4>${esc(pg.title)}</h4>
+                            ${pg.quote && pg.quote !== pg.title ? `<blockquote>「${esc(pg.quote)}」</blockquote>` : ""}
+                            <p>${esc(pg.caption || "")}</p>
+                            ${isRose ? `<button type="button" class="im-btn" id="imLkRose">推开玫瑰窗看日出</button>` : ""}
+                            ${isCandle ? `<button type="button" class="im-btn" id="imLkCandle">吹一口气许愿</button>` : ""}
+                            <div class="im-lokta-bar">
+                                <button type="button" id="imLkPrev">上一页</button>
+                                <span>${String(pIdx+1).padStart(2,"0")} / ${String(pages.length).padStart(2,"0")}</span>
+                                <button type="button" id="imLkNext">下一页</button>
+                            </div>
+                            <button type="button" class="lokta-enlarge">放大原图</button>
+                        </section>
                     </div>
-                    <div style="max-width:780px;margin:0 auto;text-align:center">
-                        <h4 style="margin:0 0 6px;font-family:var(--pen);color:#fff2d6">${esc(pg.badge || "")} · ${esc(pg.title || "")}</h4>
-                        ${pg.quote ? `<p style="margin:0 0 4px;color:#ffe6b8;font-family:var(--pen)">「${esc(pg.quote)}」</p>` : ""}
-                        <p style="margin:0;color:rgba(251,243,229,0.8);font-family:var(--pen);font-size:0.9rem;line-height:1.8">${esc(pg.caption || "")}</p>
-                    </div>
-                    <div class="im-lokta-thumbs">${pages.map((it, i) => `<button type="button" class="im-lokta-thumb${i === pIdx ? " is-active" : ""}" data-np="${i}"><img data-npsrc="${esc(it.thumb || it.photo)}" alt="${esc(it.title)}"></button>`).join("")}</div>
+                    <div class="im-lokta-thumbs">${pages.map((it, i) => `<button type="button" class="im-lokta-thumb" aria-pressed="${i === pIdx}" data-np="${i}"><img data-npsrc="${esc(it.thumb || it.photo)}" alt="${esc(it.title)}"></button>`).join("")}</div>
                 `;
-                smartImg(document.getElementById("imLoktaImg"), pg.photo);
+                if (focused) {
+                    const target = focused.id ? document.getElementById(focused.id) : pavBody.querySelector('[aria-pressed="true"]');
+                    target?.focus({preventScroll:true});
+                }
+                pavBody.querySelector(".lokta-enlarge").onclick = () => document.getElementById("imLkZoom").click();
+                const pagePhoto = document.getElementById("imLoktaImg");
+                pagePhoto.onload = () => {
+                    if (pagePhoto.isConnected) fx.lokta?.resize();
+                };
+                smartImg(pagePhoto, pg.photo);
+                pavBody.scrollTop = 0;
                 pavBody.querySelectorAll("img[data-npsrc]").forEach((el) => smartImg(el, el.dataset.npsrc, { thumb: true, lazy: true }));
                 mountLoktaArt(document.getElementById("imLoktaCanvas"), pg.scene || "butterfly");
                 document.getElementById("imLkPrev")?.addEventListener("click", () => { pIdx = (pIdx - 1 + pages.length) % pages.length; renderP(); });
@@ -1098,20 +1146,33 @@
             renderP();
         } else if (key === "qixi") {
             const q = sf.qixi || {}, stp = FOOTPRINTS_SECOND.find((s) => s.featureKey === "qixi"), photos = (q.photos && q.photos.length) ? q.photos : (stp ? stp.photos : []);
-            if (pavBadge) pavBadge.textContent = q.kicker || "2026.08.19 · 临港东海";
+            if (pavBadge) pavBadge.textContent = "2026.08.19　·　临港东海";
             if (pavTitle) pavTitle.textContent = q.title || "临港 · 我们的第一个七夕";
-            pavBody.innerHTML = `<p style="margin:0 0 14px;font-family:var(--pen);color:rgba(251,243,229,0.84);line-height:1.85">${esc(q.subtitle || "")}</p><div class="im-pav-grid">${(q.cards || [{ tag: "08.19 · 临港", title: "人生第一个七夕", text: stp ? stp.note : "" }]).map((c) => `<div class="im-pav-card"><small>${esc(c.tag || "QIXI")}</small><h4>${esc(c.title || "")}</h4><p>${esc(c.text || "")}</p></div>`).join("")}</div>${photos.length ? `<div class="im-grid-3" style="margin-bottom:14px">${photos.map((p, i) => `<button type="button" class="im-scrap-tile" data-qp="${i}"><img data-qsrc="${esc(p)}" alt="临港七夕"><strong>临港七夕 · 0${i + 1}</strong></button>`).join("")}</div>` : ""}<div style="text-align:center"><button type="button" class="im-btn" id="imQixiBtn">放飞临港七夕河灯（已放飞 ${state.qixiLanterns} 盏）</button></div>`;
+            pavBody.innerHTML = `<p class="pav-lead">${esc(q.subtitle || "")}</p><div class="im-pav-grid">${(q.cards || [{ tag: "08.19 · 临港", title: "人生第一个七夕", text: stp ? stp.note : "" }]).map((c) => `<div class="im-pav-card"><small>${esc(c.tag || "QIXI")}</small><h4>${esc(c.title || "")}</h4><p>${esc(c.text || "")}</p></div>`).join("")}</div>${photos.length ? `<div class="im-grid-3" style="margin-bottom:14px">${photos.map((p, i) => `<button type="button" class="im-scrap-tile" data-qp="${i}"><img data-qsrc="${esc(p)}" alt="临港七夕"><strong>临港七夕 · 0${i + 1}</strong></button>`).join("")}</div>` : ""}<div style="text-align:center"><button type="button" class="im-btn" id="imQixiBtn">放飞临港七夕河灯（已放飞 ${state.qixiLanterns} 盏）</button></div>`;
             pavBody.querySelectorAll("img[data-qsrc]").forEach((el) => smartImg(el, el.dataset.qsrc, { small: true }));
             pavBody.querySelectorAll("[data-qp]").forEach((b) => b.addEventListener("click", () => openLightbox(photos.map((src, i) => ({ src, date: "2026.08.19", title: `临港七夕 #${i + 1}` })), Number(b.dataset.qp))));
             document.getElementById("imQixiBtn")?.addEventListener("click", (e) => { state.qixiLanterns++; e.currentTarget.textContent = `放飞临港七夕河灯（已放飞 ${state.qixiLanterns} 盏）`; showToast("七夕河灯已顺着东海星潮漂向远方"); });
         } else if (key === "blessing") {
             const bl = sf.blessing || {}, stp = FOOTPRINTS_SECOND.find((s) => s.featureKey === "blessing"), photos = (bl.photos && bl.photos.length) ? bl.photos : (stp ? stp.photos : []);
-            if (pavBadge) pavBadge.textContent = bl.kicker || "2026.10.24 · 上海";
+            if (pavBadge) pavBadge.textContent = "上海　·　2026 年秋";
             if (pavTitle) pavTitle.textContent = bl.title || "被两个家庭温柔托举的爱";
-            pavBody.innerHTML = `<p style="margin:0 0 14px;font-family:var(--pen);color:rgba(251,243,229,0.84);line-height:1.85">${esc(bl.subtitle || "")}</p><div class="im-pav-grid">${(bl.homeCards || []).map((c) => `<div class="im-pav-card"><small>${esc(c.tag || "")}</small><h4>${esc(c.title || "")}</h4><p>${esc(c.text || "")}</p></div>`).join("")}</div>${bl.fatherQuote ? `<blockquote style="margin:0 0 14px;padding:12px 16px;border-left:3px solid #f4d692;background:rgba(242,207,131,0.1);font-family:var(--pen);color:#fff2d4">${esc(bl.fatherQuote)}</blockquote>` : ""}${photos.length ? `<div class="im-grid-3" style="margin-bottom:14px">${photos.map((p, i) => `<button type="button" class="im-scrap-tile" data-bp="${i}"><img data-bsrc="${esc(p)}" alt="两家人的祝福"><strong>温暖瞬间 · 0${i + 1}</strong></button>`).join("")}</div>` : ""}<div style="text-align:center"><button type="button" class="im-btn" id="imBlessBtn">${state.blessingVowed ? "已铭记于心 · 谨记嘱托，护她周全" : ("" + esc(bl.vowButton || "郑重接下两家人的祝福 · 我答应您"))}</button></div>`;
+            pavBody.innerHTML = `
+                <p class="pav-lead">${esc(bl.subtitle || "")}</p>
+                <div class="im-pav-grid">
+                    ${(bl.homeCards || []).map((c,i)=>`
+                        <section class="im-pav-card">
+                            <div class="keepsake ${i ? "tea" : "lunch"}" aria-hidden="true"></div>
+                            <small>${esc((c.tag || "").replace("SHANGHAI","上海"))}</small>
+                            <h4>${esc(c.title || "")}</h4>
+                            <p>${esc(c.text || "")}</p>
+                        </section>`).join("")}
+                </div>
+                ${bl.fatherQuote ? `<blockquote class="father-quote">${esc(bl.fatherQuote)}</blockquote>` : ""}
+                ${photos.length ? `<div class="im-grid-3">${photos.map((p,i)=>`<button type="button" class="im-scrap-tile" data-bp="${i}"><img data-bsrc="${esc(p)}" alt="两家人的祝福"><strong>温暖瞬间 · 0${i+1}</strong></button>`).join("")}</div>` : ""}
+                <div class="vow-line"><button type="button" class="im-btn" id="imBlessBtn" aria-pressed="${state.blessingVowed}">${state.blessingVowed ? "我答应您，往后好好照顾她。" : "亲手写下「我答应您」"}</button></div>`;
             pavBody.querySelectorAll("img[data-bsrc]").forEach((el) => smartImg(el, el.dataset.bsrc, { small: true }));
             pavBody.querySelectorAll("[data-bp]").forEach((b) => b.addEventListener("click", () => openLightbox(photos.map((src, i) => ({ src, date: "2026.10.24", title: `两家人的祝福 #${i + 1}` })), Number(b.dataset.bp))));
-            document.getElementById("imBlessBtn")?.addEventListener("click", (e) => { state.blessingVowed = true; e.currentTarget.textContent = "已铭记于心 · 谨记嘱托，护她周全"; showToast("两家人的信任与温暖，余生慢慢兑现。"); });
+            document.getElementById("imBlessBtn")?.addEventListener("click", (e) => { state.blessingVowed = true; e.currentTarget.setAttribute("aria-pressed", "true"); e.currentTarget.textContent = "我答应您，往后好好照顾她。"; showToast("两家人的信任与温暖，余生慢慢兑现。"); });
         }
         beforePavilion = document.activeElement;
         pavModal.classList.add("is-open");
@@ -1448,7 +1509,7 @@
             return;
         }
 
-        // ---- 10 · 爱与承诺（1:1 复古碎花棉纸信封，致敬 1.jpg） ----
+        // ---- 10 · 爱与承诺，四封时光信笺 ----
         if (idx === 10) {
             const ms = Array.isArray(CFG.milestones) ? CFG.milestones.slice(0, 3) : [], fut = YB.futurePromiseCard || {};
             const deck = [
@@ -1456,45 +1517,90 @@
                 { badge: fut.badge || "PROMISE · FUTURE", short: fut.shortTitle || "写给未来的承诺", title: fut.title || "致未来 · 我给你的郑重承诺", desc: fut.desc || "", quote: fut.quote || "", clauses: Array.isArray(fut.clauses) ? fut.clauses : [], stampLabel: fut.stampLabel || "以爱落款 · 永久生效", img: fut.photo || "", isFuture: true }
             ];
             if (state.envCardIdx >= deck.length) state.envCardIdx = 0;
-            const paintEnv = () => {
-                const cur = deck[state.envCardIdx] || deck[0];
-                spreadBody.innerHTML = `
-                    <canvas class="im-spread-paint-canvas" id="imSpreadPaint" aria-hidden="true"></canvas>
-                    <section class="im-page im-page-l">
-                        <h2 class="im-h2">这一年，我们留下的爱与承诺</h2>
-                        <div class="im-floral-env${state.envOpen ? " is-open" : ""}" id="imEnvBox" role="button" tabindex="0" aria-label="轻触启封碎花信封">
-                            <div class="im-floral-flap"></div>
-                            <div class="im-env-wax">R</div>
-                            <div style="position:absolute;bottom:14px;left:0;right:0;text-align:center;font-family:var(--pen);font-size:12.5px;color:#5c422c;z-index:2">${state.envOpen ? "火漆已启封 · 轻选下方信笺" : "轻触火漆 · 启封 4 封时光信笺"}</div>
-                        </div>
-                        <div class="im-grid-2">
-                            ${deck.map((d, i) => `<button type="button" class="im-node-btn${i === state.envCardIdx ? " is-active" : ""}" data-ei="${i}"><strong>${esc(d.short)}</strong></button>`).join("")}
-                        </div>
-                        <p class="im-hand" style="text-align:center;margin:auto 0 0">前三封藏着你的温柔，第四封写给我们的余生。</p>
-                        <div class="im-page-folio">19</div>
-                    </section>
-                    <section class="im-page im-page-r">
-                        <div class="im-diary-box">
-                            <h3 class="im-h3">${esc(cur.title)}</h3>
-                            ${cur.img ? `<div class="im-polaroid" id="imEnvPol" style="padding:6px 6px 12px"><div class="im-polaroid-img" style="aspect-ratio:16/9"><img id="imEnvImg" alt="${esc(cur.title)}"></div></div>` : ""}
-                            ${cur.desc ? `<p class="im-text" style="font-size:0.83rem">${esc(cur.desc)}</p>` : ""}
-                            ${cur.quote ? `<blockquote class="letter-extract">${esc(cur.quote.length>96 ? cur.quote.slice(0,72) : cur.quote)}${cur.quote.length>96 ? `… <button class="more-ink">展开信笺</button>` : ""}</blockquote>` : ""}
-                            ${cur.clauses && cur.clauses.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px">${cur.clauses.map((c) => `<span style="padding:3px 9px;border-radius:999px;background:rgba(232,190,86,0.24);font-size:11.5px;color:#6b491c">${esc(c)}</span>`).join("")}</div>` : ""}
-                            ${cur.isFuture ? `<button type="button" class="im-btn im-btn-rose" id="imStampBtn" style="margin-top:auto">${state.promiseStamped ? "已以爱落款 · 余生生效" : ("" + esc(cur.stampLabel))}</button>` : ""}
-                        </div>
-                        <div class="im-page-folio">20</div>
-                    </section>
-                `;
-                spreadBody.querySelector(".more-ink")?.addEventListener("click", () => openPavilion("letter", {
+            const flower = '<svg aria-hidden="true" viewBox="0 0 67 104"><use href="#pressed-flower"/></svg>';
+            spreadBody.innerHTML = `
+                <canvas class="im-spread-paint-canvas" id="imSpreadPaint" aria-hidden="true"></canvas>
+                <section class="im-page im-page-l mail">
+                    <h2 class="im-h2">这一年，我们留下的爱与承诺</h2>
+                    <button type="button" class="im-floral-env" id="imEnvBox" aria-controls="mailIndex mailLetter">
+                        <span class="im-floral-flap"></span>
+                        <span class="mail-insert" aria-hidden="true">致　蕊蕊</span>
+                        <span class="mail-face"></span>${flower}
+                        <span class="im-env-wax" aria-hidden="true">R</span>
+                        <span class="mail-label"></span>
+                    </button>
+                    <div class="mail-index" id="mailIndex">
+                        ${deck.map((d,i)=>`<button type="button" style="--i:${i}" data-ei="${i}" aria-controls="mailLetter">
+                            <i>0${i+1}</i>${esc(d.short)}
+                        </button>`).join("")}
+                    </div>
+                    <span class="folio">19</span>
+                </section>
+                <section class="im-page im-page-r mail-reader">
+                    <div class="mail-dedication">
+                        ${flower}
+                        <h3>写给蕊蕊</h3>
+                        <p>前三封，藏着你的温柔。<br>第四封，写给我们的余生。</p>
+                        <span>二〇二六年 · 冬</span>
+                    </div>
+                    <article class="mail-letter" id="mailLetter" aria-live="polite"></article>
+                    <span class="folio">20</span>
+                </section>`;
+            const envelope = spreadBody.querySelector("#imEnvBox");
+            const index = spreadBody.querySelector("#mailIndex");
+            const reader = spreadBody.querySelector(".mail-reader");
+            const letter = spreadBody.querySelector("#mailLetter");
+            const buttons = [...index.querySelectorAll("button")];
+            function readLetter(i) {
+                const cur = deck[i];
+                state.envCardIdx = i;
+                buttons.forEach((button,j) => button.setAttribute("aria-pressed", i === j));
+                reader.scrollTop = 0;
+                letter.innerHTML = `
+                    <div class="mail-page">
+                        <h3>${esc(cur.title)}</h3>
+                        ${cur.img ? `<button type="button" class="im-polaroid" id="imEnvPol" aria-label="放大照片"><span class="im-polaroid-img"><img id="imEnvImg" alt="${esc(cur.title)}"></span></button>` : ""}
+                        ${cur.desc ? `<p>${esc(cur.desc)}</p>` : ""}
+                        ${cur.quote ? `<blockquote class="letter-extract">${esc(cur.quote.length>96 ? cur.quote.slice(0,72) : cur.quote)}${cur.quote.length>96 ? `… <button class="more-ink">展开信笺</button>` : ""}</blockquote>` : ""}
+                        ${cur.clauses?.length ? `<ol>${cur.clauses.map(c=>`<li>${esc(c)}</li>`).join("")}</ol>` : ""}
+                        ${cur.isFuture ? `<button type="button" class="more-ink" id="imStampBtn" ${state.promiseStamped ? "disabled" : ""}>${state.promiseStamped ? "已以爱落款 · 余生生效" : esc(cur.stampLabel)}</button>` : ""}
+                        <button class="back-to-mail" type="button">回到信封</button>
+                    </div>`;
+                letter.querySelector(".letter-extract .more-ink")?.addEventListener("click", () => openPavilion("letter", {
                     kicker:cur.short, heading:cur.title, text:cur.quote
                 }));
-                if (cur.img) { smartImg(document.getElementById("imEnvImg"), cur.img, { small: true }); document.getElementById("imEnvPol")?.addEventListener("click", () => openLightbox([{ src: cur.img, date: cur.badge, title: cur.title }], 0)); }
-                mountSpreadPaint(document.getElementById("imSpreadPaint"), "meadow");
-                document.getElementById("imEnvBox")?.addEventListener("click", () => { state.envOpen = !state.envOpen; paintEnv(); if (state.envOpen) showToast("碎花信封已启封"); });
-                spreadBody.querySelectorAll("[data-ei]").forEach((b) => b.addEventListener("click", () => { state.envOpen = true; state.envCardIdx = Number(b.dataset.ei); paintEnv(); }));
-                document.getElementById("imStampBtn")?.addEventListener("click", () => { state.promiseStamped = true; spawnPetalBurst(42); showToast("承诺已以爱落款——2026 是起点，余生一起兑现。", 3400); paintEnv(); });
-            };
-            paintEnv();
+                if (cur.img) {
+                    smartImg(letter.querySelector("#imEnvImg"),cur.img,{small:true});
+                    letter.querySelector("#imEnvPol").onclick = () => openLightbox([{src:cur.img,date:cur.badge,title:cur.title}],0);
+                }
+                letter.querySelector("#imStampBtn")?.addEventListener("click", e => {
+                    state.promiseStamped = true;
+                    e.currentTarget.disabled = true;
+                    e.currentTarget.textContent = "已以爱落款 · 余生生效";
+                    spawnPetalBurst(42);
+                    showToast("承诺已以爱落款——2026 是起点，余生一起兑现。",3400);
+                });
+                letter.querySelector(".back-to-mail").onclick = () => {
+                    buttons[i].focus({preventScroll:true});
+                    spreadBody.scrollTo({top:0,behavior:REDUCED ? "instant" : "smooth"});
+                };
+            }
+            // 两页同时开合，保留信封节点、上次读到的那封信以及落款。
+            function setEnvelope(open) {
+                state.envOpen = open;
+                envelope.setAttribute("aria-expanded",open);
+                envelope.querySelector(".mail-label").textContent = open ? "轻触收好信笺" : "轻触火漆，拆开四封信";
+                envelope.closest(".mail").classList.toggle("is-open",open);
+                reader.classList.toggle("is-open",open);
+                index.inert = letter.inert = !open;
+                reader.querySelector(".mail-dedication").inert = open;
+                if (open && !letter.firstChild) readLetter(state.envCardIdx);
+                if (!open) reader.scrollTop = 0;
+            }
+            envelope.onclick = () => setEnvelope(!state.envOpen);
+            buttons.forEach((button,i) => button.onclick = () => readLetter(i));
+            setEnvelope(state.envOpen);
+            mountSpreadPaint(spreadBody.querySelector("#imSpreadPaint"),"meadow");
             return;
         }
 
@@ -1543,35 +1649,87 @@
 
         // ---- 12 · ★ 全景大拉页：暖冬平安夜松绿烛光 · Coach 圣诞夜惊喜 I ----
         if (idx === 12) {
-            const xmas = YB.christmas || {}, clues = Array.isArray(xmas.clues) ? xmas.clues : [];
-            const boxSvg = `<svg width="78" height="78" viewBox="0 0 100 100" fill="none" stroke="#f4d692" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="20" y="42" width="60" height="40" rx="5" fill="rgba(244,214,146,0.14)"/><rect x="16" y="30" width="68" height="14" rx="4" fill="rgba(182,52,66,0.34)"/><line x1="50" y1="30" x2="50" y2="82" stroke="#ffe7a8" stroke-width="2.4"/><path d="M50 30 C44 16,28 16,32 27 C35 33,46 31,50 30 Z" fill="rgba(244,214,146,0.28)"/><path d="M50 30 C56 16,72 16,68 27 C65 33,54 31,50 30 Z" fill="rgba(244,214,146,0.28)"/></svg>`;
-            const paintCoach = () => {
-                spreadBody.innerHTML = `
-                    <section class="im-xmas-gatefold im-xmas-emerald">
-                        <canvas class="im-spread-paint-canvas" id="imSpreadPaint" aria-hidden="true"></canvas>
-                        <div class="im-xmas-inner">
-                            <span style="font-family:var(--latin);font-size:11.5px;letter-spacing:0.22em;color:#f4d692">${esc(xmas.dateLabel || "2026.12.25")}</span>
-                            <h2 class="im-xmas-title">${esc(xmas.title || "圣诞夜的鎏金橱窗")}</h2>
-                            <p class="im-xmas-sub">${esc(xmas.subtitle || "")}</p>
-                            <div style="width:106px;height:106px;border-radius:50%;border:1px dashed rgba(244,214,146,0.48);display:grid;place-items:center;background:radial-gradient(circle,rgba(244,214,146,0.16),transparent 70%)">${boxSvg}</div>
-                            <div class="im-xmas-clues${clues.length === 4 ? " is-four" : ""}">
-                                ${clues.map((c, i) => {
-                                    const op = state.coachClues.has(i) || state.coachOpened;
-                                    return `<button type="button" class="im-xmas-clue${op ? " is-open" : ""}" data-cc="${i}"><small style="color:#f4d692;letter-spacing:0.16em;margin-bottom:4px">线索 0${i + 1} · ${op ? "已揭晓" : "轻触拆封"}</small>${op ? esc(c.text || c) : "藏在丝带下的小秘密"}</button>`;
-                                }).join("")}
-                            </div>
-                            ${state.coachOpened
-                                ? `<div class="im-xmas-unbox"><div style="font-family:var(--latin);font-size:11.5px;letter-spacing:0.22em;color:#f4d692">${esc(xmas.revealKicker || "MERRY CHRISTMAS · MY DEAREST")}</div><p class="im-xmas-cue">${esc(xmas.revealCue || "现在，请把视线从屏幕移开，抬头看向我")}</p><p class="im-xmas-sub" style="margin:0 auto">${esc(xmas.revealLead || "")}</p>${xmas.revealSub ? `<p style="margin:6px 0 0;font-family:var(--pen);font-size:0.86rem;color:rgba(255,235,194,0.85)">${esc(xmas.revealSub)}</p>` : ""}</div>`
-                                : `<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button type="button" class="im-xmas-btn" id="imOpenCoach">解开丝带 · 轻启圣诞夜礼盒</button><button type="button" class="im-xmas-ghost" id="imPlayXmas">换上圣诞颂歌《Jingle Bells》</button></div>`}
+            const xmas = YB.christmas || {};
+            const clues = [
+                ["从纽约来的马车", "1941 年，故事从纽约开始。那辆小马车，这次把礼物送到了上海。"],
+                ["皮牌上的字母", "名字只有五个字母。开头的 C，和你在丝带下看到的那枚一模一样。"],
+                ["想陪你出门", "枫树棕配你的藏青色大衣。往肩上一搭，口红、钥匙和工牌都有了家。"]
+            ];
+            spreadBody.innerHTML = `
+                <section class="im-xmas-gatefold im-xmas-emerald">
+                    <canvas class="im-spread-paint-canvas" id="imSpreadPaint" aria-hidden="true"></canvas>
+                    <div class="christmas-window">
+                        <div class="parcel-side">
+                            <small>2026.12.25　·　第一份礼物</small>
+                            <h2>${esc(xmas.title || "圣诞夜的鎏金橱窗")}</h2>
+                            <button type="button" id="imOpenCoach" class="parcel-button" aria-controls="giftNote">
+                                <span class="parcel-art" aria-hidden="true">
+                                    <span class="keepsake parcel"></span>
+                                    <span class="keepsake satchel"></span>
+                                </span>
+                                <span class="parcel-action"></span>
+                            </button>
+                            <button type="button" id="imPlayXmas" class="play-carol">听一首 Jingle Bells</button>
                         </div>
-                    </section>
-                `;
-                mountSpreadPaint(document.getElementById("imSpreadPaint"), "xmasSnow");
-                spreadBody.querySelectorAll("[data-cc]").forEach((b) => b.addEventListener("click", () => { state.coachClues.add(Number(b.dataset.cc)); paintCoach(); }));
-                document.getElementById("imPlayXmas")?.addEventListener("click", () => { musicMuted = false; startAudio("christmas"); showToast("已切换圣诞颂歌《Jingle Bells》"); });
-                document.getElementById("imOpenCoach")?.addEventListener("click", () => { state.coachOpened = true; if (!musicMuted) startAudio("christmas"); spawnPetalBurst(36, ["#ffe6a6", "#fff8e8", "#f6b8cc"]); showToast("圣诞快乐，蕊蕊！"); paintCoach(); });
+                        <section class="gift-note" id="giftNote" aria-live="polite">
+                            <div class="gift-riddle">
+                                <h3>蕊蕊，猜猜是什么？</h3>
+                                <p>拆开礼物前，先翻翻这三张小纸条。</p>
+                                ${clues.map(([label,text],i)=>`
+                                    <button type="button" data-cc="${i}" aria-controls="hint-${i}">
+                                        <i>0${i+1}</i><span>${label}</span>
+                                        <span id="hint-${i}" class="hint-ink">${text}</span>
+                                    </button>`).join("")}
+                                <button class="open-ribbon" type="button">解开丝带</button>
+                            </div>
+                            <div class="gift-answer">
+                                <small>Coach　·　New York</small>
+                                <h3>给蕊蕊的枫树棕手袋</h3>
+                                <p>挑它的时候，我就想到了你穿那件藏青色大衣的样子。</p>
+                                <p>以后出门，它替你装钥匙和口红。至于你的手，还是留给我来牵吧。</p>
+                                <strong>现在，抬头看看我。</strong>
+                                <p>圣诞快乐，蕊蕊。</p>
+                            </div>
+                        </section>
+                    </div>
+                </section>`;
+            const panel = spreadBody.querySelector(".im-xmas-emerald");
+            const gift = panel.querySelector("#imOpenCoach");
+            const clueButtons = panel.querySelectorAll("[data-cc]");
+            function showClue(button, show) {
+                button.setAttribute("aria-expanded",show);
+                button.querySelector(".hint-ink").hidden = !show;
+            }
+            function showGift(open) {
+                state.coachOpened = open;
+                panel.classList.toggle("is-open",open);
+                gift.setAttribute("aria-expanded",open);
+                gift.querySelector(".parcel-action").textContent = open ? "重新系上丝带" : "轻触礼盒，解开丝带";
+                panel.querySelector(".gift-riddle").hidden = open;
+                panel.querySelector(".gift-answer").hidden = !open;
+                clueButtons.forEach((b,i)=>showClue(b,state.coachClues.has(i)));
+            }
+            clueButtons.forEach((button,i) => button.onclick = () => {
+                if (state.coachClues.has(i)) state.coachClues.delete(i);
+                else state.coachClues.add(i);
+                showClue(button, state.coachClues.has(i));
+            });
+            gift.onclick = () => {
+                const opening = !state.coachOpened;
+                if (opening) {
+                    if (!musicMuted) startAudio("christmas");
+                    spawnPetalBurst(36,["#ffe6a6","#fff8e8","#f6b8cc"]);
+                } else state.coachClues.clear();
+                showGift(opening);
+                gift.focus({preventScroll:true});
+                panel.scrollTo({top:0,behavior:REDUCED ? "instant" : "smooth"});
             };
-            paintCoach();
+            panel.querySelector(".open-ribbon").onclick = () => gift.click();
+            panel.querySelector("#imPlayXmas").onclick = () => {
+                musicMuted = false; startAudio("christmas"); showToast("已切换圣诞颂歌《Jingle Bells》");
+            };
+            showGift(state.coachOpened);
+            mountSpreadPaint(panel.querySelector("#imSpreadPaint"),"xmasSnow");
             return;
         }
 
@@ -2005,7 +2163,14 @@
             else if (e.key === "ArrowRight") document.getElementById("imLbNext")?.click();
             return;
         }
-        if (pavModal?.classList.contains("is-open") || tocBackdrop?.classList.contains("is-open")) return;
+        if (pavModal?.classList.contains("is-open")) {
+            if (pavModal.dataset.folio === "birthday") {
+                if (e.key === "ArrowLeft") document.getElementById("imLkPrev")?.click();
+                if (e.key === "ArrowRight") document.getElementById("imLkNext")?.click();
+            }
+            return;
+        }
+        if (tocBackdrop?.classList.contains("is-open")) return;
         if (e.key === "ArrowRight" || e.key === "PageDown") { stopAutoFlip(); goToSpread(state.index + 1); }
         else if (e.key === "ArrowLeft" || e.key === "PageUp") { stopAutoFlip(); goToSpread(state.index - 1); }
     });
