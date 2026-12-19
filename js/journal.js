@@ -214,10 +214,13 @@
         },
         {
             id: "dawn", tag: "Ⅳ · 破晓摘星",
-            heading: "拨云见日，愿望成真——我们真的非常棒！",
+            heading: "十一月二日的早晨",
             paragraphs: [
-                "龙华寺的青烟真的带回了好消息。凭借着自己的智慧、韧劲与勇气，我们两个人都拿到了更好的工作，稳稳接住了命运递来的新起点。",
-                "原来所有看似颠簸的苦旅，都是为了把我们托举向更辽阔的群星。亲爱的，这一年我们不仅谈了一场很甜的恋爱，更成了彼此最可靠、最闪耀的战友——我们真的太棒了！"
+                "11 月 1 日晚上，我还在一本正经地给你讲新手保护期。正想着怎么让你安心，忽然收到了你的消息。",
+                "「宝宝宝宝你也不要太担心～」",
+                "第二天早上，我们在地铁站挥挥手，去各自的新起点。八点三十三分，你又发来一句「哈哈哈哈哈宝宝也一定可以！」",
+                "我总想着，要做那个保护你的人。回头看才发现，那段我也没什么把握的路，你一直牵着我的手。",
+                "五月，你毕业时，我说「循此苦旅，以达天际」。再翻到你画的那座金山，我又想起三月的那句话。循此苦旅，终抵群星。蕊蕊，我们到了。"
             ]
         }
     ];
@@ -248,17 +251,17 @@
         { id: "preface", title: "扉页 · 春晨初见", theme: "pastel" },
         { id: "her", title: "一 · 你走过的这一年", theme: "pastel" },
         { id: "him", title: "二 · 我所经历的这一年", theme: "pastel" },
-        { id: "merge", title: "三 · 汇聚成了我们这一年", theme: "pastel", gatefold: true },
+        { id: "merge", title: "三 · 宝宝花园", theme: "pastel", gatefold: true },
         { id: "seasons", title: "四季 · 印象派油画相册", theme: "pastel" },
         { id: "triumph", title: "循此苦旅，终抵群星", theme: "pastel" },
         { id: "map", title: "我们的足迹", theme: "pastel" },
         { id: "nepal", title: "09.01 · 你的尼泊尔手账", theme: "pastel" },
-        { id: "sync", title: "我们的共脑瞬间 · 100%", theme: "pastel" },
+        { id: "sync", title: "共脑 · 低山臭水遇知音", theme: "pastel" },
         { id: "envelope", title: "这一年，留下的爱与承诺", theme: "pastel" },
         { id: "finale", title: "终章 · 2027 跨年明信片", theme: "pastel" },
         { id: "coach", title: "圣诞夜惊喜 I · 鎏金冬日橱窗", theme: "christmas-emerald", gatefold: true },
         { id: "clover", title: "圣诞夜惊喜 II · 幸运珠宝匣", theme: "christmas-rose", gatefold: true },
-        { id: "back", title: "封底 · 写给 2027 的空白页", theme: "pastel" }
+        { id: "back", title: "封底 · 回家的路上", theme: "pastel" }
     ];
 
     // ==================== DOM 引用与核心状态 ====================
@@ -292,7 +295,9 @@
         mapFilter: "all",
         mapStopIdx: 0,
         mapTimer: null,
+        seasonNote: 0,
         syncIdx: 0,
+        seenPrelude: false,
         envOpen: false,
         envCardIdx: 0,
         promiseStamped: false,
@@ -677,7 +682,7 @@
         ["迷雾", "好在，我们并肩淋雨", "那阵子，我们的工作都起了变化。<br>谁也说不准，下一步会去哪儿。", "现在回头看，我最庆幸的是，<br>那时候，我们还牵着彼此的手。", "三月的田子坊，我们写下了这八个字。"],
         ["灯下", "又是一份简历", "年初，因为一份简历认识你。<br>到了年末，还是简历，", "只是这一次，灯亮到好晚，<br>我一偏头，就能看见你。", "还记得偷偷溜出去面试的日子吗？"],
         ["祈愿", "龙华寺的那缕香", "我们站在古塔下，点了三炷香。<br>看着烟慢慢升起来，", "我在心里偷偷念了两遍。<br>一遍许给你，一遍许给我。", "愿每一场面试，都等来好消息。"],
-        ["破晓", "蕊蕊，我们做到了", "后来，我们俩都收到了好消息，<br>都去了更喜欢的地方。", "再翻到你画的那座金山，<br>我忽然读懂了三月的那句话。", "循此苦旅，终抵群星。我们到了。"]
+        ["破晓", "蕊蕊，我们做到了", "十一月，带着新工作的忐忑，<br>我们在地铁站挥手道别。", "八点三十，我说「加油宝宝！」<br>一分钟后，你也说「加油宝宝！」", "翻开那天清晨的日记。"]
     ];
 
     function paintRidge() {
@@ -717,7 +722,7 @@
                     <path d="M3 11 Q61 0 106 3 L92 9 Q159 -4 296 9 Q188 3 139 6 L83 12 L96 6 Q46 7 3 11Z"/></svg></h3>
                 <p>${first}</p><p>${second}</p>
                 <button class="ridge-slip" title="展开这篇日记" aria-label="展开日记，${st.tag}">
-                    <span>${wish && state.incenseSigned ? "上上签　拨云见日，皆得所愿。" : line}</span>
+                    ${st.id==="dawn"?`<i class="train-picture" aria-hidden="true"></i>`:""}<span>${wish && state.incenseSigned ? "上上签　拨云见日，皆得所愿。" : line}</span>
                     <svg aria-hidden="true" viewBox="0 0 67 104"><use href="#pressed-flower"/></svg>
                 </button>
                 ${wish ? `<button class="incense" id="imIncBtn" ${state.incenseSigned ? "disabled" : ""}>${state.incenseSigned ? "心愿已许" : "点香祈愿"}</button>` : ""}`;
@@ -763,7 +768,7 @@
         "花鸟岛": ["05.29", "你站在海边，风吹着你的草帽。\n那一刻我想，\n画面停在这里就好了。"],
         "苏州平江路": ["07.19", "陪你过生日的那个盛夏，\n我们沿着平江路慢慢地走。\n评弹声落在水面上，灯笼的影子也是。"],
         "临港七夕": ["08.19", "第一个七夕，风里有海的味道。\n那晚在临港，\n一抬头是星空，一偏头就是你。"],
-        "东方明珠生日": ["09.01", "东方明珠下，你把这本手账送给我。\n直到今天，我还常常翻开它。\n往后，我们一起把它翻旧吧。"],
+        "东方明珠生日": ["09.01", "那年生日，你把我们的故事画成了书。\n直到今天，我还常常翻开它。\n往后，我们一起把它翻旧吧。"],
         "莫干山露营": ["10.07 — 08", "在竹海里支起帐篷，\n白天一起看云翻过山头。\n到了夜里，篝火慢慢暗了，星星亮了。"],
         "两家人的祝福": ["10.24", "爸妈惦记着给你带去公司的那顿午饭，\n你爸爸来上海时，郑重交给我的嘱托。\n这些小事，我想记上一辈子。"]
     };
@@ -1084,6 +1089,7 @@
             pavBadge.textContent = "循此苦旅，终抵群星";
             pavTitle.textContent = st.tag.slice(st.tag.indexOf("·") + 1);
             pavBody.innerHTML = st.paragraphs.map(p => `<p>${esc(p)}</p>`).join("");
+            if (st.id === "dawn") pavBody.insertAdjacentHTML("afterbegin",`<div class="station-art" role="img" aria-label="十一月的清晨，站台上挥手道别的我们"></div>`);
             if (src) {
                 const photo = new Image();
                 photo.alt = st.heading;
@@ -1180,33 +1186,280 @@
     }
 
     // ==================== 渲染 14 重翻开跨页内容（01 ~ 14） ====================
+    // 三页小画用同一条路，便签保留当天的称呼和标点。
+    const homeNotes = [
+        ["春", "03.24", "老板路上注意安全！", "到家啦！"],
+        ["夏", "08.13", "宝宝路上注意安全～", "我到家啦宝宝！"],
+        ["冬", "12.11", "源源路上注意安全！", "蕊蕊我到家啦！"]
+    ];
+
+    function dedication() {
+        const photo = CFG.album?.coverPhoto || imagesOf(YEAR_STORIES[0])[0];
+        spreadBody.innerHTML = `
+            <canvas class="im-spread-paint-canvas" id="imSpreadPaint" aria-hidden="true"></canvas>
+            <button type="button" class="first-photo" id="imPrefPol" aria-label="看我们的合照">
+                <span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#heart"/></svg> 我们的合照</span>
+            </button>
+            <section class="dedication">
+                <h2>亲爱的蕊蕊，</h2>
+                <p>初春去顾村，你还叫我老板。<br>后来叫我宝宝，到了冬天，叫我源源。</p>
+                <p>有句话，你从春天一直说到了冬天。</p>
+                <div class="road-tabs" role="group" aria-label="翻看三个季节的便签">
+                    ${homeNotes.map(([season,date],i)=>`<button type="button" data-season="${i}" aria-controls="roadNote">${season} <i>${date}</i></button>`).join("")}
+                </div>
+                <button class="road-note" type="button" id="roadNote" aria-live="polite"></button>
+                <p class="home-thought">被你惦记着回家的感觉，真好。<br>你把我们画成了书。换我画给你看。</p>
+                <div class="signed">${esc(CFG.album?.signature || "周蕊蕊头号粉丝")} <svg aria-hidden="true"><use href="#heart"/></svg></div>
+            </section>`;
+        const photoBtn = spreadBody.querySelector("#imPrefPol");
+        if (photo) photoBtn.onclick = () => openLightbox([{src:photo,date:YEAR,title:CFG.album?.photoCaption || "我们的合照"}]);
+        else photoBtn.disabled = true;
+        const note=spreadBody.querySelector("#roadNote");
+        const tabs=[...spreadBody.querySelectorAll("[data-season]")];
+        function flip(i) {
+            const [season,,her,him] = homeNotes[i];
+            state.seasonNote=i;
+            tabs.forEach((b,k)=>b.setAttribute("aria-pressed", i===k));
+            note.setAttribute("aria-label",`${season}天。她说，${her} 你说，${him} 翻看下一张`);
+            note.innerHTML=`<span class="road-leaf">
+                <span class="road-art tile-${i}"></span>
+                <span class="road-words"><span>${her}</span><span>${him}</span></span>
+                </span>`;
+        }
+        tabs.forEach((b,i)=>b.onclick=()=>flip(i));
+        note.onclick=()=>flip((state.seasonNote+1)%homeNotes.length);
+        flip(state.seasonNote);
+        mountSpreadPaint(spreadBody.querySelector("canvas"),"sakuraButterfly");
+    }
+
+    // 纸上对话按发送顺序排版。鸟鸣的两秒停顿与当时的间隔一致。
+    const conversations = [
+        { name:"知音", title:"三月的暗号", date:"03.05　·　03.14",
+          lines:[["她","梗就是要对能理解的人说"],["我","太对了！"],["她","我们真是低山臭水遇知音了"]],
+          note:"表白第二天，你又说了一遍。<br>「就是这么低山臭水遇知音」" },
+        { name:"香蕉", title:"一万八千年前", date:"03.25　18:47",
+          lines:[["她","那说明一万八千年前我们真的一起摘香蕉！"],["我","哈哈我真的喜欢这句话"],["我","跨越了那么久的时间长河"],["我","与你相逢"]],
+          hint:"轻碰树上的香蕉", surprise:"原来一万八千年前，<br>我们就已经认识了。" },
+        { name:"小笼", title:"数到三，开饭", date:"07.11　00:05",
+          lines:[["她","那我大吃一口！"],["她","大吃两口！"],["她","大吃三口！"],["我","大吃三口"]],
+          hint:"点一点蒸笼，趁热吃", note:"小笼早上九点才到。<br>刚过零点，我们就吃到第三口了。" },
+        { name:"两秒", title:"刚好，两秒", date:"11.19　10:07",
+          lines:[["她","源儿","10:07:28"],["我","蕊儿","10:07:30"],["我","哈哈哈哈你怎么知道我要说这个"],["她","我们共脑！"]],
+          hint:"轻碰小鸟，再看一次", note:"两个字跑去找你，半路遇见了你的两个字。" }
+    ];
+
+    function paintConversations() {
+        const prompts=YB.mindSync?.livePrompts || [];
+        const questions=["一万八千年前，我们在一起摘什么？","小笼包，要一口气吃几口？",...prompts];
+        let question=0;
+        spreadBody.innerHTML=`
+            <section class="kindred-art">
+                <h2>低山臭水遇知音</h2>
+                <nav aria-label="共脑瞬间">${conversations.map((c,i)=>`<button data-memory="${i}" aria-controls="ourLines">${c.name}</button>`).join("")}</nav>
+                <button type="button" class="memory-paint"></button>
+                <span class="memory-hint"></span>
+            </section>
+            <section class="kindred-lines">
+                <article id="ourLines" aria-live="polite"></article>
+                <aside class="draw-question">
+                    <button id="imDrawBtn" type="button">一起倒数，再抽一题</button>
+                    <span aria-live="polite"></span>
+                </aside>
+            </section>`;
+        const art=spreadBody.querySelector(".memory-paint");
+        const lines=spreadBody.querySelector("#ourLines");
+        const hint=spreadBody.querySelector(".memory-hint");
+        const tabs=[...spreadBody.querySelectorAll("[data-memory]")];
+        const draw=spreadBody.querySelector("#imDrawBtn");
+        draw.nextElementSibling.textContent=questions[question];
+        draw.onclick=()=>{
+            question=(question+1)%questions.length;
+            draw.nextElementSibling.textContent=questions[question].replace(/^3-2-1\s*同时说出[：:]/,"");
+        };
+        function select(i) {
+            const c=conversations[i];
+            state.syncIdx=i;
+            tabs.forEach((b,k)=>b.setAttribute("aria-pressed",i===k));
+            const bites=i===2;
+            const timing=i===3 ? [0,2,2.95,4.25] : [0,.54,1.06,1.58];
+            const line=(n,delay)=> {
+                const [who,words,clock]=c.lines[n];
+                return `<p class="spoken ${who==="她"?"hers":"his"}" style="--wait:${delay}s">
+                    <small>${who}${clock?`　${clock}`:""}</small><span>${words}</span></p>`;
+            };
+            lines.innerHTML=`<time>${c.date}</time><h3>${c.title}</h3>
+                <div class="conversation">${bites?"":c.lines.map((_,n)=>line(n,timing[n])).join("")}</div>
+                <p class="memory-after" style="--wait:${timing[c.lines.length-1]+.8}s">${bites?"那天夜里，我给你点了第二天的小笼。":c.note||""}</p>`;
+            art.innerHTML=`<span class="memory-tile tile-${i}">${bites?'<i class="mouthful"></i><i class="mouthful"></i><i class="mouthful"></i>':""}</span>`;
+            let step=0;
+            const say=message=>{hint.textContent=message;art.setAttribute("aria-label",message);};
+            say(c.hint||"轻触小画，翻到下一篇");
+            if(bites) {
+                const after=lines.querySelector(".memory-after");
+                after.style.setProperty("--wait","0s");
+            }
+            art.onclick=()=>{
+                if(i===1 && step===0) {
+                    step++;
+                    art.insertAdjacentHTML("beforeend",`<span class="falling-note">${c.surprise}</span>`);
+                    say("再碰一下，收好纸条");
+                } else if(bites && step<3) {
+                    art.querySelectorAll(".mouthful")[step].classList.add("eaten");
+                    const chat=lines.querySelector(".conversation");
+                    chat.insertAdjacentHTML("beforeend",line(step,0));
+                    step++;
+                    const after=lines.querySelector(".memory-after");
+                    after.textContent="";
+                    if(step===3) {
+                        chat.insertAdjacentHTML("beforeend",line(3,0));
+                        after.innerHTML=c.note;
+                    }
+                    say(["","还剩两只","最后一口","再来一笼"][step]);
+                } else select(i===0 ? 1 : i);
+            };
+        }
+        tabs.forEach((b,k)=>b.onclick=()=>select(k));
+        select(state.syncIdx);
+    }
+
+    // 折纸花。用转轴到指尖的夹角更新扇叶，松开时按末速度减速。
+    function foldFlower(button) {
+        const rotor=button.querySelector(".pin-rotor");
+        let angle=0, spin=null, drag=null, moved=false;
+        function hold() {
+            if(!spin) return;
+            const m=new DOMMatrix(getComputedStyle(rotor).transform);
+            angle=Math.atan2(m.b,m.a)*180/Math.PI;
+            spin.cancel();
+            spin=null;
+            rotor.style.transform=`rotate(${angle}deg)`;
+        }
+        function turn(distance,ms,delay=0) {
+            hold();
+            if(REDUCED) {
+                angle+=36;
+                rotor.style.transform=`rotate(${angle}deg)`;
+                return;
+            }
+            spin=rotor.animate([{transform:`rotate(${angle}deg)`},{transform:`rotate(${angle+distance}deg)`}],
+                {duration:ms,delay,easing:"cubic-bezier(.16,.65,.25,1)",fill:"forwards"});
+        }
+        button.onpointerdown=e=>{
+            if(!e.isPrimary || e.button!==0) return;
+            hold();
+            const r=button.getBoundingClientRect();
+            const bearing=p=>Math.atan2(p.clientY-r.top-r.height/2,p.clientX-r.left-r.width/2);
+            drag={id:e.pointerId,bearing,last:bearing(e),at:e.timeStamp,velocity:0,total:0};
+            moved=false;
+            button.setPointerCapture(e.pointerId);
+        };
+        button.onpointermove=e=>{
+            if(e.pointerId!==drag?.id) return;
+            const a=drag.bearing(e);
+            const delta=((a-drag.last)*180/Math.PI+540)%360-180;
+            drag.velocity=drag.velocity*.36+.64*delta/Math.max(e.timeStamp-drag.at,8);
+            drag.total+=Math.abs(delta);
+            if(drag.total>5) moved=true;
+            drag.at=e.timeStamp;
+            drag.last=a;
+            angle+=delta;
+            rotor.style.transform=`rotate(${angle}deg)`;
+        };
+        button.onpointerup=e=>{
+            if(e.pointerId!==drag?.id) return;
+            if(moved && !REDUCED && e.timeStamp-drag.at<110) {
+                const v=Math.min(3,Math.max(-3,drag.velocity));
+                turn(v*350,900+Math.abs(v)*520);
+            }
+            drag=null;
+        };
+        button.onlostpointercapture=()=>{drag=null;};
+        button.onclick=e=>{
+            if(!moved || !e.detail) turn(620,2600);
+            moved=false;
+        };
+        turn(440,2800,800);
+    }
+
+    function paperFlower() {
+        return `<div class="wind-letter">
+            <button type="button" class="pinwheel" aria-label="轻拨纸花，让它旋转">
+                <span class="pin-rotor">${Array.from({length:8},(_,i)=>`<i style="--a:${45*i}deg"></i>`).join("")}</span>
+                <span class="brass-pin"></span>
+            </button>
+            <div class="wind-copy"><small>05.17　·　轻拨花瓣</small>
+                <p>那晚你说，打开时，中间本来可以像风车一样转的。</p>
+                <p>你说胶水挤多了。我却一直在想，要是能让你也看见它转起来，该多好。</p>
+                <strong>蕊蕊，你看，它转起来了。</strong>
+            </div>
+        </div>`;
+    }
+
+    // 八月的惊喜，十二月的回信。只在本次阅读第一次翻到礼物时播放。
+    function giftPrelude(panel) {
+        const content=panel.querySelector(".christmas-window");
+        panel.insertAdjacentHTML("beforeend",`<button class="gift-prelude" type="button">
+            <span class="prelude-letter">
+                <small>08.18　·　22:37</small>
+                <span>八月，你一边偷偷给我准备礼物，<br>一边又忍不住对我说</span>
+                <strong>「好想给你看好想给你看」</strong>
+                <span>那时我还笑你藏不住秘密。<br>直到今天，才知道你当时的心情。</span>
+                <strong>蕊蕊，我也好想给你看。</strong>
+            </span>
+            <span class="turn-ribbon">轻触，翻开圣诞夜</span>
+        </button>`);
+        const intro=panel.querySelector(".gift-prelude");
+        content.inert=true;
+        panel.classList.add("remembering");
+        function reveal() {
+            if(!intro.isConnected) return;
+            state.seenPrelude=true;
+            panel.classList.remove("remembering");
+            content.inert=false;
+            const focused=document.activeElement===intro;
+            intro.remove();
+            if(focused) content.querySelector(".parcel-button").focus({preventScroll:true});
+        }
+        intro.onclick=reveal;
+        intro.onanimationend=e=>{if(e.target===intro) reveal();};
+    }
+
+    function homecoming() {
+        const [,,her,him]=homeNotes.at(-1);
+        spreadBody.innerHTML=`
+            <section class="snow-road">
+                <div class="winter-scene"><canvas class="im-spread-paint-canvas" id="imSpreadPaint" aria-hidden="true"></canvas></div>
+                <div class="home-letter">
+                    <small>十二月　·　回家的路上</small>
+                    <p>我们看过樱花，看过大海，<br>看过城堡上空盛大的烟花。</p>
+                    <p>可要说哪一刻，<br>是我想往后每天都拥有的……</p>
+                    <p class="last-words">${her}</p>
+                    <p class="last-words">${him}</p>
+                    <h2>2027 年，也请继续<br>惦记我回家吧。</h2>
+                </div>
+                <nav class="back-links">
+                    <button type="button" id="imBackCloseBtn">合上手账</button>
+                    <button type="button" id="imBackNepBtn">再翻你的手账</button>
+                    <button type="button" id="imBackYearBtn">年度之最</button>
+                    <a href="yearbook.html">星空放映厅</a>
+                </nav>
+            </section>`;
+        mountSpreadPaint(spreadBody.querySelector("canvas"),"xmasSnow");
+        spreadBody.querySelector("#imBackCloseBtn").onclick=closeToCover;
+        spreadBody.querySelector("#imBackNepBtn").onclick=()=>openPavilion("birthday",0);
+        spreadBody.querySelector("#imBackYearBtn").onclick=()=>openPavilion("letter",{
+            kicker:"二〇二六年　·　年度之最", heading:"两本手账，同一段余生",
+            text:[...(YB.highlights||[]).map(it=>[it.award||it.label,it.value||it.title,it.note].filter(Boolean).join("　")),
+                "2027 的空白页，我们一起继续画。"].join("\n")
+        });
+    }
+
     function renderSpread(idx) {
         clearSpreadFx();
         const meta = SPREADS[idx];
         spreadBody.classList.toggle("is-gatefold", !!meta.gatefold);
 
-        // ---- 01 · 手写扉页 ----
-        if (idx === 1) {
-            const photo = CFG.album?.coverPhoto || imagesOf(YEAR_STORIES[0])[0];
-            spreadBody.innerHTML = `
-                <canvas class="im-spread-paint-canvas" id="imSpreadPaint" aria-hidden="true"></canvas>
-                <button type="button" class="first-photo" id="imPrefPol" aria-label="看我们的合照">
-                    <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h5l2-3h4l2 3h5v14H3z"/><circle cx="12" cy="13" r="4"/></svg> 我们的合照</span>
-                </button>
-                <section class="dedication">
-                    <h2>亲爱的蕊蕊，</h2>
-                    <p>二月底去顾村，本来是去赏花的。<br>可我最常想起的，是躺在野餐垫上，和你有一搭没一搭说话的那个下午。</p>
-                    <p>后来去看樱花，我还在想怎么牵你的手，你已经先牵起了我的。</p>
-                    <p>九月，你把我们的故事画成了书。<br>这一次，换我画给你看。</p>
-                    <div class="signed">${esc(CFG.album?.signature || "周蕊蕊头号粉丝")} <svg aria-hidden="true"><use href="#heart"/></svg></div>
-                </section>
-            `;
-            const photoBtn = document.getElementById("imPrefPol");
-            if (photo) photoBtn.addEventListener("click", () => openLightbox([{ src:photo, date:YEAR, title:CFG.album?.photoCaption || "我们的合照" }]));
-            else photoBtn.hidden = true;
-            mountSpreadPaint(document.getElementById("imSpreadPaint"), "sakuraButterfly");
-            return;
-        }
+        if (idx === 1) return dedication();
 
         // ---- 02 · 第一章：你走过的这一年 ----
         if (idx === 2) {
@@ -1329,8 +1582,8 @@
 
         // ---- 04 · 花园跨页，画笔等翻页完成后才落下 ----
         if (idx === 4) {
-            const title = inkText(YB.mergeBridge?.title || "以上种种，汇聚成了我们这一年");
-            const subtitle = inkText(YB.mergeBridge?.subtitle || "");
+            const title = "蕊蕊，你的花园长好了";
+            const subtitle = "八月，你的小情书在这里发了芽。\n到了冬天，开成了满园的花。";
             spreadBody.innerHTML = `
                 <section class="im-merge-gatefold" id="imMergeFold" data-scene="paper">
                     <div class="garden-light" aria-hidden="true"></div>
@@ -1338,10 +1591,11 @@
                     <canvas class="garden-ink" aria-hidden="true"></canvas>
                     <canvas class="garden-wet" aria-hidden="true"></canvas>
                     <div class="garden-copy">
-                        <p>你的勇敢，我的笃定</p>
+                        <p>八月二十九日，我说要把小情书放在一起，变成宝宝花园。</p>
                         <h2>${esc(title)}</h2>
                         <p>${esc(subtitle)}</p>
                     </div>
+                    <small class="garden-date">08.29　22:24　·　花园的第一颗种子</small>
                     <button type="button" class="garden-skip" aria-label="跳过绘画和题字"><span>轻点跳过</span></button>
                     <button type="button" class="im-merge-replay" id="imMergeReplay" hidden>再看一遍</button>
                 </section>
@@ -1443,9 +1697,9 @@
                     <div class="im-polaroid" id="imNepCov" style="max-width:320px;margin:0 auto;transform:rotate(-1deg)">
                         <span class="im-tape" style="background:rgba(235,168,190,0.58)" aria-hidden="true"></span>
                         <div class="im-polaroid-img"><img id="imNepImg" alt="尼泊尔押花手工手账本"></div>
-                        <div class="im-polaroid-cap"><span>东方明珠下的珍贵礼物</span><span>九月一日 </span></div>
+                        <div class="im-polaroid-cap"><span>那年生日的礼物</span><span>九月一日 </span></div>
                     </div>
-                    <p class="im-text">你在九月一号亲手把日落金山、花鸟岛海浪、樱花、小王子星空、玫瑰窗日出与永不熄灭的蜡烛画进了这本手账——我也把它小心翼翼地收进了我们的 2026 里。</p>
+                    <p class="im-text">那年生日，你亲手把日落金山、花鸟岛海浪、樱花、小王子星空、玫瑰窗日出与永不熄灭的蜡烛画进了这本手账——我也把它小心翼翼地收进了我们的 2026 里。</p>
                     <button type="button" class="im-btn im-btn-rose" id="imOpenNep">翻开这九页 </button>
                     <div class="im-page-folio">15</div>
                 </section>
@@ -1466,47 +1720,7 @@
             return;
         }
 
-        // ---- 09 · 共脑瞬间 ----
-        if (idx === 9) {
-            const ms = YB.mindSync || {}, moments = Array.isArray(ms.moments) ? ms.moments : [], prompts = Array.isArray(ms.livePrompts) ? ms.livePrompts : [];
-
-            if (state.syncIdx >= moments.length) state.syncIdx = 0;
-            let liveTxt = prompts[0] || "3-2-1 同时说出：今晚最想吃的一道美食！";
-            const paintSync = () => {
-                const cur = moments[state.syncIdx] || {};
-                spreadBody.innerHTML = `
-                    <canvas class="im-spread-paint-canvas" id="imSpreadPaint" aria-hidden="true"></canvas>
-                    <section class="im-page im-page-l">
-                        <h2 class="im-h2">${esc(ms.title || "我们的共脑瞬间")}</h2>
-                        <p class="im-text">${esc(ms.subtitle || "")}</p>
-                        <div class="im-grid-2">
-                            ${moments.map((m, i) => `<button type="button" class="im-node-btn${i === state.syncIdx ? " is-active" : ""}" data-sy="${i}"><span style="min-width:0"><small>${esc(m.code || ("SYNC 0" + (i + 1)))}</small><strong>${esc(m.short || "")}</strong></span></button>`).join("")}
-                        </div>
-                        <div class="im-sticky" style="margin-top:auto;background:#fff4f8;border-color:rgba(226,142,171,0.44)">
-                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><strong style="margin:0;color:var(--sakura-deep)">3-2-1 现场共脑抽签</strong><button type="button" class="im-btn" id="imDrawBtn" style="padding:3px 10px;font-size:11.5px">换一题</button></div>
-                            <div id="imLivePrompt">${esc(liveTxt)}</div>
-                        </div>
-                        <div class="im-page-folio">17</div>
-                    </section>
-                    <section class="im-page im-page-r">
-                        <h3 class="im-h2" style="font-size:1.22rem">「${esc(cur.short || "")}」</h3>
-                        <p class="im-text" style="font-size:0.84rem">${esc(cur.scene || "")}</p>
-                        <div style="display:flex;flex-direction:column;gap:10px">
-                            <div class="im-sticky" style="align-self:flex-start;max-width:92%"><strong>我脑海里刚闪过：</strong>${esc(cur.his || "")}</div>
-                            <div style="text-align:center;font-family:var(--latin);font-size:11.5px;letter-spacing:0.2em;color:var(--sakura-deep)">同频命中 </div>
-                            <div class="im-sticky" style="align-self:flex-end;max-width:92%;background:#ffeef4;border-color:rgba(226,142,171,0.48);color:#5c2638"><strong style="color:var(--sakura-deep)">下一秒你脱口而出：</strong>${esc(cur.her || "")}</div>
-                        </div>
-                        <div class="im-diary-box" style="flex:0;margin-top:auto"><p class="im-text">${esc(cur.note || "")}</p></div>
-                        <div class="im-page-folio">18</div>
-                    </section>
-                `;
-                mountSpreadPaint(document.getElementById("imSpreadPaint"), "pastelWave");
-                spreadBody.querySelectorAll("[data-sy]").forEach((b) => b.addEventListener("click", () => { state.syncIdx = Number(b.dataset.sy); paintSync(); }));
-                document.getElementById("imDrawBtn")?.addEventListener("click", () => { if (!prompts.length) return; liveTxt = prompts[Math.floor(Math.random() * prompts.length)]; const el = document.getElementById("imLivePrompt"); if (el) el.textContent = inkText(liveTxt); showToast("3-2-1，现在同时说出口！"); });
-            };
-            paintSync();
-            return;
-        }
+        if (idx === 9) return paintConversations();
 
         // ---- 10 · 爱与承诺，四封时光信笺 ----
         if (idx === 10) {
@@ -1558,6 +1772,7 @@
                 letter.innerHTML = `
                     <div class="mail-page">
                         <h3>${esc(cur.title)}</h3>
+                        ${i===1 ? paperFlower() : ""}
                         ${cur.img ? `<button type="button" class="im-polaroid" id="imEnvPol" aria-label="放大照片"><span class="im-polaroid-img"><img id="imEnvImg" alt="${esc(cur.title)}"></span></button>` : ""}
                         ${cur.desc ? `<p>${esc(cur.desc)}</p>` : ""}
                         ${cur.quote ? `<blockquote class="letter-extract">${esc(cur.quote.length>96 ? cur.quote.slice(0,72) : cur.quote)}${cur.quote.length>96 ? `… <button class="more-ink">展开信笺</button>` : ""}</blockquote>` : ""}
@@ -1565,6 +1780,7 @@
                         ${cur.isFuture ? `<button type="button" class="more-ink" id="imStampBtn" ${state.promiseStamped ? "disabled" : ""}>${state.promiseStamped ? "已以爱落款 · 余生生效" : esc(cur.stampLabel)}</button>` : ""}
                         <button class="back-to-mail" type="button">回到信封</button>
                     </div>`;
+                if(i===1) foldFlower(letter.querySelector(".pinwheel"));
                 letter.querySelector(".letter-extract .more-ink")?.addEventListener("click", () => openPavilion("letter", {
                     kicker:cur.short, heading:cur.title, text:cur.quote
                 }));
@@ -1593,7 +1809,7 @@
                 reader.classList.toggle("is-open",open);
                 index.inert = letter.inert = !open;
                 reader.querySelector(".mail-dedication").inert = open;
-                if (open && !letter.firstChild) readLetter(state.envCardIdx);
+                if (open) readLetter(state.envCardIdx);
                 if (!open) reader.scrollTop = 0;
             }
             envelope.onclick = () => setEnvelope(!state.envOpen);
@@ -1606,7 +1822,8 @@
         // ---- 11 · 终章：手绘红心倒计时日历（呼应 9.jpg） + 印象派柔夜烟花 ----
         if (idx === 11) {
             const fin = YB.finale || {}, wishes = Array.isArray(YB.wishes) && YB.wishes.length ? YB.wishes : ["一起看海", "平安顺遂", "职场发光", "拍更多合照", "一直在一起"];
-            const letter = cleanText(fin.letter || (CFG.album && CFG.album.letter) || "");
+            const letter = cleanText(fin.letter || (CFG.album && CFG.album.letter) || "")
+                .replace("9 月 1 日东方明珠下，你送我","那年生日，你送我");
             spreadBody.innerHTML = `
                 <section class="im-page im-page-l">
                     <h2 class="im-h2">${esc(fin.title || "新年快乐 · 2027 也请多指教")}</h2>
@@ -1744,43 +1961,12 @@
                 musicMuted = false; startAudio("christmas"); showToast("已切换圣诞颂歌《Jingle Bells》");
             };
             showGift(giftState.opened);
+            if(!milan && !state.seenPrelude && !giftState.opened) giftPrelude(panel);
             mountSpreadPaint(panel.querySelector("#imSpreadPaint"),milan ? "xmasRose" : "xmasSnow");
             return;
         }
 
-        // ---- 14 · 封底：写给 2027 的空白页 ----
-        if (idx === 14) {
-            const hl = Array.isArray(YB.highlights) ? YB.highlights : [];
-            spreadBody.innerHTML = `
-                <canvas class="im-spread-paint-canvas" id="imSpreadPaint" aria-hidden="true"></canvas>
-                <section class="im-page im-page-l">
-                    <h2 class="im-h2">两本手账，同一段余生</h2>
-                    <div class="im-grid-2">
-                        <div class="im-day-stamp" style="padding:12px"><svg class="fleuret" viewBox="0 0 67 104" aria-hidden="true"><use href="#pressed-flower"/></svg><strong style="display:block;font-size:13.5px;color:var(--ink);margin-top:4px">2026.09.01 尼泊尔手账</strong><small style="color:var(--ink-dim)">你画下的山海、落日与永不熄灭的蜡烛</small></div>
-                        <div class="im-day-stamp" style="padding:12px"><svg class="fleuret" viewBox="0 0 67 104" aria-hidden="true"><use href="#pressed-flower"/></svg><strong style="display:block;font-size:13.5px;color:var(--ink);margin-top:4px">2026.12.31 印象手账</strong><small style="color:var(--ink-dim)">这一年的晨樱、并肩、星图与余生承诺</small></div>
-                    </div>
-                    ${hl.length ? `<div style="display:flex;flex-direction:column;gap:7px">${hl.map((it) => `<div class="im-sticky" style="padding:8px 12px"><strong>${esc(it.award || it.label || "年度之最")}</strong>${esc(it.value || it.title || "")}${it.note ? ` — ${esc(it.note)}` : ""}</div>`).join("")}</div>` : ""}
-                    <div class="im-page-folio">25</div>
-                </section>
-                <section class="im-page im-page-r">
-                    <div style="margin:auto 0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px">
-                        <span class="im-satin-bow">2026 已温柔装订</span>
-                        <h3 class="im-h2">2027 的空白页，我们一起继续画</h3>
-                        <p class="im-text" style="max-width:25em">无论翻到哪一页，只要你在身边，往后每一年都会是最温柔的画卷。</p>
-                        <p class="im-hand" style="font-size:1.35rem;margin:0">—— ${esc((CFG.album && CFG.album.signature) || "周蕊蕊头号粉丝")}</p>
-                    </div>
-                    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
-                        <button type="button" class="im-btn im-btn-rose" id="imBackCloseBtn">合上手账</button>
-                        <button type="button" class="im-btn" id="imBackNepBtn">再翻你的尼泊尔手账</button>
-                        <a href="yearbook.html" class="im-btn">2026 星空放映厅 </a>
-                    </div>
-                    <div class="im-page-folio">26</div>
-                </section>
-            `;
-            mountSpreadPaint(document.getElementById("imSpreadPaint"), "sakuraButterfly");
-            document.getElementById("imBackCloseBtn")?.addEventListener("click", closeToCover);
-            document.getElementById("imBackNepBtn")?.addEventListener("click", () => openPavilion("birthday", 0));
-        }
+        if (idx === 14) homecoming();
     }
 
     // ==================== 实时时钟 & 倒计时 ====================
@@ -2092,6 +2278,12 @@
         state.autoTimer = setInterval(() => {
             if (!state.autoOn || state.opening || fx.garden?.hold || tocBackdrop.classList.contains("is-open")) return;
             if (pavModal?.classList.contains("is-open") || lbEl?.classList.contains("is-open")) return;
+            const intro=spreadBody.querySelector(".gift-prelude");
+            if (intro) { intro.click(); return; }
+            if (state.index === 1 && state.seasonNote < homeNotes.length-1) {
+                spreadBody.querySelector("#roadNote").click();
+                return;
+            }
             if (state.index === 6 && state.triumphIdx < RIDGE_NOTES.length - 1) {
                 spreadBody.querySelectorAll("[data-ti]")[state.triumphIdx + 1].click();
                 return;
@@ -2110,7 +2302,7 @@
     document.getElementById("imDogearNext").addEventListener("click", () => nextBtn.click());
     // A detail selected on the first page sits below the fold on a phone.
     spreadBody.addEventListener("click", e => {
-        if (!singlePage.matches || !e.target.closest("[data-hi],[data-mi],[data-si],[data-ms],[data-sy],[data-ei]")) return;
+        if (!singlePage.matches || !e.target.closest("[data-hi],[data-mi],[data-si],[data-ms],[data-ei]")) return;
         requestAnimationFrame(() => {
             const second = spreadBody.querySelector(".im-page-r");
             if (second) spreadBody.scrollTo({top:second.offsetTop,behavior:REDUCED ? "instant" : "smooth"});
@@ -2157,7 +2349,10 @@
 
     // 移动端左右滑动翻页
     let tx0 = 0, ty0 = 0, tOn = false;
-    sceneEl?.addEventListener("touchstart", (e) => { if (e.touches.length === 1) { tx0 = e.touches[0].clientX; ty0 = e.touches[0].clientY; tOn = true; } }, { passive: true });
+    sceneEl?.addEventListener("touchstart", (e) => {
+        tOn = e.touches.length === 1 && !e.target.closest(".pinwheel");
+        if (tOn) { tx0=e.touches[0].clientX; ty0=e.touches[0].clientY; }
+    }, { passive:true });
     sceneEl?.addEventListener("touchend", (e) => {
         if (!tOn || !e.changedTouches.length) return;
         tOn = false;

@@ -20,6 +20,14 @@
     // 对着两套本地手写字形描出的笔心。坐标以 150 单位的 em 方格为准，
     // 每条折线是一次落笔，分开的轮廓保留原笔顺与提按，行草连笔则一气写完。
     const headingPaths = {
+        "蕊": [[38,38,54,32,94,36],[43,19,52,47],[85,15,76,36,67,49],[42,64,37,83],[55,73,69,85,92,85,84,68],[58,57,69,64],[91,57,104,63],[25,115,23,135],[37,122,47,138,65,140,65,122],[42,105,49,113],[61,102,68,109],[77,116,77,131],[88,125,103,139,124,135,115,119],[89,105,96,114],[106,102,127,115]],
+        "你": [[54,31,38,64,12,98],[43,71,42,126],[88,22,74,52,56,73],[80,54,120,51,103,70],[94,74,92,132,75,127],[67,86,59,114],[117,97,133,112]],
+        "的": [[55,29,24,67],[29,75,31,116],[34,63,68,55,60,113,51,107],[40,80,52,77],[34,108,58,102],[106,16,89,52,75,68],[94,58,128,53,118,119,105,139,87,130],[83,80,98,88]],
+        "花": [[40,46,56,42,103,41],[53,18,58,60],[94,14,86,46,69,69],[62,61,37,98,13,127],[51,92,48,138],[80,66,80,118,96,136,133,136,132,108],[107,70,84,94,63,115]],
+        "园": [[39,36,35,123],[46,24,70,17,112,28,114,128,103,136,88,127],[60,43,90,41],[48,67,91,61],[62,69,57,89,48,100],[75,65,79,91,93,97,93,78],[48,118,96,115]],
+        "长": [[85,24,51,52],[18,74,73,55,104,56],[50,18,45,132,65,111],[58,64,93,97,134,119]],
+        "好": [[50,29,29,82,63,119],[12,71,57,56],[61,57,46,89,16,115],[81,35,111,32,94,52],[95,56,102,97,96,127,76,119],[66,81,94,71,138,71]],
+        "了": [[46,27,102,22,80,42],[77,44,86,69,82,112,58,132,44,116]],
         "以": [[22,58,35,83,34,111,24,128,60,82],[57,44,70,54],[105,44,95,79,72,111,44,131],[98,107,118,120,125,134]],
         "上": [[58,28,66,39,61,116],[62,67,88,61,96,66],[12,126,53,115,110,114,137,119]],
         "种": [[60,20,33,38],[17,67,46,54,75,52],[50,45,48,78,46,125],[47,58,34,84,12,108],[48,72,67,81],
@@ -43,6 +51,20 @@
             [14,94,49,86,100,81,135,83],[77,35,79,75,76,145]]
     };
     const scriptPaths = {
+        "八":[[44,70,18,103],[65,66,83,79,99,98,133,109]],
+        "月":[[54,57,52,103,43,129,36,124],[51,47,102,40,111,53,109,130,86,119],[64,68,92,68],[58,97,101,84]],
+        "小":[[76,47,82,60,81,122,60,112],[66,90,36,112,19,105],[103,91,128,107]],
+        "情":[[23,65,11,83],[36,39,34,133],[38,62,55,55],[71,49,122,40],[75,65,114,57],[93,23,91,80],[64,88,109,78,140,75],[85,100,86,141],[89,98,113,90,112,143,102,142],[89,108,108,102],[89,126,112,118]],
+        "书":[[28,54,88,51,71,76],[24,83,97,71,108,84,99,108,91,101],[56,30,61,147],[113,46,124,51]],
+        "里":[[37,51,54,89],[49,45,109,42,98,85],[50,71,95,65],[55,88,98,84],[78,58,78,122],[40,109,100,103],[39,130,108,125]],
+        "发":[[46,52,27,80,104,55],[82,35,57,93,33,130],[73,84,94,78,80,107,64,121],[72,95,102,129,130,141],[115,44,125,43]],
+        "芽":[[21,46,123,40],[55,28,63,56],[103,25,82,61],[54,68,104,60],[70,72,36,96,111,83],[88,75,91,141,77,139],[84,97,48,126]],
+        "到":[[13,40,80,32],[68,40,25,71,70,59],[71,55,81,62],[26,94,70,82],[57,71,55,105],[76,94,37,122],[114,49,106,70,99,54],[134,22,132,150]],
+        "冬":[[54,39,38,56],[45,57,81,37,43,103,11,124],[40,74,85,79,125,95,139,94],[62,100,69,125],[69,134,82,141]],
+        "天":[[34,49,78,42],[23,86,65,74,103,72],[49,51,57,76,45,111,27,126],[73,90,97,121,132,138]],
+        "开":[[41,32,114,23],[21,76,85,55,126,55],[62,47,59,93,34,126],[91,37,88,144]],
+        "成":[[20,70,94,56],[26,76,28,110,15,124],[31,92,62,82,46,120],[55,20,68,49,91,104,130,151,134,139],[100,81,87,107,67,126],[100,33,115,33]],
+        "满":[[24,53,40,59],[24,77,36,98],[46,89,31,129],[58,65,126,55],[71,42,80,73],[112,36,95,74],[61,85,116,76],[63,102,66,132],[65,98,120,91,115,135,103,138],[89,81,75,124],[83,106,96,114],[105,92,94,122],[108,105,115,111]],
         "你": [[58,48,33,75,10,97],[43,85,40,111,42,130],[87,39,74,60,62,86],[72,76,102,68,130,62,111,79],
             [97,79,104,87,101,134,87,124],[78,104,65,122],[119,101,139,115]],
         "的": [[52,50,23,76],[15,80,24,104,35,128],[43,81,65,79,58,129,48,122,35,126],[34,103,54,98],
@@ -141,7 +163,7 @@
     // 记录墨迹抵达时间。提笔移动时没有墨迹，交叉处优先显示较早的一笔。
     function prepareGlyph(ch, title, size, color) {
         const face = title ? "Journal" : "LongCang";
-        const lines = (title ? headingPaths[ch] : scriptPaths[ch]) || [[12,45,74,70,137,102]];
+        const lines = (title ? headingPaths[ch] : scriptPaths[ch] || headingPaths[ch]) || [[12,45,74,70,137,102]];
         const em = Math.ceil(size);
         const pad = Math.ceil(em * .15);
         const tile = surface(em + 2*pad, em + 2*pad);
@@ -244,7 +266,7 @@
                 if (ch !== " ") {
                     const color = palette(i / Math.max(1,chars.length-1));
                     const g = prepareGlyph(ch,heading,fontSize*ratio,rgb(color));
-                    const stress = heading && "我们".includes(ch) ? 1.38 : 1;
+                    const stress = heading && ch==="蕊" ? 1.23 : 1;
                     glyphs.push({ x:ch==="，" ? x-.17*fontSize : x, y:y-g.em/ratio*.5, color, g, weight:g.weight*stress,
                         travel: /[，。]/.test(ch) ? .31 : .15 });
                 }
@@ -257,8 +279,6 @@
                 clock += span;
             }
         }
-        writeLine("你的勇敢，我的笃定",home-row*.99, size*.91,false,.92,0,t=>mix(rose,ochre,t));
-        clock += .21;
         let pos = 0;
         for (const [i,line] of lines.entries()) {
             if (i) clock += .16;
@@ -275,12 +295,11 @@
         // 从题末回到左边起笔，手腕需要走过大半个跨页。
         steps.push({rule,start:clock+.33,duration:.58});
         clock += 1.20;
-        const parts = subtitle.split(/(?<=交汇，)/);
-        const body = narrow ? parts.flatMap(s=>s.split(/(?<=——|家庭，)/)).filter(Boolean) : parts;
+        const body = subtitle.split("\n");
         const bodySize = Math.min(size, (h*.846 - bodyY) / Math.max(1,(body.length-1)*1.56+.55));
         for (const [i,line] of body.entries()) {
             if (i) clock += narrow ? .17 : .23;
-            writeLine(line,bodyY+i*bodySize*1.56,bodySize,false,3.45*line.length/subtitle.length,0,()=>sepia);
+            writeLine(line,bodyY+i*bodySize*1.56,bodySize,false,4.4*line.length/subtitle.length,0,()=>sepia);
         }
         return {steps, duration:clock};
     }
@@ -460,14 +479,15 @@
 
     const glide = t => lerp(t,ease(t),.56);
     function paintPaths(w,h) {
-        let t=.56;
+        let t=2.72;
         const result=washes.map(([time,flight,width,color,coords])=>{
             const curve=path(coords.map((n,i)=>n*.01*(i%2?h:w)));
             const step={start:t, duration:time*.89, width, color, curve};
             t+=step.duration+flight;
             return step;
         });
-        return {strokes:result, duration:t};
+        const seed=sprout(w,h);
+        return {strokes:result, seed, route:seed.concat(result), duration:t};
     }
 
     // 单独制作干刷触点。中心有颜料堆积，外缘可见分束的飞白和零星的短笔触。
@@ -490,6 +510,61 @@
         return stamp;
     }
 
+    // 信笺和第一抹绿色都画在纸面上，后续的笔触会逐渐把它们染成花田。
+    function seedLetters(ctx,w,h) {
+        const scale=Math.min(w*.70,h*.72);
+        ctx.save();ctx.translate(.48*w,.56*h);ctx.scale(scale,scale);
+        const outline=(x,y,angle,shade)=>{
+            ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+            ctx.fillStyle=shade;ctx.shadowColor="#6330133d";ctx.shadowBlur=scale*.028;ctx.shadowOffsetY=scale*.012;
+            ctx.fillRect(-.5,-.258,1,.516);ctx.shadowColor="transparent";
+            ctx.strokeStyle="#ac7c4540";ctx.lineWidth=.002;
+            for(let i=0;i<5;i++) {
+                ctx.beginPath();ctx.moveTo(-.43,-.125+i*.075);ctx.lineTo(.42,-.125+i*.075);ctx.stroke();
+            }
+            ctx.restore();
+        };
+        outline(.015,-.046,-.16,"#ffedcb");outline(-.044,.026,.14,"#fff7e9");
+        outline(0,0,-.04,"#fffaef");
+        ctx.rotate(-.04);
+        ctx.textAlign="center";ctx.fillStyle="#9b6844";ctx.font='.047px JournalPen';
+        ctx.fillText("08.29　·　22:24",0,-.151);
+        ctx.font='.062px Journal';ctx.fillStyle="#663e28";
+        ctx.fillText("把各种各样的小情书放一起",0,-.01);
+        ctx.fillStyle="#aa473e";ctx.fillText("变成宝宝花园！",0,.14);
+        ctx.restore();
+    }
+
+    function sprout(w,h) {
+        const size=Math.min(w*.7,h*.72);
+        const x=w*.48+size*.38, y=h*.56-size*.225;
+        const coords=[[0,0,-.05,-.09,-.08,-.19,-.06,-.29],
+            [-.075,-.17,-.14,-.22,-.205,-.23,-.14,-.17,-.075,-.17],
+            [-.065,-.26,-.04,-.34,.035,-.39,.01,-.31,-.065,-.26]];
+        return coords.map((p,i)=>({
+            start:[.58,1.14,1.60][i],duration:[.46,.4,.4][i],width:.16,
+            color:[[90,112,54],[115,139,57],[151,166,67]][i],
+            curve:path(p.map((n,j)=>n*size+(j%2?y:x)))
+        }));
+    }
+
+    function inkSprout(ctx,strokes,time,scale) {
+        ctx.save();ctx.lineCap="round";ctx.lineJoin="round";
+        strokes.forEach((s,i)=>{
+            const f=glide(clamp((time-s.start)/s.duration));
+            if(!f) return;
+            ctx.strokeStyle=rgb(s.color);ctx.fillStyle=rgb(s.color);
+            ctx.lineWidth=scale*(i?.005:.006);
+            ctx.beginPath();
+            for(let k=0;k<=32;k++){
+                const p=s.curve.at(f*k/32);
+                ctx.lineTo(p.x,p.y);
+            }
+            ctx.stroke();if(i)ctx.fill();
+        });
+        ctx.restore();
+    }
+
     function primedPaper(ctx,w,h) {
         const paper=surface(256,256), g=paper.getContext("2d");
         const rng=randomSequence(413);
@@ -510,6 +585,7 @@
         const tint=ctx.createRadialGradient(w*.43,h*.37,0,w*.46,h*.46,Math.hypot(w,h)*.6);
         tint.addColorStop(0,"#fffdf86b");tint.addColorStop(.75,"#fffcf211");tint.addColorStop(1,"#c091543d");
         ctx.fillStyle=tint;ctx.fillRect(0,0,w,h);
+        seedLetters(ctx,w,h);
         ctx.globalCompositeOperation="destination-out";
     }
 
@@ -550,9 +626,9 @@
     }
 
     function paintingTip(w,h,painting,time) {
-        let prev = {x:w*1.08,y:-h*.21,color:painting.strokes[0].color};
+        let prev = {x:w*1.08,y:-h*.21,color:painting.route[0].color};
         let last=0;
-        for (const s of painting.strokes) {
+        for (const s of painting.route) {
             if (time<s.start) {
                 const f=clamp((time-last)/(s.start-last));
                 return airMove(prev,{...s.curve.at(0),color:s.color},f,h*.021);
@@ -616,6 +692,47 @@
                 color:left ? ["#ffc5c6","#d65b83","#fff0e0"][i%3] : ["#ffd684","#f8a863","#ffeed2"][i%3],
                 open:left ? 5.1+x*3+rng()*.8 : 7+(1-x)*3+rng()*.68};
         });
+        // 左页的小樱花和右页的向日葵共用一组花瓣笔触，种子固定，重播时长在原位。
+        const blooms=[
+            [.044,.90,.028,5], [.093,.935,.043,5], [.18,.88,.027,5], [.238,.963,.032,5],
+            [.77,.963,.038,16], [.844,.897,.052,17], [.929,.947,.042,15], [.982,.848,.028,14]
+        ].map(([x,y,r,n],index)=>({
+            x:x*w, y:y*h, r:r*scale, n, phase:rng()*tau, open:9.8+index*.23,
+            petals:Array.from({length:n},(_,k)=>({
+                angle:(k+rng()*.27)*tau/n, length:.8+rng()*.27,
+                color:(n===5?["#fff0de","#f9acaa","#ffe0ce"]:["#ffb123","#f5cc58","#ffd987"])[k%3]
+            }))
+        }));
+        function bloom(ctx,b,t) {
+            const f=ramp(b.open,b.open+.88,t);
+            if(!f) return;
+            const sway=Math.sin(b.phase+t*1.41);
+            const x=b.x+sway*b.r*.11, r=f*b.r;
+            ctx.save();
+            ctx.globalAlpha*=f*.91;
+            ctx.strokeStyle="#67743d";ctx.lineWidth=b.r*.088;
+            ctx.beginPath(); ctx.moveTo(b.x-b.r*.38,h);
+            ctx.quadraticCurveTo(b.x-b.r*.25,b.y+b.r*1.6,x,b.y);ctx.stroke();
+            ctx.translate(x,b.y);ctx.rotate(b.phase+sway*.047);
+            for(const petal of b.petals) {
+                ctx.save();ctx.rotate(petal.angle);
+                ctx.fillStyle=petal.color;
+                ctx.beginPath();
+                ctx.ellipse(r*.55,0,r*.58*petal.length,r*(b.n===5?.38:.14),-.18,0,tau);
+                ctx.fill();
+                ctx.fillStyle=b.n===5?"#cf536c75":"#ffec8e9c";
+                ctx.beginPath();ctx.ellipse(.49*r,.03*r,r*.31,r*.06,-.2,0,tau);ctx.fill();
+                ctx.restore();
+            }
+            ctx.fillStyle=b.n===5?"#f7c469":"#894722";
+            ctx.beginPath();ctx.arc(0,0,r*(b.n===5?.18:.39),0,tau);ctx.fill();
+            ctx.fillStyle=b.n===5?"#fffbc3":"#c27e28";
+            for(let j=0;j<b.n;j++) {
+                ctx.rotate(2.4);
+                ctx.fillRect(.066*r*Math.sqrt(j),0,.06*r,.07*r);
+            }
+            ctx.restore();
+        }
         return function breeze(ctx,t) {
             ctx.save();
             const opacity=ctx.globalAlpha;
@@ -624,7 +741,7 @@
                 if (!grow) continue;
                 const x=bud.x+Math.sin(t*1.54+bud.y*.08)*scale*.003;
                 const r=bud.size*grow;
-                ctx.globalAlpha=.82*grow;
+                ctx.globalAlpha=opacity*.82*grow;
                 ctx.fillStyle=bud.color;
                 ctx.beginPath();
                 for(let k=0;k<4;k++) {
@@ -656,6 +773,8 @@
                     ctx.fill();
                 }
             }
+            ctx.globalAlpha=opacity;
+            for(const b of blooms) bloom(ctx,b,t);
             ctx.restore();
         };
     }
@@ -833,6 +952,11 @@
             if (t>=endAt) {finish();return;}
             const fine=ramp(transition-.08,writingAt,t);
             if (lastPaint<transition+.13) {
+                if(lastPaint<2.05) {
+                    ctx.save();ctx.globalCompositeOperation="source-over";
+                    inkSprout(ctx,painting.seed,Math.min(t,2.05),Math.min(w,h));
+                    ctx.restore();
+                }
                 deposit(ctx,stamp,w,h,painting.strokes,lastPaint,t);
                 lastPaint=t;
             }
@@ -885,7 +1009,7 @@
         }
         skip.onclick=finish;
         replay.onclick=replayAll;
-        Promise.all([art.decode(),document.fonts.load("50px Journal"),document.fonts.load("32px LongCang")])
+        Promise.all([art.decode(),document.fonts.load("50px Journal", options.title),document.fonts.load("32px LongCang",options.subtitle),document.fonts.load("32px JournalPen","08.29")])
             .then(()=>{
                 if (destroyed) return;
                 ready=true;

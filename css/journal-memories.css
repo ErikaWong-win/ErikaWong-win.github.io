@@ -1,0 +1,276 @@
+@font-face {
+    font-family:"Journal"; src:url(../fonts/journal-hand-extra.woff2) format("woff2");
+    font-display:swap; unicode-range:U+4F18,U+5237,U+5269,U+5319,U+53C9,U+5708,U+5784,U+5806,U+589E,U+58A8,U+5957,U+5AE9,U+5BBD,U+5C16,U+5C40,U+5E45,U+5F27,U+5F2F,U+5F84,U+5FCD,U+622A,U+6295,U+62E2,U+6324,U+6325,U+63CF,U+6746,U+6761,U+679A,U+6805,U+6839,U+6843,U+6E10,U+6E90,U+72ED,U+758F,U+75D5,U+78B0,U+79EF,U+7A0D,U+7A57,U+7B8D,U+7D20,U+7EBD,U+80E1,U+80F6,U+8155,U+8179,U+81ED,U+82BD,U+830E,U+84B8,U+8549,U+8638,U+878D,U+8C1C,U+8F74,U+8F83,U+8F86,U+9010,U+9022,U+90BB,U+91C7,U+94A5,U+94C1,U+94DC,U+94FA,U+950B,U+9645,U+989C,U+9E23;
+}
+@font-face {
+    font-family:"LongCang"; src:url(../fonts/journal-script-extra.woff2) format("woff2");
+    font-display:swap; unicode-range:U+4F18,U+5237,U+5269,U+5319,U+53C9,U+5708,U+5784,U+5806,U+589E,U+58A8,U+5957,U+5AE9,U+5BBD,U+5C16,U+5C40,U+5E45,U+5F27,U+5F2F,U+5F84,U+5FCD,U+622A,U+6295,U+62E2,U+6324,U+6325,U+63CF,U+6746,U+6761,U+679A,U+6805,U+6839,U+6843,U+6E10,U+6E90,U+72ED,U+758F,U+75D5,U+78B0,U+79EF,U+7A0D,U+7A57,U+7B8D,U+7D20,U+7EBD,U+80E1,U+80F6,U+8155,U+8179,U+81ED,U+82BD,U+830E,U+84B8,U+8549,U+8638,U+878D,U+8C1C,U+8F74,U+8F83,U+8F86,U+9010,U+9022,U+90BB,U+91C7,U+94A5,U+94C1,U+94DC,U+94FA,U+950B,U+9645,U+989C,U+9E23;
+}
+@font-face {
+    font-family:"JournalPen"; src:url(../fonts/journal-pen-extra.woff2) format("woff2");
+    font-display:swap; unicode-range:U+4F18,U+5237,U+5269,U+5319,U+53C9,U+5708,U+5784,U+5806,U+589E,U+58A8,U+5957,U+5AE9,U+5BBD,U+5C16,U+5C40,U+5E45,U+5F27,U+5F2F,U+5F84,U+5FCD,U+622A,U+6295,U+62E2,U+6324,U+6325,U+63CF,U+6746,U+6761,U+679A,U+6805,U+6839,U+6843,U+6E10,U+6E90,U+72ED,U+758F,U+75D5,U+78B0,U+79EF,U+7A0D,U+7A57,U+7B8D,U+7D20,U+7EBD,U+80E1,U+80F6,U+8155,U+8179,U+81ED,U+82BD,U+830E,U+84B8,U+8549,U+8638,U+878D,U+8C1C,U+8F74,U+8F83,U+8F86,U+9010,U+9022,U+90BB,U+91C7,U+94A5,U+94C1,U+94DC,U+94FA,U+950B,U+9645,U+989C,U+9E23;
+}
+
+/* 归家小路、站台和四幅共脑插画按画册四角取景。 */
+.tile-0 { background-position:left top; }
+.tile-1 { background-position:right top; }
+.tile-2 { background-position:left bottom; }
+.tile-3 { background-position:right bottom; }
+.train-picture,.station-art {
+    display:block;
+    background-image:url(../images/journal/homeward.webp);
+    background-size:201% 202%;
+}
+.dedication {
+    font:400 calc(min(var(--page-w),var(--page-h)*.8) * .0405)/1.53 var(--script);
+    padding:0 7.8% 0 8%; transform:none; text-shadow:0 0 .22em #fff8e8,0 0 .52em #fff6de;
+}
+.dedication h2 { font-size:1.62em; margin:0; }
+.dedication p { margin:.39em 0; }
+.dedication .signed { color:#813528; margin:.38em .6em 0 0; font: .92em var(--hand); text-shadow:0 1px 3px #fff5e6, 0 0 .33em #fff; }
+.dedication .home-thought {text-wrap:balance;}
+.first-photo svg { fill:#ab504a; stroke:none; }
+.road-tabs,.kindred-art nav {
+    display:flex; justify-content:space-around; align-items:end; position:relative;
+}
+.road-tabs button,.kindred-art nav button {
+    font:1.04em/1.3 var(--hand);
+    position:relative; color:#70513a; padding:.42em .13em .38em;
+    isolation:isolate; flex:1;
+}
+.road-tabs i { font:1em var(--latin); }
+.road-tabs button[aria-pressed=true],.kindred-art nav button[aria-pressed=true] { color:#a03f28; }
+.road-tabs button[aria-pressed=true]::before,.kindred-art nav button[aria-pressed=true]::before {
+    content:"";position:absolute; inset:51% 8% 16%;z-index:-1;background:#f3b97273;
+    clip-path:polygon(1% 15%,97% 0,95% 40%,100% 82%,2% 98%,6% 53%);
+}
+.road-note {
+    position:relative; display:block; width:89%; margin:.25em auto .5em; color:inherit;
+    perspective:900px; font:inherit; transform:rotate(-1deg);
+    background:#f8edce; box-shadow:1px 3px 6px #53260433,4px 6px #fdf6e6,5px 7px 4px #65320d33;
+}
+.road-leaf {
+    display:block; padding:2.8%; background:#fffdfa; transform-origin:top;
+    animation:unfold-note .65s var(--ease-book) both;
+}
+.road-art { display:block; position:relative; overflow:hidden; width:100%; aspect-ratio:2.65; background:none; }
+.road-art::before { content:"";position:absolute; width:100%; aspect-ratio:1.5; left:0; top:50%; transform:translateY(-50%);
+    background-image:url(../images/journal/homeward.webp); background-size:201% 202%; }
+.road-art.tile-1::before { background-position:right top; }
+.road-art.tile-2::before { background-position:left bottom; }
+.road-words { display:flex; flex-direction:column; margin:.32em 4% 0; text-align:left; color:#9a4132; font:1.05em/1.25 var(--hand); }
+.road-words span+span { text-align:right; color:#385358; }
+.road-note::after { content:""; position:absolute;bottom:0;right:0; border: .5em solid; border-color:#edd9b6 #dbba83 #dbba83 #edd9b6; }
+@keyframes unfold-note { from { transform:rotateX(-64deg);opacity:.24; } to {transform:none;opacity:1;} }
+.train-picture { width:19%; aspect-ratio:1.5; background-position:right bottom; transform:rotate(-5deg); border:.09em solid white; box-shadow:0 2px 3px #64370844; float:left; margin-right:.42em; }
+.station-art { background-position:right bottom; width:100%;aspect-ratio:1.5; margin:.7em auto; border:6px solid #fffaf1; box-shadow:0 4px 7px #60320830; transform:rotate(-1deg); }
+.garden-date { position:absolute;top:26%;left:0; width:100%;text-align:center; font:clamp(14px,min(2.4cqh,4cqw),21px)/1.3 var(--pen); color:#87451f; text-shadow:0 0 5px #fff5de; opacity:0; }
+.im-merge-gatefold:is(.is-revealed,.garden-fallback) .garden-date { opacity:1; transition:opacity .8s; }
+
+/* 两页画笺。翻到小笼时三只分别从原画取形，最后露出空蒸笼。 */
+.im-spread-body[data-art="9"] {
+    --veil:linear-gradient(165deg,#fff8e3c7,#fff9eced 46%,#fff6e9ba 84%,#fff5df46);
+    font:clamp(15px,calc(var(--page-w)*.04),24px)/1.4 var(--script);
+    color:#512e1d;
+}
+.kindred-art,.kindred-lines { padding:7% 8%; display:flex; flex-direction:column; justify-content:center; position:relative; }
+.kindred-art { padding-right:9%; }
+.kindred-art h2 { font:normal 1.94em/1.23 var(--hand); margin:0 0 .32em; text-align:center; transform:rotate(-3deg); }
+.kindred-art nav { border-bottom:1px dashed #b18a588c; }
+.memory-paint {
+    width:100%; aspect-ratio:1.43; margin:1.3em auto .7em; padding:2.5% 2.5% 5%;
+    position:relative; background:#fffdfa; box-shadow:1px 6px 10px #66391140; transform:rotate(-2deg);
+}
+.memory-paint::before {
+    content:""; position:absolute; inset:-4% 31% auto; height:10%;
+    transform:rotate(4deg); background:repeating-linear-gradient(45deg,#cc917f99 0 6px,#ffebbacc 6px 13px); z-index:2;
+}
+.memory-tile,.mouthful {
+    display:block; width:100%; height:100%; position:relative; background-image:url(../images/journal/kindred.webp);
+    background-size:201% 201%;animation:ink-arrive .5s both;
+}
+.memory-tile.tile-2 { background:url(../images/journal/steamer.webp) center / 100% 100%; }
+.mouthful { position:absolute; inset:0; background-position:left bottom; transition:opacity .3s; }
+.mouthful:nth-child(1) { clip-path:polygon(15% 25%,38% 15%,52% 33%,48% 50%,32% 57%,18% 46%); }
+.mouthful:nth-child(2) { clip-path:polygon(47% 28%,68% 16%,79% 28%,80% 49%,68% 58%,48% 52%); }
+.mouthful:nth-child(3) { clip-path:polygon(32% 60%,34% 52%,38% 46%,41% 43%,45% 42%,46% 38%,49% 37%,52% 38%,53% 41%,57% 43%,59% 47%,61% 50%,64% 59%,63% 63%,62% 66%,52% 68%,45% 67%,34% 63%); }
+.mouthful.eaten { opacity:0; animation:none; }
+.memory-hint { font:1em/1.6 var(--script); color:#82442d; text-align:center; }
+.falling-note {
+    position:absolute; inset:auto 8% 4%; padding:.6em .4em; background:#fff4d7;
+    box-shadow:1px 3px 9px #52341080; color:#753729; font:1em/1.4 var(--hand);
+    transform:rotate(4deg); animation:slip-drop 1s both;
+}
+@keyframes slip-drop {
+    from { opacity:0; transform:translateY(-120%) rotate(-15deg) scale(.46); }
+    60% { opacity:1;transform:translateY(-28%) rotate(9deg); }
+}
+.kindred-lines { padding-left:9%; }
+.kindred-lines time,.wind-copy small { font:1em/1.5 var(--latin);color:#955237; }
+.kindred-lines h3 { font:normal 1.56em/1.35 var(--hand); margin:.05em 0 .4em; }
+.conversation { display:flex; flex-direction:column; gap:.48em; }
+.spoken {
+    display:flex; flex-direction:column; margin:0; max-width:90%;
+    color:#993a37; font:1.18em/1.23 var(--hand);
+    animation:stroke-in .53s var(--wait) both;
+}
+.spoken small { font:.69em/1.3 var(--pen); color:#805b45; }
+.spoken.his { text-align:right; color:#37555b; align-self:flex-end; animation-name:stroke-back; }
+@keyframes stroke-in { from {clip-path:inset(0 100% 0 0);} to {clip-path:inset(0 -4% 0 0);} }
+@keyframes stroke-back { from {clip-path:inset(0 0 0 100%);} to {clip-path:inset(0 0 0 -4%);} }
+.memory-after { margin:1em 0 .7em; animation:ink-arrive .7s var(--wait) both; }
+.draw-question { border-top:1px dashed #aa855886; margin-top:.6em; padding-top:.4em; font-size:.95em; }
+.draw-question button { display:block; font:1em var(--hand);color:#983525; padding:.4em 0; }
+.draw-question span { display:block; }
+
+/* 五月的手工花。纸瓣由两面折成，外层负责展开，内层负责转动。 */
+.wind-letter { text-align:center; margin:0 -.4em .75em; padding:.8em 4%; background:linear-gradient(117deg,#ffedd7ab,#fff8eb93); }
+.pinwheel {
+    width:52%; aspect-ratio:1; margin:.1em auto .5em; display:block; position:relative; isolation:isolate;
+    touch-action:none; user-select:none; cursor:grab; perspective:420px;
+    filter:drop-shadow(3px 7px 6px #73361559);
+}
+.pinwheel:active { cursor:grabbing; }
+.pin-rotor { position:absolute; inset:0; }
+.pin-rotor i {
+    --dark:#ac433e; --mid:#e77869; --light:#ffdac2;
+    position:absolute; left:49%;bottom:49%; width:46%;height:51%;transform-origin:2% 98%;
+    clip-path:polygon(0 100%,10% 49%,0 10%,29% 0,69% 8%,88% 24%,70% 58%,52% 67%);
+    background:linear-gradient(124deg,var(--dark),var(--mid) 34%,var(--light) 62%,var(--dark) 97%);
+    transform:rotate(var(--a)) rotateX(10deg) rotateY(-8deg);
+    animation:fold-out 1.05s cubic-bezier(.17,.78,.31,1.21) both;
+}
+.pin-rotor i:nth-child(even) { --dark:#ae5d30;--mid:#ffb16b;--light:#ffedc9; }
+.pin-rotor i::before,.pin-rotor i::after { content:""; position:absolute; inset:0; }
+.pin-rotor i::before { background:radial-gradient(circle, #fff6eb66 0 9%,transparent 14%) 0 0 / .42em .42em,linear-gradient(32deg,var(--dark),var(--mid) 38%,#fff4df 81%); clip-path:polygon(0 100%,0 10%,67% 9%); }
+.pin-rotor i::after { background:linear-gradient(35deg,var(--dark),var(--light) 71%); clip-path:polygon(0 100%,100% 68%,80% 100%); }
+.brass-pin { position:absolute;inset:42%; border-radius:50%; background:radial-gradient(circle at 35% 32%,#fffddc 3%,#f7ce76 21%,#91451b 64%,#edd59c 72%); box-shadow:1px 2px 3px #66260e66; }
+@keyframes fold-out { 0% { transform:rotate(var(--a)) rotateX(86deg) rotateY(-55deg) scale(.18); } }
+.wind-copy p { margin:.32em 0; }
+.wind-copy strong { color:#9b452e; font:normal 1.1em/1.55 var(--hand); animation:ink-arrive .75s 1.4s both; }
+.wind-copy small { font-family:var(--pen); }
+
+/* 圣诞礼物的回信 */
+.im-xmas-gatefold.remembering { overflow:hidden; }
+.remembering .christmas-window { visibility:hidden; }
+.gift-prelude {
+    position:absolute; inset:0; width:100%;height:100%;overflow:auto; display:flex;flex-direction:column;align-items:center;
+    z-index:3; padding:2%; color:#fff7dd;
+    text-shadow:0 1px 4px #091213;
+    background:radial-gradient(ellipse at 50% 46%,#173234f7,#182e2cc9 49%,#0f222c5e 88%),
+        url(../images/journal/homeward.webp) left bottom / 201% 201%;
+    font:clamp(16px,calc(var(--page-w)*.048),27px)/1.6 var(--script);
+    animation:letter-away .75s 8.4s both;
+}
+.prelude-letter { display:grid;gap:.65em;margin:auto auto 0; }
+.prelude-letter small { color:#ffde99;font:1em var(--latin); }
+.prelude-letter strong { font:normal 1.32em/1.4 var(--hand); color:#ffdfa3; text-shadow:0 0 .7em #ffa640a6; }
+.prelude-letter > * { animation:ink-arrive .88s .3s both; }
+.prelude-letter > :nth-child(3){ animation-delay:1.75s; }
+.prelude-letter > :nth-child(4){ animation-delay:3.2s; }
+.prelude-letter > :nth-child(5){ animation-delay:5.2s; }
+.turn-ribbon { margin:1.6em auto auto; font:.72em/1.6 var(--pen); border-bottom:1px dashed #efcb98a1; }
+@keyframes letter-away { from {opacity:1;} to {opacity:0;} }
+.im-xmas-emerald:not(.remembering) .christmas-window { animation:ink-arrive .8s both; }
+
+/* 封底：先是她的叮嘱，然后家里的灯亮了。 */
+.im-spread-body[data-art="14"]::before { display:none; }
+.snow-road { position:relative; width:100%;height:100%; grid-column:1/-1; isolation:isolate;overflow:auto;
+    color:#fff2cf; background:#14233d; font:calc(min(var(--page-w),var(--page-h)*.83)*.046)/1.48 var(--script); }
+.winter-scene {position:absolute; inset:0; z-index:-1; background:url(../images/journal/snow-window.webp) center / 100% 100%; }
+.winter-scene::before,.winter-scene::after { content:"";position:absolute; inset:0; }
+.winter-scene::before { background:linear-gradient(90deg,#0a1c3670,transparent 68%); }
+.winter-scene::after { background:radial-gradient(ellipse 15% 19% at 82.5% 45%,#ffcf6d99,transparent 91%);
+    mix-blend-mode:screen;animation:lamp 1.65s 4.2s both; }
+@keyframes lamp { from { opacity:0; } }
+.winter-scene { animation:evening 2s 4s both; }
+@keyframes evening { from {filter:brightness(.56) saturate(.65);} to {filter:brightness(1);} }
+.home-letter { padding:0 0 2.1em 6%; width:49%;min-height:94%; display:flex;flex-direction:column;justify-content:center; text-shadow:0 1px 5px #0a162a; }
+.home-letter small { color:#efcc9d; font:.77em var(--pen); }
+.home-letter p { margin:.45em 0; }
+.home-letter .last-words { font:1.27em/1.34 var(--hand);margin:.28em 0;color:#ffd899; animation:stroke-in 1.45s 2.4s both; }
+.home-letter .last-words + .last-words { padding-left:2.3em; color:#fff4de; animation-delay:4.5s; }
+.home-letter h2 { margin:.65em 0 0; font:normal 1.55em/1.25 var(--hand); animation:ink-arrive 1.44s 6s both; }
+.back-links { display:flex; gap:1.25em; flex-wrap:wrap; position:absolute; bottom:4.2%; left:6%; align-items:center; color:#fff1d7;
+    font:.72em var(--pen); text-shadow:0 1px 4px #122036; }
+.back-links > * { color:inherit;text-decoration:none; border-bottom:1px dashed #ffedca99; text-shadow:inherit; padding:.5em 0; }
+.back-links button:first-child { color:#ffda89; }
+
+@media (max-width:599px), (max-aspect-ratio:9/10), (max-width:850px) and (max-height:530px) {
+    .im-spread-body[data-art="1"] .first-photo { height:clamp(91px,calc(var(--page-h)*.242),360px); min-height:0; }
+    .dedication { font-size:clamp(15px,min(4.8vw,2.19dvh),25px);padding:3% 5% 4%;margin:0; line-height:1.42;
+        background:linear-gradient(#fff9e400 50%,#fff6dfdd 88%,#fff9e400); }
+    .dedication p { margin:.32em 0; }
+    .dedication h2 {font-size:1.36em;}
+    .road-note {width:min(90%,calc(var(--page-h)*.44));}
+    .road-art {aspect-ratio:2.7;}
+    .road-tabs button,.kindred-art nav button { min-height:40px; }
+    .garden-date {top:28%; }
+    .im-spread-body[data-art="9"] { font-size:clamp(16px, min(5vw,2.35dvh),25px); }
+    .kindred-art,.kindred-lines { padding:4% 7% 0; }
+    .kindred-art h2 { font-size:1.43em; margin-bottom:.1em; }
+    .memory-paint { width:min(92%,calc(var(--page-h)*.46)); margin:.83em auto .36em; padding:1.8% 1.8% 2.8%; }
+    .memory-hint { font-size:.92em; }
+    .kindred-lines {padding-top:1%;padding-bottom:4%;}
+    .kindred-lines h3 {font-size:1.26em;}
+    .kindred-lines time { position:absolute;top:.5em;right:7%; font-size:.77em; }
+    .conversation { gap:.2em; }
+    .spoken {font-size:1em;max-width:100%; display:block; line-height:1.4;}
+    .spoken small { margin-right:.55em; font-size:.77em; }
+    .memory-after,.draw-question {margin:.35em 0 0;}
+    .gift-prelude {font-size:clamp(15px,min(4.85vw,3.5dvh),25px);
+        background-size:auto,auto 201%; background-position:center,16% bottom; }
+    .snow-road { background:linear-gradient(#14233d8c,#14233d 64%),url(../images/journal/snow-window.webp) left top / 285% auto; }
+    .im-spread-body[data-art="14"] .snow-road { font-size:clamp(16px,min(5.2vw,2.65dvh),26px); }
+    .winter-scene { inset:auto 0 0;height:auto;aspect-ratio:1.27;background-size:130% 100%;background-position:right bottom; }
+    .winter-scene::before {background:linear-gradient(#14233d,transparent 36%,transparent 75%,#0f192bdd);}
+    .winter-scene::after {background:radial-gradient(ellipse 20% 22% at 77% 45%,#ffcf6d91,transparent);}
+    .home-letter { width:100%;text-align:center; min-height:0; padding:6% 3% 0; }
+    .home-letter p {margin:.3em 0;}
+    .home-letter h2 {margin-top:.32em;font-size:1.38em;}
+    .home-letter p.last-words {margin:.18em 0;}
+    .back-links {font-size:clamp(12px,3.45vw,18px);inset:auto 0 0;justify-content:space-evenly;gap:0;padding-bottom:.4em;}
+}
+@media (max-height:530px) and (orientation:landscape) and (max-width:850px) {
+    .im-spread-body[data-art="1"]:not(.is-gatefold),.im-spread-body[data-art="9"]:not(.is-gatefold) { display:flex; }
+    .im-spread-body[data-art="1"] .first-photo { width:41%;height:100%;flex-shrink:0;background-size:cover; }
+    .dedication { padding:2% 3% 6%;font-size:15px;align-self:stretch;overflow:auto; }
+    .road-note {width:86%;} .road-art {height:20dvh;}
+    .dedication .signed { padding-bottom:1em; }
+    .kindred-art,.kindred-lines { width:50%;padding:3%;overflow:auto;justify-content:flex-start; }
+    .kindred-lines time {position:static;}
+    .memory-paint {flex-shrink:0;width:78%;}
+    .im-spread-body[data-art="14"] .snow-road { font-size:clamp(12px,3dvh,15px); }
+    .winter-scene { inset:0 0 0 35%;height:100%;width:65%;background-size:115% 100%; }
+    .winter-scene::before { background:linear-gradient(90deg,#14233d,transparent 65%); }
+    .home-letter {width:49%;padding:2% 1% 4%;}
+    .back-links { right:auto;left:4%;gap:1.3em; }
+}
+
+
+@media (max-height:735px) and (orientation:portrait) {
+    .im-spread-body[data-art="1"] .first-photo {height:21%;min-height:80px;}
+    .dedication {padding-block:2%;line-height:1.35;}
+    .dedication p {margin:.26em 0;}
+    .road-art {aspect-ratio:3;}
+    .kindred-art {padding-top:2%;}
+    .kindred-lines {padding-bottom:2%;}
+    .kindred-art h2 { font-size:1.26em; }
+    .memory-paint { margin:.6em auto .2em; }
+    .draw-question {font-size:.86em; padding-top:0;}
+    .draw-question button {display:inline-block;margin-right:.65em;}
+    .draw-question span {display:inline;}
+}
+@media (max-height:610px) and (orientation:portrait) {
+    .home-letter {padding-top:3%; font-size:.9em;}
+    .memory-hint {font-size:.83em;}
+    .memory-paint {width:50%;}
+    .dedication {font-size:14px;}
+    .kindred-lines {font-size:14px;}
+    .kindred-art nav button {min-height:36px;}
+    .draw-question button {padding:.25em 0;}
+}
+@media (max-height:530px) and (orientation:landscape) and (max-width:850px) {
+    .gift-prelude { background-size:auto,201% 201%; background-position:center,left bottom; }
+    .kindred-lines { font-size:14px; }
+}
