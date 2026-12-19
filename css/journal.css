@@ -913,22 +913,11 @@ body:not([data-state="closed"]) #openHint { visibility: hidden; opacity: 0; poin
 }
 
 /* ==================== Spreads 12 & 13 · ★ 暖冬平安夜松绿/玫瑰金烛光全景大拉页 ==================== */
+/* 两份圣诞礼物共用橱窗和贴着纸胶带的信笺。 */
 .im-xmas-gatefold {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    padding: clamp(22px, 3.2vw, 38px) clamp(22px, 4vw, 52px);
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    color: #fbf3e6;
+    position:relative; width:100%; height:100%; overflow:auto;
+    text-align:center; color:#fbf3e6; overscroll-behavior:contain;
 }
-
-/* 礼盒与手袋共享同一处灯光，吊牌上的 C 与包扣相呼应。 */
-.im-xmas-gatefold.im-xmas-emerald { display:block; padding:0; }
 .christmas-window {
     position:relative; z-index:2; min-height:100%; padding:3.2% 6% 3.2% 4%;
     display:grid; grid-template-columns:1fr 1fr; gap:7%; align-items:center;
@@ -947,9 +936,9 @@ body:not([data-state="closed"]) #openHint { visibility: hidden; opacity: 0; poin
     filter:drop-shadow(0 12px 8px #07241b86);
 }
 .parcel-button:hover .parcel {transform:translateY(-3%) rotate(-3deg);}
-.parcel-art .satchel { opacity:0; transform:translateY(18%) rotate(5deg) scale(.58); }
-.im-xmas-emerald.is-open .parcel-button .parcel {opacity:0; transform:translateY(19%) scale(.67) rotate(-6deg);}
-.im-xmas-emerald.is-open .satchel { opacity:1;transform:none;transition-delay:.28s; }
+.parcel-art .unwrapped { opacity:0; transform:translateY(18%) rotate(5deg) scale(.58); }
+.im-xmas-gatefold.is-open .parcel-button .parcel {opacity:0; transform:translateY(19%) scale(.67) rotate(-6deg);}
+.im-xmas-gatefold.is-open .unwrapped {opacity:1;transform:none;transition-delay:.28s;}
 .parcel-action {display:inline-block; padding:.12em .46em; font:1.04em var(--hand); border-bottom:1px dashed #f4d8a2b0;}
 .play-carol {display:block; margin:.85em auto 0; color:#fff1ce; font-size:.85em; }
 .gift-note {
@@ -964,10 +953,10 @@ body:not([data-state="closed"]) #openHint { visibility: hidden; opacity: 0; poin
 .gift-note h3 {font:400 1.33em/1.25 var(--hand);color:#6e2b21;margin:0 0 .45em;}
 .gift-note p {margin:.5em 0;font-size:.95em;}
 .gift-riddle > p {font-size:.83em;margin-bottom:1em;}
-.gift-riddle [data-cc] {display:block;width:100%;padding:.51em .15em;border-top:1px dashed #ac805a88;text-align:left;}
+.gift-clue {display:block;width:100%;padding:.51em .15em;border-top:1px dashed #ac805a88;text-align:left;}
 .gift-riddle i {font:1.05em var(--latin);color:#9f4328;margin-right:.72em;}
-.gift-riddle [data-cc]::after {content:"+";float:right; color:#a65338;}
-.gift-riddle [data-cc][aria-expanded=true]::after {content:none;}
+.gift-clue::after {content:"+";float:right; color:#a65338;}
+.gift-clue[aria-expanded=true]::after {content:none;}
 .gift-riddle [aria-expanded=true] {color:#893729;}
 .hint-ink:not([hidden]) {display:block;animation:ink-arrive .45s both;color:#513b2e;font-size:.9em;margin:.25em 0 0;}
 .open-ribbon {display:block;margin:.65em auto 0; background:linear-gradient(178deg,transparent 47%,#eead8666 52% 87%,transparent 91%); font-family:var(--hand);color:#8a362e;}
@@ -982,7 +971,7 @@ body:not([data-state="closed"]) #openHint { visibility: hidden; opacity: 0; poin
     .parcel-art {width:min(56%,21dvh); margin:0 auto .1em;}
     .play-carol {margin-top:.35em;}
     .gift-note {padding:7% 6% 5%;}
-    .gift-riddle [data-cc] {padding:.42em 0;}
+    .gift-clue {padding:.42em 0;}
     .gift-answer p:last-child {margin-top:.65em;}
     .gift-answer strong {margin-top:.6em;}
     .gift-answer p {line-height:1.34;}
@@ -991,176 +980,55 @@ body:not([data-state="closed"]) #openHint { visibility: hidden; opacity: 0; poin
     .gift-riddle > p { margin-bottom:.6em; }
 }
 
-.im-xmas-rose {
-    background:
-        radial-gradient(ellipse 68% 58% at 50% 24%, rgba(246, 184, 210, 0.2) 0%, transparent 62%),
-        radial-gradient(ellipse 56% 52% at 84% 84%, rgba(242, 207, 131, 0.16) 0%, transparent 58%),
-        linear-gradient(155deg, #271320 0%, #341a2b 48%, #180b14 100%);
+/* 玫瑰金与白贝母。两格画面共用同一个透明底的图集。 */
+.im-xmas-rose .parcel-side { text-shadow:0 1px 7px #39130f; }
+.im-xmas-rose .parcel-art { background:radial-gradient(closest-side,#ffdbafa6,#ffca9663 57%,transparent 100%); }
+.im-xmas-rose .parcel-art .keepsake { background-image:url(../images/journal/milan.webp); background-size:200% 100%; filter:drop-shadow(0 12px 9px #340a127d); }
+.im-xmas-rose .keepsake.parcel { background-position:left top; }
+.im-xmas-rose .unwrapped { background-position:right top; }
+.im-xmas-rose .gift-note::before { background:repeating-linear-gradient(45deg,#a6414dbf 0 6px,#fbdfb1ce 6px 12px); }
+.im-xmas-rose .gift-answer strong { line-height:1.36; font-size:1.1em; text-wrap:balance; }
+.im-xmas-rose .unwrapped::after {
+    content:""; position:absolute; width:11%; aspect-ratio:1; left:48%; top:48%;
+    background:radial-gradient(#fff 5%,#fff8de 28%,#ffecb21c 70%);
+    clip-path:polygon(50% 0,57% 43%,100% 50%,57% 57%,50% 100%,43% 57%,0 50%,43% 43%);
+    opacity:0;
 }
-
-.im-xmas-inner {
-    position: relative;
-    z-index: 3;
-    width: min(980px, 100%);
-    margin: auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
+.im-xmas-rose.is-open .unwrapped::after { animation:pearl-shine 4.6s 1s ease-in-out infinite; }
+@keyframes pearl-shine {
+    0%,34%,100% {opacity:0; transform:scale(.25) rotate(-15deg);}
+    15% {opacity:.96; transform:scale(1.1) rotate(33deg);}
 }
-
-.im-xmas-title {
-    margin: 0;
-    font-family: var(--pen);
-    font-size: clamp(1.52rem, 3.1vw, 2.38rem);
-    font-weight: 700;
-    letter-spacing: 0.07em;
-    color: #fff3da;
+@media (max-width:599px) and (orientation:portrait) {
+    .christmas-window { font-size:clamp(16px,min(4.7vw,2.22dvh),21px); }
+    .im-xmas-rose .christmas-window { padding-block:4%; }
+    .im-xmas-rose .gift-note { padding:6% 6% 4%; }
+    .im-xmas-rose .gift-answer p { text-wrap:pretty; }
+    .im-xmas-rose .gift-answer p:last-child { margin-top:.42em; }
 }
-
-.im-xmas-rose .im-xmas-title { color: #ffe7f1; }
-
-.im-xmas-sub {
-    margin: 0;
-    max-width: 38em;
-    font-family: var(--pen);
-    font-size: 0.92rem;
-    line-height: 1.84;
-    color: rgba(251, 243, 230, 0.84);
-    text-wrap: balance;
+@media (max-height:735px) and (max-width:599px) and (orientation:portrait) {
+    .christmas-window { padding:4% 6%; gap:.9em; }
+    .parcel-side h2 { margin-top:.1em; font-size:1.42em; }
+    .parcel-art { width:min(50%,18dvh); }
+    .play-carol { margin-top:.16em; }
+    .gift-note { padding:5%; }
+    .gift-note h3 { margin-bottom:.27em; }
+    .gift-riddle .gift-clue { padding:.32em 0; }
+    .gift-riddle > p, .gift-answer p { margin:.3em 0; }
+    .gift-answer strong, .open-ribbon { margin-top:.4em; }
 }
-
-/* 致敬 7.jpg：玫瑰花环包围的立体双扉木窗（点击推开窗扉启匣！） */
-.im-rose-window-box {
-    position: relative;
-    width: 174px;
-    height: 126px;
-    border-radius: 86px 86px 10px 10px;
-    border: 2px solid rgba(245, 182, 206, 0.58);
-    background: radial-gradient(circle at 50% 56%, rgba(255, 242, 210, 0.92) 0%, rgba(246, 186, 208, 0.56) 54%, rgba(56, 24, 42, 0.72) 100%);
-    perspective: 700px;
-    overflow: hidden;
-    cursor: pointer;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
-}
-
-.im-shutter {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 50%;
-    background: linear-gradient(155deg, #4b2535 0%, #2f1521 100%);
-    border: 1px solid rgba(245, 182, 206, 0.42);
-    transition: transform 0.72s var(--ease-book);
-    z-index: 3;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #ffd8e8;
-    font-size: 16px;
-}
-
-.im-shutter-l { left: 0; transform-origin: left center; }
-.im-shutter-r { right: 0; transform-origin: right center; }
-.im-rose-window-box.is-open .im-shutter-l { transform: rotateY(-136deg); }
-.im-rose-window-box.is-open .im-shutter-r { transform: rotateY(136deg); }
-
-.im-xmas-clues {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-    align-items: stretch;
-}
-
-.im-xmas-clues.is-four {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.im-xmas-clue {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    padding: 13px 15px;
-    border-radius: 10px;
-    border: 1px dashed rgba(242, 207, 131, 0.36);
-    background: rgba(255, 248, 234, 0.06);
-    color: rgba(251, 243, 230, 0.86);
-    text-align: left;
-    font-family: var(--pen);
-    font-size: 0.86rem;
-    line-height: 1.72;
-    transition: all 0.24s ease;
-}
-
-.im-xmas-clue.is-open {
-    border-style: solid;
-    border-color: rgba(242, 207, 131, 0.65);
-    background: rgba(242, 207, 131, 0.13);
-    color: #fff7e6;
-}
-
-.im-xmas-rose .im-xmas-clue.is-open {
-    border-color: rgba(245, 182, 206, 0.68);
-    background: rgba(245, 182, 206, 0.14);
-}
-
-.im-xmas-unbox {
-    width: 100%;
-    padding: 18px 24px;
-    border-radius: 12px;
-    border: 1.5px solid rgba(242, 207, 131, 0.62);
-    background: rgba(242, 207, 131, 0.12);
-    animation: imPop 0.5s var(--ease-book);
-}
-
-.im-xmas-rose .im-xmas-unbox {
-    border-color: rgba(245, 182, 206, 0.66);
-    background: rgba(245, 182, 206, 0.14);
-}
-
-@keyframes imPop {
-    from { opacity: 0; transform: translateY(10px) scale(0.97); }
-    to { opacity: 1; transform: none; }
-}
-
-.im-xmas-cue {
-    margin: 8px 0 6px;
-    font-family: var(--pen);
-    font-size: clamp(1.2rem, 2.3vw, 1.76rem);
-    font-weight: 700;
-    color: #fff2cf;
-    text-wrap: balance;
-}
-
-.im-xmas-rose .im-xmas-cue { color: #ffe8f1; }
-
-.im-xmas-btn {
-    padding: 10px 24px;
-    border-radius: 999px;
-    border: 1.5px solid #f4d692;
-    background: linear-gradient(135deg, rgba(242, 207, 131, 0.26), rgba(182, 52, 66, 0.28));
-    color: #fff6e0;
-    font-family: var(--pen);
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-}
-
-.im-xmas-rose .im-xmas-btn {
-    border-color: #f5b6ce;
-    background: linear-gradient(135deg, rgba(245, 182, 206, 0.28), rgba(242, 207, 131, 0.2));
-}
-
-.im-xmas-ghost {
-    padding: 10px 18px;
-    border-radius: 999px;
-    border: 1px solid rgba(242, 207, 131, 0.36);
-    background: rgba(255, 248, 234, 0.08);
-    color: #f9ebd0;
-    font-family: var(--pen);
-    font-size: 13px;
+@media (max-width:850px) and (max-height:530px) and (orientation:landscape) {
+    .christmas-window {
+        display:grid; grid-template-columns:42% minmax(0,1fr); gap:5%; padding:3% 4%;
+        font-size:clamp(14px,2vw,16px);
+    }
+    .parcel-side { position:sticky; top:8px; align-self:start; }
+    .parcel-art { width:min(64%,37dvh); }
+    .parcel-side h2 { font-size:1.25em; }
+    .gift-note { padding:7% 6% 5%; }
+    .gift-note h3 { font-size:1.2em; }
+    .gift-clue { padding:.29em 0; }
+    .gift-answer p { margin:.35em 0; }
 }
 
 /* ==================== 目录抽屉、书中书弹层、灯箱、Toast ==================== */
@@ -1425,7 +1293,6 @@ body:not([data-state="closed"]) #openHint { visibility: hidden; opacity: 0; poin
 .im-page > * { flex-shrink:0; }
 .im-page,.im-spread-body,.im-toc-list,.im-pavilion-body,.im-xmas-gatefold { scrollbar-width: thin; scrollbar-color:#b7956970 transparent; }
 .im-page-folio { margin-bottom: 1px; }
-.im-spread-body .im-xmas-gatefold { background:none; }
 .im-spread-body .im-h2 { font: 400 clamp(21px,calc(var(--page-w) * .062),35px)/1.32 var(--hand); text-wrap:balance; }
 .im-spread-body .im-h3 { font-family: var(--hand); font-size: 21px; font-weight:400; }
 .im-spread-body .im-text { font-size:clamp(14px,1.12vw,17px); color:#483222; }
@@ -1532,7 +1399,6 @@ body:not([data-state="closed"]) #openHint { visibility: hidden; opacity: 0; poin
     .dedication { font-size:calc(var(--page-w) * .0472); line-height:1.75; padding:0 10%; }
     .im-page > .im-text { background:#fff8eacc; box-shadow:0 0 12px 6px #fff8eacc; }
     .dedication .signed { padding-right:5%; }
-    .im-xmas-gatefold { padding:16px; overflow:auto; }
     .im-bottombar { bottom:2dvh; }
     #openHint { bottom:3dvh; }
 }
@@ -1590,8 +1456,6 @@ body:not([data-state="closed"]) #openHint { visibility: hidden; opacity: 0; poin
     .tool, #imBottomNum { flex-shrink:0; }
     #imBottomNum { font-size:13px; }
     .im-grid-3 { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    .im-xmas-clues,.im-xmas-clues.is-four { grid-template-columns:1fr; }
-    .im-xmas-gatefold { padding:20px 14px; justify-content:flex-start; overflow-y:auto; }
 }
 @media (max-width:540px) {
     .im-table-backdrop { background-size:auto 100%; background-position:25% center; }
@@ -1663,8 +1527,6 @@ body:not([data-state="closed"]) #openHint { visibility: hidden; opacity: 0; poin
 .im-page .im-scrap-tile :is(strong,span) { font:400 clamp(12px,calc(var(--page-w)*.026),14px) var(--pen); }
 .im-page .im-day-stamp { border-radius:0; border:1px dashed #a879425c; background:#fff9e48c; }
 .fleuret { height:2.2em; width:2em; }
-.im-shutter svg { width:70%; height:80%; filter:drop-shadow(0 1px 3px #350616); }
-.im-xmas-title { font-family:var(--hand);font-weight:400; }
 .im-toc-en { letter-spacing:.2em; font:16px var(--pen); }
 .im-toc-item { font-size:16px; }
 .im-toc-item.is-active { color:#923825; background:#ebd0964a; }
@@ -1763,16 +1625,26 @@ body:not([data-state="closed"]) #openHint { visibility: hidden; opacity: 0; poin
 .ridge-stars svg:nth-child(2) { left:78%; top:8%; width:2%; }
 .ridge-stars svg:nth-child(3) { left:21%; top:19%; width:3.8%; }
 .ridge-stars svg:last-child { left:26%; top:17.8%; width:2.3%; }
-.fog-frame, .ridge-diary::before {
+/* 保持山路上的两个人在同一位置，仅过渡天气、灯火与景物。 */
+[data-scene="storm"], .fog-frame { --scenery:url(../images/journal/mountain-rain.webp); }
+[data-scene="grind"], .ridge-night { --scenery:url(../images/journal/mountain-night.webp); }
+[data-scene="temple"], .ridge-temple { --scenery:url(../images/journal/mountain-temple.webp); }
+.fog-frame, .ridge-night, .ridge-temple, .ridge-diary::before {
     position:absolute; inset:0; overflow:clip; pointer-events:none;
-    background:url(../images/journal/mountain-rain.webp) left top / 200% 100%;
+    background:var(--scenery, url(../images/journal/alpenglow.webp)) left top / 200% 100%;
     opacity:0; transition:opacity 1.25s;
 }
 .ridge-diary::before {
-    content:""; background-position:right top;
+    content:""; background-position:right top; opacity:1;
     mask-image:linear-gradient(transparent 73%,#000 90%);
 }
-[data-scene="storm"] .fog-frame, .ridge-diary[data-scene="storm"]::before { opacity:1; }
+[data-scene="storm"] .fog-frame, [data-scene="grind"] .ridge-night, [data-scene="temple"] .ridge-temple { opacity:1; }
+.ridge-night::after {
+    content:""; position:absolute; inset:0;
+    background:radial-gradient(ellipse at 37% 62%,#ffcd6555,transparent 15%);
+    animation:window-light 3.8s ease-in-out infinite alternate;
+}
+@keyframes window-light { to {opacity:.2} }
 .ridge-sky, .ridge-fog, .wish-dust { position:absolute; inset:0; opacity:0; pointer-events:none; }
 .ridge-sky { transition:background-color 1.6s,opacity 1.25s; mask-image:linear-gradient(transparent 16%, black 37%); opacity:1; }
 .ridge-fog, .ridge-fog::before, .ridge-fog::after {
@@ -1794,11 +1666,6 @@ body:not([data-state="closed"]) #openHint { visibility: hidden; opacity: 0; poin
 .ridge-diary[data-scene="storm"] .ridge-entry h3 svg { fill:#768b9b; }
 .ridge-diary[data-scene="storm"] .constellation button[aria-pressed=true] { color:#354f63; }
 .ridge-diary[data-scene="storm"] .constellation button[aria-pressed=true] svg { fill:#435e77; stroke:#435e77; filter:none; }
-[data-scene="grind"] .ridge-sky { background-color:#2124558c; mix-blend-mode:multiply; }
-.mountain-lodge { position:absolute; width:13%; left:28%; top:61%; opacity:0; transition:opacity 1s; }
-.mountain-lodge path:nth-child(5) { filter:drop-shadow(0 0 5px #ffb048); }
-[data-scene="grind"] .mountain-lodge { opacity:1; }
-[data-scene="temple"] .ridge-sky { background-color:#d15d2b33; mix-blend-mode:soft-light; }
 [data-scene="dawn"] .ridge-sky { background:radial-gradient(ellipse at 52% 36%, #fffdd9d1, #ffc27380 13%, #ffbba54a 29%, transparent 58%); mix-blend-mode:screen; }
 :is([data-scene="temple"],[data-scene="dawn"]) .wish-dust { opacity:1; transition:opacity 1s; }
 .wish-dust i { position:absolute; border-radius:50%; width:.16em; height:.16em; background:#fffbdc; box-shadow:0 0 6px 2px #ffd869; animation:wish-float 6s linear infinite; }
@@ -1835,7 +1702,7 @@ body:not([data-state="closed"]) #openHint { visibility: hidden; opacity: 0; poin
 }
 .ridge-slip svg { position:absolute; height:115%; right:2%; top:-12%; transform:rotate(6deg); filter:drop-shadow(1px 2px 1px #623f1e55); }
 .incense { position:absolute; right:13%; top:66.5%; color:#944c2c; font-size:.8em; border-bottom:1px dashed; }
-.constellation { position:absolute; left:9%; right:10%; top:71.5%; display:flex; }
+.constellation { position:absolute; z-index:1; left:9%; right:10%; top:71.5%; display:flex; }
 .constellation::before { position:absolute; content:""; top:.82em; left:12.5%; right:12.5%; border-top:2px dotted #995f30a8; }
 .constellation button { flex:1; font:1em/1.15 var(--script); position:relative; padding:.2em 0; }
 .constellation svg { display:block; width:1.25em; margin:0 auto .12em; fill:#fff1d7; stroke:#926134; stroke-width:1.6; transition:transform .32s; }
@@ -1951,14 +1818,53 @@ body:not([data-state="closed"]) #openHint { visibility: hidden; opacity: 0; poin
 .card-paging button:hover { color:#ad422a; }
 .card-paging .return-map { display:none; }
 @media(max-width:599px), (max-aspect-ratio: 9/10), (max-width:850px) and (max-height:530px) {
-    .im-spread-body:is([data-art="6"],[data-art="7"]) .im-page { height:calc(var(--page-w) * 1.35); }
-    .im-spread-body[data-art="6"] .ridge-art { height:calc(var(--page-w) * 1.14); }
-    .im-spread-body[data-art="6"] .ridge-diary { height:calc(var(--page-w) * 1.28); }
+    /* 先给四个场景和正文留出位置。矮屏仍可向下读便签。 */
+    .im-spread-body[data-art="6"]:not(.is-gatefold) {
+        --ridge-text:clamp(15px,min(calc(var(--page-w) * .05),calc(var(--page-h) * .029)),23px);
+        display:flex; flex-direction:column; overflow-anchor:none;
+    }
+    .im-spread-body[data-art="6"] .ridge-art {
+        flex:none; container-type:size;
+        height:min(59%,clamp(calc(var(--page-w) * .86),calc(100% - 18 * var(--ridge-text)),calc(var(--page-w) * 1.1)));
+    }
+    .ridge-art h2 { top:4%; left:50%; width:max-content; translate:-50% 0; font-size:min(12cqw,9.7cqh); }
+    .im-spread-body[data-art="6"] .ridge-diary {
+        display:flex; flex:1 0 auto; font-size:var(--ridge-text);
+        background-size:100% 100%,200% 100%;
+    }
+    .ridge-diary .folio { display:none; }
+    .constellation {
+        position:relative; inset:auto; margin:.35em 6% .5em; align-items:center;
+        border-bottom:1px dashed #a378454f; padding-bottom:.38em;
+    }
+    .constellation button {
+        min-height:44px; display:flex; flex-direction:column; align-items:center;
+        justify-content:center; padding:0; touch-action:manipulation;
+    }
+    .constellation::before { top:calc(50% - .79em); }
+    .constellation svg { width:1.16em; }
+    .ridge-entry { position:relative; inset:auto; padding:.1em 9% 1.65em; }
+    .ridge-entry h3,.ridge-entry p,.ridge-slip,.incense { position:relative; inset:auto; }
+    .ridge-entry h3 { width:fit-content; font-size:1.55em; margin-bottom:.35em; }
+    .ridge-entry p { font-size:1em; line-height:1.44; letter-spacing:0; }
+    .ridge-entry p + p { top:auto; margin-top:.34em; }
+    .ridge-slip { display:block; width:107%; height:auto; min-height:2.7em; padding:.45em 9% .45em 1%; margin:1em 0 .1em -3.5%; font-size:.83em; text-wrap:balance; }
+    .incense { position:absolute; top:0; right:7%; padding:.42em .25em; font-size:.96em; }
+    .ridge-entry:has(.incense) h3 { font-size:1.42em; }
+    .im-spread-body[data-art="7"] .im-page { height:calc(var(--page-w) * 1.35); }
     .im-spread-body[data-art="7"] .atlas { height:calc(var(--page-w) * 1.48); }
     .im-spread-body:is([data-art="6"],[data-art="7"]) .im-page-r { border-top:1px dashed #ac824660; }
     .card-paging .return-map { display:inline-block; position:absolute; left:9%; width:auto; font:.86em var(--pen); }
     .map-stop span { font-size:1.01em; }
     .postcard p { font-size:1em; }
+}
+
+@media (max-height:530px) and (max-width:850px) and (orientation:landscape) {
+    .im-spread-body[data-art="6"]:not(.is-gatefold) { flex-direction:row; --ridge-text:clamp(13px,2.4vw,16px); }
+    .im-spread-body[data-art="6"] .ridge-art { width:47%; height:100%; font-size:calc(var(--page-w) * .021); }
+    .im-spread-body[data-art="6"] .ridge-diary { width:53%; height:100%; }
+    .constellation { margin:.22em 5% .4em; }
+    .ridge-diary .ridge-entry { flex:1; min-height:0; overflow:auto; padding:0 6% 1.2em; }
 }
 
 @media (prefers-reduced-motion:reduce) {

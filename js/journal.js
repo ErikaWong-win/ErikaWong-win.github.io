@@ -257,7 +257,7 @@
         { id: "envelope", title: "这一年，留下的爱与承诺", theme: "pastel" },
         { id: "finale", title: "终章 · 2027 跨年明信片", theme: "pastel" },
         { id: "coach", title: "圣诞夜惊喜 I · 鎏金冬日橱窗", theme: "christmas-emerald", gatefold: true },
-        { id: "clover", title: "圣诞夜惊喜 II · 玫瑰窗四叶草", theme: "christmas-rose", gatefold: true },
+        { id: "clover", title: "圣诞夜惊喜 II · 幸运珠宝匣", theme: "christmas-rose", gatefold: true },
         { id: "back", title: "封底 · 写给 2027 的空白页", theme: "pastel" }
     ];
 
@@ -296,10 +296,8 @@
         envOpen: false,
         envCardIdx: 0,
         promiseStamped: false,
-        coachClues: new Set(),
-        coachOpened: false,
-        cloverClues: new Set(),
-        cloverOpened: false,
+        coach: { clues: new Set(), opened: false },
+        clover: { clues: new Set(), opened: false },
         blessingVowed: false,
         qixiLanterns: 0
     };
@@ -690,24 +688,18 @@
                 <div class="fog-frame" aria-hidden="true">
                     <div class="ridge-fog"></div><canvas class="ridge-rain"></canvas>
                 </div>
-                <svg class="mountain-lodge" aria-hidden="true" viewBox="0 0 96 58">
-                    <path fill="#443d42" d="M3 52l12-8V28L31 9l40 5 13 18-6 1v11l14 5-39 2z"/>
-                    <path fill="#765045" d="M16 30l15-16 14 17v16l-29-2z"/>
-                    <path fill="#d8b7a1" d="M7 32L30 8l45 4 12 20-41-3-15-16-16 18z"/>
-                    <path fill="#495066" d="M37 12l37 1 10 16-34-3zM62 18V6h6v13z"/>
-                    <path fill="#ffd487" d="M20 31h8v9h-8zM34 32h7v13h-7zM50 33h7v7h-7zm13 0h7v7h-7z"/>
-                    <path stroke="#5a3933" stroke-width="1.5" d="M17 36h11m-4-5v9m30-7v8m13-8v7"/>
-                </svg>
+                <div class="ridge-night" aria-hidden="true"></div>
+                <div class="ridge-temple" aria-hidden="true"></div>
                 <div class="wish-dust" aria-hidden="true">${Array.from({length:26}, (_,i)=>`<i style="left:${(17*i)%95+3}%;top:${30+(i*13)%52}%;animation-delay:-${i*.57}s"></i>`).join("")}</div>
                 <h2>循此苦旅，<span>终抵群星</span></h2>
                 <div class="ridge-stars" aria-hidden="true">${star}${star}${star}${star}</div>
                 <span class="folio">11</span>
             </section>
             <section class="im-page im-page-r ridge-diary">
-                <div class="ridge-entry" aria-live="polite"></div>
                 <nav class="constellation" aria-label="山路上的四段回忆">
-                    ${RIDGE_NOTES.map(([label], i) => `<button data-ti="${i}">${star}<span>${label}</span></button>`).join("")}
+                    ${RIDGE_NOTES.map(([label], i) => `<button type="button" data-ti="${i}" aria-controls="ridgeEntry">${star}<span>${label}</span></button>`).join("")}
                 </nav>
+                <div class="ridge-entry" id="ridgeEntry" aria-live="polite"></div>
                 <span class="folio">12</span>
             </section>`;
         const entry = spreadBody.querySelector(".ridge-entry");
@@ -737,7 +729,14 @@
                 showToast("所求皆如愿，所行化坦途。");
             };
         }
-        buttons.forEach((b,i) => b.onclick = () => select(i));
+        buttons.forEach((b,i) => b.onclick = () => {
+            select(i);
+            entry.scrollTop = 0;
+            // 场景与日记同时切换。小屏读到页尾时把山景带回视野。
+            if (singlePage.matches && spreadBody.scrollTop > 0) {
+                spreadBody.scrollTo({top:0,behavior:REDUCED ? "instant" : "smooth"});
+            }
+        });
         select(state.triumphIdx);
     }
 
@@ -1647,25 +1646,28 @@
             return;
         }
 
-        // ---- 12 · ★ 全景大拉页：暖冬平安夜松绿烛光 · Coach 圣诞夜惊喜 I ----
-        if (idx === 12) {
-            const xmas = YB.christmas || {};
-            const clues = [
+        // 圣诞夜的两份礼物共用拆封动画、手写信纸与线索交互，分别保留阅读进度。
+        if (idx === 12 || idx === 13) {
+            const milan = idx === 13;
+            const giftState = milan ? state.clover : state.coach;
+            const xmas = (milan ? YB.cloverGift : YB.christmas) || {};
+            const labels = {milan:"从米兰飞来的信", clover:"藏在贝壳里的光", collarbone:"离心跳最近的地方", blessing:"给明年的一个愿望"};
+            const clues = milan ? (xmas.clues || []).map(c => [labels[c.id] || c.tagTitle, c.text]) : [
                 ["从纽约来的马车", "1941 年，故事从纽约开始。那辆小马车，这次把礼物送到了上海。"],
                 ["皮牌上的字母", "名字只有五个字母。开头的 C，和你在丝带下看到的那枚一模一样。"],
                 ["想陪你出门", "枫树棕配你的藏青色大衣。往肩上一搭，口红、钥匙和工牌都有了家。"]
             ];
             spreadBody.innerHTML = `
-                <section class="im-xmas-gatefold im-xmas-emerald">
+                <section class="im-xmas-gatefold ${milan ? "im-xmas-rose" : "im-xmas-emerald"}">
                     <canvas class="im-spread-paint-canvas" id="imSpreadPaint" aria-hidden="true"></canvas>
                     <div class="christmas-window">
                         <div class="parcel-side">
-                            <small>2026.12.25　·　第一份礼物</small>
-                            <h2>${esc(xmas.title || "圣诞夜的鎏金橱窗")}</h2>
-                            <button type="button" id="imOpenCoach" class="parcel-button" aria-controls="giftNote">
+                            <small>2026.12.25　·　${milan ? "第二" : "第一"}份礼物</small>
+                            <h2>${esc(xmas.title || (milan ? "米兰星夜的幸运珠宝匣" : "圣诞夜的鎏金橱窗"))}</h2>
+                            <button type="button" id="${milan ? "imOpenClover" : "imOpenCoach"}" class="parcel-button" aria-controls="giftNote">
                                 <span class="parcel-art" aria-hidden="true">
                                     <span class="keepsake parcel"></span>
-                                    <span class="keepsake satchel"></span>
+                                    <span class="keepsake unwrapped"></span>
                                 </span>
                                 <span class="parcel-action"></span>
                             </button>
@@ -1673,53 +1675,66 @@
                         </div>
                         <section class="gift-note" id="giftNote" aria-live="polite">
                             <div class="gift-riddle">
-                                <h3>蕊蕊，猜猜是什么？</h3>
-                                <p>拆开礼物前，先翻翻这三张小纸条。</p>
+                                <h3>${milan ? "蕊蕊，再猜一次？" : "蕊蕊，猜猜是什么？"}</h3>
+                                <p>${milan ? "四张小纸条，藏着今晚的谜底。" : "拆开礼物前，先翻翻这三张小纸条。"}</p>
                                 ${clues.map(([label,text],i)=>`
-                                    <button type="button" data-cc="${i}" aria-controls="hint-${i}">
+                                    <button type="button" class="gift-clue" ${milan ? "data-lc" : "data-cc"}="${i}" aria-controls="hint-${i}">
                                         <i>0${i+1}</i><span>${label}</span>
                                         <span id="hint-${i}" class="hint-ink">${text}</span>
                                     </button>`).join("")}
-                                <button class="open-ribbon" type="button">解开丝带</button>
+                                <button class="open-ribbon" type="button">${milan ? "打开珠宝匣" : "解开丝带"}</button>
                             </div>
                             <div class="gift-answer">
+                                ${milan ? `
+                                <small>Milano　·　1975</small>
+                                <h3>给蕊蕊的四叶草项链</h3>
+                                <p>手袋陪你去远方，这条项链想贴近你的心跳。</p>
+                                <p>四片白贝母，三片许你平安、顺遂、幸运。第四片，藏着我对你的偏爱。</p>
+                                <strong>${esc(xmas.revealCue || "现在，把头发轻轻撩开，让我亲手为你戴上").replace("，让我","，<br>让我")}</strong>
+                                <p>圣诞快乐，蕊蕊。</p>
+                                ` : `
                                 <small>Coach　·　New York</small>
                                 <h3>给蕊蕊的枫树棕手袋</h3>
                                 <p>挑它的时候，我就想到了你穿那件藏青色大衣的样子。</p>
                                 <p>以后出门，它替你装钥匙和口红。至于你的手，还是留给我来牵吧。</p>
                                 <strong>现在，抬头看看我。</strong>
                                 <p>圣诞快乐，蕊蕊。</p>
+                                `}
                             </div>
                         </section>
                     </div>
                 </section>`;
-            const panel = spreadBody.querySelector(".im-xmas-emerald");
-            const gift = panel.querySelector("#imOpenCoach");
-            const clueButtons = panel.querySelectorAll("[data-cc]");
+            const panel = spreadBody.querySelector(".im-xmas-gatefold");
+            const gift = panel.querySelector(".parcel-button");
+            const clueButtons = panel.querySelectorAll(".gift-clue");
             function showClue(button, show) {
                 button.setAttribute("aria-expanded",show);
                 button.querySelector(".hint-ink").hidden = !show;
             }
             function showGift(open) {
-                state.coachOpened = open;
+                giftState.opened = open;
                 panel.classList.toggle("is-open",open);
                 gift.setAttribute("aria-expanded",open);
-                gift.querySelector(".parcel-action").textContent = open ? "重新系上丝带" : "轻触礼盒，解开丝带";
+                gift.querySelector(".parcel-action").textContent = milan
+                    ? (open ? "合上珠宝匣" : "轻触丝带，打开珠宝匣")
+                    : (open ? "重新系上丝带" : "轻触礼盒，解开丝带");
                 panel.querySelector(".gift-riddle").hidden = open;
                 panel.querySelector(".gift-answer").hidden = !open;
-                clueButtons.forEach((b,i)=>showClue(b,state.coachClues.has(i)));
+                clueButtons.forEach((b,i)=>showClue(b,giftState.clues.has(i)));
             }
             clueButtons.forEach((button,i) => button.onclick = () => {
-                if (state.coachClues.has(i)) state.coachClues.delete(i);
-                else state.coachClues.add(i);
-                showClue(button, state.coachClues.has(i));
+                if (giftState.clues.has(i)) giftState.clues.delete(i);
+                else giftState.clues.add(i);
+                showClue(button, giftState.clues.has(i));
+                const overflow = button.getBoundingClientRect().bottom - panel.getBoundingClientRect().bottom;
+                if (overflow > 0) panel.scrollBy({top:overflow+16, behavior:REDUCED ? "instant" : "smooth"});
             });
             gift.onclick = () => {
-                const opening = !state.coachOpened;
+                const opening = !giftState.opened;
                 if (opening) {
                     if (!musicMuted) startAudio("christmas");
-                    spawnPetalBurst(36,["#ffe6a6","#fff8e8","#f6b8cc"]);
-                } else state.coachClues.clear();
+                    spawnPetalBurst(36,milan ? ["#ffd6e8","#ffe8bc","#fff6fa"] : ["#ffe6a6","#fff8e8","#f6b8cc"]);
+                } else giftState.clues.clear();
                 showGift(opening);
                 gift.focus({preventScroll:true});
                 panel.scrollTo({top:0,behavior:REDUCED ? "instant" : "smooth"});
@@ -1728,47 +1743,8 @@
             panel.querySelector("#imPlayXmas").onclick = () => {
                 musicMuted = false; startAudio("christmas"); showToast("已切换圣诞颂歌《Jingle Bells》");
             };
-            showGift(state.coachOpened);
-            mountSpreadPaint(panel.querySelector("#imSpreadPaint"),"xmasSnow");
-            return;
-        }
-
-        // ---- 13 · ★ 全景大拉页：暖冬玫瑰金烛光 + 推开玫瑰双扉木窗（致敬 7.jpg） · 阿玛尼四叶草 ----
-        if (idx === 13) {
-            const clov = YB.cloverGift || {}, clues = Array.isArray(clov.clues) ? clov.clues : [];
-            const cloverSvg = `<svg width="64" height="64" viewBox="0 0 100 100" fill="none" stroke="#fff2f7" stroke-width="1.8" aria-hidden="true"><path d="M50 48 C42 36,36 22,50 22 C64 22,58 36,50 48 Z" fill="rgba(255,248,250,0.45)"/><path d="M50 52 C42 64,36 78,50 78 C64 78,58 64,50 52 Z" fill="rgba(255,248,250,0.45)"/><path d="M48 50 C36 42,22 36,22 50 C22 64,36 58,48 50 Z" fill="rgba(255,248,250,0.45)"/><path d="M52 50 C64 42,78 36,78 50 C78 64,64 58,52 50 Z" fill="rgba(255,248,250,0.45)"/><circle cx="50" cy="50" r="5" fill="#ffe6bf"/></svg>`;
-            const paintClover = () => {
-                spreadBody.innerHTML = `
-                    <section class="im-xmas-gatefold im-xmas-rose">
-                        <canvas class="im-spread-paint-canvas" id="imSpreadPaint" aria-hidden="true"></canvas>
-                        <div class="im-xmas-inner">
-                            <span style="font-family:var(--latin);font-size:11.5px;letter-spacing:0.22em;color:#ffd8e8">${esc(clov.dateLabel || "2026.12.25")}</span>
-                            <h2 class="im-xmas-title">${esc(clov.title || "米兰星夜的幸运珠宝匣")}</h2>
-                            <p class="im-xmas-sub">${esc(clov.subtitle || "")}</p>
-                            <div class="im-rose-window-box${state.cloverOpened ? " is-open" : ""}" id="imRoseCloverWin" role="button" tabindex="0" title="轻触推开玫瑰木窗启匣">
-                                <div style="position:absolute;inset:0;display:grid;place-items:center">${cloverSvg}</div>
-                                <div class="im-shutter im-shutter-l"><svg viewBox="0 0 44 80" aria-hidden="true"><use href="#window-rose"/></svg></div>
-                                <div class="im-shutter im-shutter-r"><svg viewBox="0 0 44 80" aria-hidden="true"><use href="#window-rose"/></svg></div>
-                            </div>
-                            <div class="im-xmas-clues${clues.length === 4 ? " is-four" : ""}">
-                                ${clues.map((c, i) => {
-                                    const op = state.cloverClues.has(i) || state.cloverOpened;
-                                    return `<button type="button" class="im-xmas-clue${op ? " is-open" : ""}" data-lc="${i}"><small style="color:#ffd8e8;letter-spacing:0.16em;margin-bottom:4px">线索 0${i + 1} · ${op ? "已点亮" : "轻触揭晓"}</small>${op ? esc(c.text || c) : "藏在四叶草里的小秘密"}</button>`;
-                                }).join("")}
-                            </div>
-                            ${state.cloverOpened
-                                ? `<div class="im-xmas-unbox"><div style="font-family:var(--latin);font-size:11.5px;letter-spacing:0.22em;color:#ffd8e8">${esc(clov.revealKicker || "LUCKY CLOVER · ROSE GOLD & MOTHER OF PEARL")}</div><p class="im-xmas-cue">${esc(clov.revealCue || "现在，把头发轻轻撩开，让我亲手为你戴上")}</p><p class="im-xmas-sub" style="margin:0 auto">${esc(clov.revealLead || "玫瑰金白贝母四叶草项链——祝你来年平安顺遂、所行皆坦途。")}</p>${clov.revealSub ? `<p style="margin:6px 0 0;font-family:var(--pen);font-size:0.86rem;color:rgba(255,224,238,0.88)">${esc(clov.revealSub)}</p>` : ""}</div>`
-                                : `<button type="button" class="im-xmas-btn" id="imOpenClover">推开玫瑰窗 · 打开幸运珠宝匣</button>`}
-                        </div>
-                    </section>
-                `;
-                mountSpreadPaint(document.getElementById("imSpreadPaint"), "xmasRose");
-                const unlock = () => { state.cloverOpened = true; spawnPetalBurst(40, ["#ffd6e8", "#ffe8bc", "#fff6fa"]); showToast("玫瑰金白贝母四叶草——愿你来年平安顺遂！"); paintClover(); };
-                spreadBody.querySelectorAll("[data-lc]").forEach((b) => b.addEventListener("click", () => { state.cloverClues.add(Number(b.dataset.lc)); paintClover(); }));
-                document.getElementById("imOpenClover")?.addEventListener("click", unlock);
-                document.getElementById("imRoseCloverWin")?.addEventListener("click", unlock);
-            };
-            paintClover();
+            showGift(giftState.opened);
+            mountSpreadPaint(panel.querySelector("#imSpreadPaint"),milan ? "xmasRose" : "xmasSnow");
             return;
         }
 
@@ -2116,6 +2092,10 @@
         state.autoTimer = setInterval(() => {
             if (!state.autoOn || state.opening || fx.garden?.hold || tocBackdrop.classList.contains("is-open")) return;
             if (pavModal?.classList.contains("is-open") || lbEl?.classList.contains("is-open")) return;
+            if (state.index === 6 && state.triumphIdx < RIDGE_NOTES.length - 1) {
+                spreadBody.querySelectorAll("[data-ti]")[state.triumphIdx + 1].click();
+                return;
+            }
             if (state.index >= SPREADS.length - 1) { stopAutoFlip(); showToast("整本 2026 印象手账已翻阅完毕"); return; }
             goToSpread(state.index + 1);
         }, 9000);
@@ -2130,7 +2110,7 @@
     document.getElementById("imDogearNext").addEventListener("click", () => nextBtn.click());
     // A detail selected on the first page sits below the fold on a phone.
     spreadBody.addEventListener("click", e => {
-        if (!singlePage.matches || !e.target.closest("[data-hi],[data-mi],[data-si],[data-ti],[data-ms],[data-sy],[data-ei]")) return;
+        if (!singlePage.matches || !e.target.closest("[data-hi],[data-mi],[data-si],[data-ms],[data-sy],[data-ei]")) return;
         requestAnimationFrame(() => {
             const second = spreadBody.querySelector(".im-page-r");
             if (second) spreadBody.scrollTo({top:second.offsetTop,behavior:REDUCED ? "instant" : "smooth"});
