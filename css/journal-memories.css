@@ -1,14 +1,14 @@
 @font-face {
-    font-family:"Journal"; src:url(../fonts/journal-hand-extra.woff2?v=april1) format("woff2");
-    font-display:swap; unicode-range:U+4E32,U+4E58,U+4E61,U+4EAB,U+4ED9,U+4EF7,U+4F18,U+50AC,U+514B,U+5154,U+5195,U+5229,U+5237,U+5269,U+5319,U+53A8,U+53C9,U+53E0,U+5448,U+54C7,U+55B5,U+563F,U+565C,U+56FD,U+5708,U+574F,U+5784,U+5806,U+589E,U+58A8,U+58C1,U+5957,U+59E8,U+5A01,U+5A18,U+5AE9,U+5BA3,U+5BBD,U+5BFF,U+5C16,U+5C40,U+5E45,U+5F27,U+5F2F,U+5F84,U+5FCD,U+60DC,U+611A,U+622A,U+6293,U+6295,U+6296,U+62E2,U+6320,U+6324,U+6325,U+63CF,U+644A,U+6469,U+6478,U+653B,U+6655,U+6746,U+6761,U+676F,U+679A,U+6805,U+680B,U+6839,U+6843,U+6912,U+6C64,U+6CC9,U+6D1B,U+6E10,U+6E90,U+7092,U+7096,U+70F9,U+72C2,U+72ED,U+7389,U+758F,U+75D5,U+78B0,U+7965,U+79EF,U+7A0D,U+7A57,U+7B8D,U+7D20,U+7EA7,U+7EBD,U+8033,U+80E1,U+80F6,U+8155,U+816E,U+8179,U+817F,U+81ED,U+821F,U+82BD,U+830E,U+84B8,U+8549,U+85AA,U+8638,U+867D,U+878D,U+87BA,U+8C1C,U+8C8C,U+8D27,U+8D85,U+8F6F,U+8F74,U+8F83,U+8F86,U+9010,U+9022,U+90BB,U+91C7,U+94A5,U+94C1,U+94DC,U+94FA,U+9505,U+950B,U+9644,U+9645,U+989C,U+996A,U+996E,U+9E23;
+    font-family:"Journal"; src:url(../fonts/journal-hand-extra.woff2?v=december1) format("woff2");
+    font-display:swap; unicode-range:U+4E32,U+4E58,U+4E61,U+4EAB,U+4ED9,U+4EF7,U+4F18,U+50AC,U+514B,U+5154,U+5195,U+5229,U+5237,U+5269,U+5319,U+53A8,U+53C9,U+53D6,U+53E0,U+5448,U+54C7,U+55B5,U+563F,U+565C,U+56FD,U+5708,U+574F,U+5784,U+5806,U+589E,U+58A8,U+58C1,U+5957,U+59E8,U+5A01,U+5A18,U+5AE9,U+5BA3,U+5BBD,U+5BFF,U+5C16,U+5C40,U+5E45,U+5F27,U+5F2F,U+5F84,U+5FCD,U+60DC,U+611A,U+622A,U+6293,U+6295,U+6296,U+62E2,U+6320,U+6324,U+6325,U+63CF,U+644A,U+6469,U+6478,U+653B,U+6655,U+6746,U+6761,U+676F,U+679A,U+6805,U+680B,U+6839,U+6843,U+6912,U+6C64,U+6CC9,U+6D1B,U+6E10,U+6E90,U+7092,U+7096,U+70F9,U+72C2,U+72ED,U+7389,U+758F,U+75D5,U+76FC,U+78B0,U+7965,U+79EF,U+7A0D,U+7A57,U+7B28,U+7B8D,U+7D20,U+7EA7,U+7EBD,U+7F72,U+8033,U+80E1,U+80F6,U+8155,U+816E,U+8179,U+817E,U+817F,U+81ED,U+821F,U+82BD,U+830E,U+84B8,U+8549,U+85AA,U+8638,U+867D,U+878D,U+87BA,U+8C1C,U+8C8C,U+8D27,U+8D85,U+8F6F,U+8F74,U+8F83,U+8F86,U+9010,U+9022,U+90BB,U+91C7,U+94A5,U+94C1,U+94DC,U+94FA,U+9505,U+950B,U+9644,U+9645,U+989C,U+996A,U+996E,U+9E23;
 }
 @font-face {
-    font-family:"LongCang"; src:url(../fonts/journal-script-extra.woff2?v=april1) format("woff2");
-    font-display:swap; unicode-range:U+4E32,U+4E58,U+4E61,U+4EAB,U+4ED9,U+4EF7,U+4F18,U+50AC,U+514B,U+5154,U+5195,U+5229,U+5237,U+5269,U+5319,U+53A8,U+53C9,U+53E0,U+5448,U+54C7,U+55B5,U+563F,U+565C,U+56FD,U+5708,U+574F,U+5784,U+5806,U+589E,U+58A8,U+58C1,U+5957,U+59E8,U+5A01,U+5A18,U+5AE9,U+5BA3,U+5BBD,U+5BFF,U+5C16,U+5C40,U+5E45,U+5F27,U+5F2F,U+5F84,U+5FCD,U+60DC,U+611A,U+622A,U+6293,U+6295,U+6296,U+62E2,U+6320,U+6324,U+6325,U+63CF,U+644A,U+6469,U+6478,U+653B,U+6655,U+6746,U+6761,U+676F,U+679A,U+6805,U+680B,U+6839,U+6843,U+6912,U+6C64,U+6CC9,U+6D1B,U+6E10,U+6E90,U+7092,U+7096,U+70F9,U+72C2,U+72ED,U+7389,U+758F,U+75D5,U+78B0,U+7965,U+79EF,U+7A0D,U+7A57,U+7B8D,U+7D20,U+7EA7,U+7EBD,U+8033,U+80E1,U+80F6,U+8155,U+816E,U+8179,U+817F,U+81ED,U+821F,U+82BD,U+830E,U+84B8,U+8549,U+85AA,U+8638,U+867D,U+878D,U+87BA,U+8C1C,U+8C8C,U+8D27,U+8D85,U+8F6F,U+8F74,U+8F83,U+8F86,U+9010,U+9022,U+90BB,U+91C7,U+94A5,U+94C1,U+94DC,U+94FA,U+9505,U+950B,U+9644,U+9645,U+989C,U+996A,U+996E,U+9E23;
+    font-family:"LongCang"; src:url(../fonts/journal-script-extra.woff2?v=december1) format("woff2");
+    font-display:swap; unicode-range:U+4E32,U+4E58,U+4E61,U+4EAB,U+4ED9,U+4EF7,U+4F18,U+50AC,U+514B,U+5154,U+5195,U+5229,U+5237,U+5269,U+5319,U+53A8,U+53C9,U+53D6,U+53E0,U+5448,U+54C7,U+55B5,U+563F,U+565C,U+56FD,U+5708,U+574F,U+5784,U+5806,U+589E,U+58A8,U+58C1,U+5957,U+59E8,U+5A01,U+5A18,U+5AE9,U+5BA3,U+5BBD,U+5BFF,U+5C16,U+5C40,U+5E45,U+5F27,U+5F2F,U+5F84,U+5FCD,U+60DC,U+611A,U+622A,U+6293,U+6295,U+6296,U+62E2,U+6320,U+6324,U+6325,U+63CF,U+644A,U+6469,U+6478,U+653B,U+6655,U+6746,U+6761,U+676F,U+679A,U+6805,U+680B,U+6839,U+6843,U+6912,U+6C64,U+6CC9,U+6D1B,U+6E10,U+6E90,U+7092,U+7096,U+70F9,U+72C2,U+72ED,U+7389,U+758F,U+75D5,U+76FC,U+78B0,U+7965,U+79EF,U+7A0D,U+7A57,U+7B28,U+7B8D,U+7D20,U+7EA7,U+7EBD,U+7F72,U+8033,U+80E1,U+80F6,U+8155,U+816E,U+8179,U+817E,U+817F,U+81ED,U+821F,U+82BD,U+830E,U+84B8,U+8549,U+85AA,U+8638,U+867D,U+878D,U+87BA,U+8C1C,U+8C8C,U+8D27,U+8D85,U+8F6F,U+8F74,U+8F83,U+8F86,U+9010,U+9022,U+90BB,U+91C7,U+94A5,U+94C1,U+94DC,U+94FA,U+9505,U+950B,U+9644,U+9645,U+989C,U+996A,U+996E,U+9E23;
 }
 @font-face {
-    font-family:"JournalPen"; src:url(../fonts/journal-pen-extra.woff2?v=april1) format("woff2");
-    font-display:swap; unicode-range:U+4E32,U+4E58,U+4E61,U+4EAB,U+4ED9,U+4EF7,U+4F18,U+50AC,U+514B,U+5154,U+5195,U+5229,U+5237,U+5269,U+5319,U+53A8,U+53C9,U+53E0,U+5448,U+54C7,U+55B5,U+563F,U+565C,U+56FD,U+5708,U+574F,U+5784,U+5806,U+589E,U+58A8,U+58C1,U+5957,U+59E8,U+5A01,U+5A18,U+5AE9,U+5BA3,U+5BBD,U+5BFF,U+5C16,U+5C40,U+5E45,U+5F27,U+5F2F,U+5F84,U+5FCD,U+60DC,U+611A,U+622A,U+6293,U+6295,U+6296,U+62E2,U+6320,U+6324,U+6325,U+63CF,U+644A,U+6469,U+6478,U+653B,U+6655,U+6746,U+6761,U+676F,U+679A,U+6805,U+680B,U+6839,U+6843,U+6912,U+6C64,U+6CC9,U+6D1B,U+6E10,U+6E90,U+7092,U+7096,U+70F9,U+72C2,U+72ED,U+7389,U+758F,U+75D5,U+78B0,U+7965,U+79EF,U+7A0D,U+7A57,U+7B8D,U+7D20,U+7EA7,U+7EBD,U+8033,U+80E1,U+80F6,U+8155,U+816E,U+8179,U+817F,U+81ED,U+821F,U+82BD,U+830E,U+84B8,U+8549,U+85AA,U+8638,U+867D,U+878D,U+87BA,U+8C1C,U+8C8C,U+8D27,U+8D85,U+8F6F,U+8F74,U+8F83,U+8F86,U+9010,U+9022,U+90BB,U+91C7,U+94A5,U+94C1,U+94DC,U+94FA,U+9505,U+950B,U+9644,U+9645,U+989C,U+996A,U+996E,U+9E23;
+    font-family:"JournalPen"; src:url(../fonts/journal-pen-extra.woff2?v=december1) format("woff2");
+    font-display:swap; unicode-range:U+4E32,U+4E58,U+4E61,U+4EAB,U+4ED9,U+4EF7,U+4F18,U+50AC,U+514B,U+5154,U+5195,U+5229,U+5237,U+5269,U+5319,U+53A8,U+53C9,U+53D6,U+53E0,U+5448,U+54C7,U+55B5,U+563F,U+565C,U+56FD,U+5708,U+574F,U+5784,U+5806,U+589E,U+58A8,U+58C1,U+5957,U+59E8,U+5A01,U+5A18,U+5AE9,U+5BA3,U+5BBD,U+5BFF,U+5C16,U+5C40,U+5E45,U+5F27,U+5F2F,U+5F84,U+5FCD,U+60DC,U+611A,U+622A,U+6293,U+6295,U+6296,U+62E2,U+6320,U+6324,U+6325,U+63CF,U+644A,U+6469,U+6478,U+653B,U+6655,U+6746,U+6761,U+676F,U+679A,U+6805,U+680B,U+6839,U+6843,U+6912,U+6C64,U+6CC9,U+6D1B,U+6E10,U+6E90,U+7092,U+7096,U+70F9,U+72C2,U+72ED,U+7389,U+758F,U+75D5,U+76FC,U+78B0,U+7965,U+79EF,U+7A0D,U+7A57,U+7B28,U+7B8D,U+7D20,U+7EA7,U+7EBD,U+7F72,U+8033,U+80E1,U+80F6,U+8155,U+816E,U+8179,U+817E,U+817F,U+81ED,U+821F,U+82BD,U+830E,U+84B8,U+8549,U+85AA,U+8638,U+867D,U+878D,U+87BA,U+8C1C,U+8C8C,U+8D27,U+8D85,U+8F6F,U+8F74,U+8F83,U+8F86,U+9010,U+9022,U+90BB,U+91C7,U+94A5,U+94C1,U+94DC,U+94FA,U+9505,U+950B,U+9644,U+9645,U+989C,U+996A,U+996E,U+9E23;
 }
 
 /* 归家小路、站台和四幅共脑插画按画册四角取景。 */
@@ -88,14 +88,12 @@
 .spring-letter svg {position:absolute;width:8%;right:3%;bottom:1%;transform:rotate(21deg);filter:drop-shadow(1px 2px 1px #735c333b);}
 .spring-side {grid-area:1/1;display:flex;flex-direction:column;padding:.65em 31% .6em 5%;gap:.2em;justify-content:center;white-space:pre-line;}
 .spring-side[aria-hidden=true] { visibility:hidden; }
-.spring-side[aria-hidden=false] { animation:turn-note .56s var(--ease-book); }
-@keyframes turn-note { from {opacity:0;transform:perspective(700px) rotateY(-65deg);} }
 .spring-side small,.spring-side em { color:#975134;font:normal .73em/1.4 var(--pen); }
 .spring-side em {width:fit-content;border-bottom:1px dashed #b4765e87;}
 .spring-side .spring-now { color:#75412a; }
-.april-diary { position:relative; }
-.april-diary time {position:absolute;right:4%;top:9px;font:17px var(--latin);color:#9a5234;}
-.april-diary .im-text {white-space:pre-line;}
+.has-afterword { position:relative; }
+.has-afterword time {position:absolute;right:4%;top:9px;font:17px var(--latin);color:#9a5234;}
+.has-afterword .im-text {white-space:pre-line;}
 .after-work {
     display:flex; align-items:center; gap:5%; margin:auto 1.5% 2%;
     font:clamp(17px,calc(var(--page-w)*.038),23px)/1.45 var(--script); color:#67442d;
@@ -103,12 +101,18 @@
 .after-work div {
     width:46%;aspect-ratio:1.49;flex:none;position:relative;transform:rotate(-3deg);
     border:5px solid #fffdf7;box-shadow:1px 4px 7px #61360744;
-    background:url(../images/journal/april.webp) right bottom / 201% 201%;
+    background:url(../images/journal/year-notes.webp) left top / 201% 202% no-repeat;
 }
+.after-work [data-note-art="april"] { background:url(../images/journal/april.webp) right bottom / 201% 201%; }
+.after-work [data-note-art="hands"] { background-position:right top; }
+.after-work [data-note-art="metro"] { background-position:left bottom; }
+.after-work [data-note-art="supper"] { background-position:right bottom; }
+.after-work [data-note-art="book"] { background:url(../images/journal/winter-book.webp) center / cover; }
 .after-work div::before {
     content:"";position:absolute; width:41%;height:14%;left:26%;top:-9%;
     background:repeating-linear-gradient(60deg,#d1965b91 0 3px,#e4bd87bf 3px 6px);
 }
+[data-mi] strong, .after-work figcaption { text-wrap:balance; }
 .after-work small { display:block; color:#a0402d; font:.92em var(--hand);margin-bottom:.32em; }
 
 /* 共脑画笺 */
@@ -263,7 +267,7 @@
 .family-turn {background:#fff3d3;transform:rotate(1.7deg);}
 .family-scenes section:last-child .family-turn {transform:rotate(-1.2deg);}
 .family-turn .family-print { position:absolute;inset:0; height:100%; transform:none;border:none;box-shadow:none; }
-.family-turn .bike {background-position:right top;}
+.family-turn .bike {background:url(../images/journal/ivory-scooter.webp) center / cover no-repeat;}
 .family-turn .gift {background-position:left bottom;}
 .family-turn::before,.family-print.ham::before {
     content:"";display:block;position:absolute;left:33%;width:33%;height:12%;top:-8%;z-index:1;transform:rotate(-3deg);
@@ -279,6 +283,7 @@
     color:#8c3927; font:normal .95em/1.5 var(--hand);
 }
 .family-reply[aria-hidden=true] {visibility:hidden;}
+.family-turn .bike ~ .family-action {bottom:-2%;}
 .family-turn[aria-expanded=true] .family-reply {animation:unfold-note .55s both;transform-origin:top;}
 .family-turn[aria-expanded=true] .family-print {opacity:0;transition:opacity .45s .14s;}
 .family-turn[aria-expanded=true] .gift {
@@ -426,7 +431,7 @@
     .spring-letter {font-size:clamp(17px,4.5vw,23px);}
     .spring-side {padding-right:31%;}
     .after-work {font-size:18px;}
-    .im-page .april-diary {gap:.75em;}
+    .im-page .has-afterword {gap:.75em;}
     .memory-hint {font-size:.84em;line-height:1.38;}
     .draw-question:not([hidden]) {margin:.65em 0 0;font-size:.92em;gap:.05em .25em;padding:.5em .75em;}
     .conversation { gap:.2em; }

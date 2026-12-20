@@ -1555,72 +1555,99 @@
         if (idx === 2) {
             const hy = YB.herYear || {}, stars = Array.isArray(hy.stars) ? hy.stars : [];
             if (state.herIdx >= stars.length) state.herIdx = 0;
+            // 时间页签只换右页，左页共用的信和画布始终保留。
+            spreadBody.innerHTML = `
+                <canvas class="im-spread-paint-canvas" id="imSpreadPaint" aria-hidden="true"></canvas>
+                <section class="im-page im-page-l">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                        <h2 class="im-h2">${esc(hy.title || "你走过的这一年")}</h2>
+                        <button type="button" class="im-btn" id="imHerTour">慢慢看</button>
+                    </div>
+                    <p class="im-text">${esc(hy.subtitle || "")}</p>
+                    <div class="im-grid-2">
+                        ${stars.map((s, i) => `<button type="button" class="im-node-btn" data-hi="${i}">
+                            <span style="min-width:0"><small>${esc(s.month || "")}</small><strong>${esc(s.tag || "")}</strong></span>
+                        </button>`).join("")}
+                    </div>
+                    <button class="spring-letter" type="button" aria-pressed="${state.springReply}">
+                        <span class="spring-side" aria-hidden="${state.springReply}">
+                            <small>三月二十四日　·　你眼中的世界</small>
+                            <span>${esc(hy.crownQuote)}</span>
+                            <em>翻到背面，读我的回信</em>
+                        </span>
+                        <span class="spring-side" aria-hidden="${!state.springReply}">
+                            <small>03.24　09:04　·　我的回复</small>
+                            <span>${esc(hy.springReply)}</span>
+                            <span class="spring-now">岁末　${esc(hy.springNote)}</span>
+                            <em>翻回三月的早晨</em>
+                        </span>
+                        <svg aria-hidden="true" viewBox="0 0 67 104"><use href="#pressed-flower"/></svg>
+                    </button>
+                    <div class="im-page-folio">03</div>
+                </section>
+                <section class="im-page im-page-r"></section>
+            `;
+            mountSpreadPaint(spreadBody.querySelector("#imSpreadPaint"), "meadow");
+            const letter = spreadBody.querySelector(".spring-letter");
+            letter.onclick = () => {
+                state.springReply = !state.springReply;
+                letter.setAttribute("aria-pressed",state.springReply);
+                letter.querySelectorAll(".spring-side").forEach((side,i) =>
+                    side.setAttribute("aria-hidden", Boolean(i)!==state.springReply));
+            };
+
+            const tabs = spreadBody.querySelectorAll("[data-hi]");
+            const tour = spreadBody.querySelector("#imHerTour");
+            const detail = spreadBody.querySelector(".im-page-r");
             const paintHer = () => {
                 const cur = stars[state.herIdx] || {};
-                spreadBody.innerHTML = `
-                    <canvas class="im-spread-paint-canvas" id="imSpreadPaint" aria-hidden="true"></canvas>
-                    <section class="im-page im-page-l">
-                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-                            <h2 class="im-h2">${esc(hy.title || "你走过的这一年")}</h2>
-                            <button type="button" class="im-btn" id="imHerTour">${state.herTourTimer ? "暂停" : "慢慢看"}</button>
-                        </div>
-                        <p class="im-text">${esc(hy.subtitle || "")}</p>
-                        <div class="im-grid-2">
-                            ${stars.map((s, i) => `<button type="button" class="im-node-btn${i === state.herIdx ? " is-active" : ""}" data-hi="${i}">
-                                <span style="min-width:0"><small>${esc(s.month || "")}</small><strong>${esc(s.tag || "")}</strong></span>
-                            </button>`).join("")}
-                        </div>
-                        <button class="spring-letter" type="button" aria-pressed="${state.springReply}">
-                            <span class="spring-side" aria-hidden="${state.springReply}">
-                                <small>三月二十四日　·　你眼中的世界</small>
-                                <span>${esc(hy.crownQuote)}</span>
-                                <em>翻到背面，读我的回信</em>
-                            </span>
-                            <span class="spring-side" aria-hidden="${!state.springReply}">
-                                <small>03.24　09:04　·　我的回复</small>
-                                <span>${esc(hy.springReply)}</span>
-                                <span class="spring-now">岁末　${esc(hy.springNote)}</span>
-                                <em>翻回三月的早晨</em>
-                            </span>
-                            <svg aria-hidden="true" viewBox="0 0 67 104"><use href="#pressed-flower"/></svg>
-                        </button>
-                        <div class="im-page-folio">03</div>
-                    </section>
-                    <section class="im-page im-page-r">
-                        <div class="im-polaroid" id="imHerPol" style="transform:rotate(0.7deg)">
-                            <span class="im-tape" style="background:rgba(235,168,190,0.58)" aria-hidden="true"></span>
-                            ${cur.img
-                                ? `<div class="im-polaroid-img"><img id="imHerImg" alt="${esc(cur.tag)}"></div>`
-                                : `<div style="aspect-ratio:16/10;background:linear-gradient(135deg,#fceef3,#faf2e1);border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px;text-align:center"><svg class="fleuret" viewBox="0 0 67 104"><use href="#pressed-flower"/></svg><strong style="font-family:var(--pen)">${esc(cur.tag || "")}</strong><small style="color:var(--ink-dim)">这一刻我亲眼看见了你的发光</small></div>`}
-                            <div class="im-polaroid-cap"><span>${esc(cur.tag || "")}</span><span>${esc(cur.month || "")}</span></div>
-                        </div>
-                        <h3 class="im-h3">${esc(cur.title || "")}</h3>
-                        <p class="im-text">${esc(cur.story || "")}</p>
-                        <div class="im-sticky"><strong>我站在一旁看见的你</strong>${esc((cur.myEye || "").replace(/^我站在一旁看见的你[：:]\s*/, ""))}</div>
-                        <div class="im-page-folio">04</div>
-                    </section>
+                tabs.forEach((tab, i) => {
+                    tab.classList.toggle("is-active", i === state.herIdx);
+                    tab.setAttribute("aria-pressed", i === state.herIdx);
+                });
+                detail.innerHTML = `
+                    <div class="im-polaroid" id="imHerPol" style="transform:rotate(0.7deg)">
+                        <span class="im-tape" style="background:rgba(235,168,190,0.58)" aria-hidden="true"></span>
+                        ${cur.img
+                            ? `<div class="im-polaroid-img"><img id="imHerImg" alt="${esc(cur.tag)}"></div>`
+                            : `<div style="aspect-ratio:16/10;background:linear-gradient(135deg,#fceef3,#faf2e1);border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px;text-align:center"><svg class="fleuret" viewBox="0 0 67 104"><use href="#pressed-flower"/></svg><strong style="font-family:var(--pen)">${esc(cur.tag || "")}</strong><small style="color:var(--ink-dim)">这一刻我亲眼看见了你的发光</small></div>`}
+                        <div class="im-polaroid-cap"><span>${esc(cur.tag || "")}</span><span>${esc(cur.month || "")}</span></div>
+                    </div>
+                    <h3 class="im-h3">${esc(cur.title || "")}</h3>
+                    <p class="im-text">${esc(cur.story || "")}</p>
+                    <div class="im-sticky"><strong>我站在一旁看见的你</strong>${esc((cur.myEye || "").replace(/^我站在一旁看见的你[：:]\s*/, ""))}</div>
+                    <div class="im-page-folio">04</div>
                 `;
-                const letter = spreadBody.querySelector(".spring-letter");
-                letter.onclick = () => {
-                    state.springReply = !state.springReply;
-                    letter.setAttribute("aria-pressed",state.springReply);
-                    letter.querySelectorAll(".spring-side").forEach((side,i) =>
-                        side.setAttribute("aria-hidden", Boolean(i)!==state.springReply));
-                };
+                detail.scrollTop = 0;
                 if (cur.img) {
-                    smartImg(document.getElementById("imHerImg"), cur.img, { small: true });
-                    document.getElementById("imHerPol")?.addEventListener("click", () => {
+                    smartImg(detail.querySelector("#imHerImg"), cur.img, { small: true });
+                    detail.querySelector("#imHerPol")?.addEventListener("click", () => {
                         const list = stars.filter((x) => x.img).map((x) => ({ src: x.img, date: x.month, title: x.tag + " · " + x.title }));
                         openLightbox(list, Math.max(0, list.findIndex((x) => x.src === cur.img)));
                     });
                 }
-                mountSpreadPaint(document.getElementById("imSpreadPaint"), "meadow");
-                spreadBody.querySelectorAll("[data-hi]").forEach((b) => b.addEventListener("click", () => { clearInterval(state.herTourTimer); state.herTourTimer = null; state.herIdx = Number(b.dataset.hi); paintHer(); }));
-                document.getElementById("imHerTour")?.addEventListener("click", () => {
-                    if (state.herTourTimer) { clearInterval(state.herTourTimer); state.herTourTimer = null; paintHer(); }
-                    else { state.herTourTimer = setInterval(() => { if (state.index !== 2) { clearInterval(state.herTourTimer); state.herTourTimer = null; return; } state.herIdx = (state.herIdx + 1) % Math.max(1, stars.length); paintHer(); }, 4200); paintHer(); }
-                });
             };
+            const stopTour = () => {
+                clearInterval(state.herTourTimer);
+                state.herTourTimer = null;
+                tour.textContent = "慢慢看";
+            };
+            tabs.forEach((tab, i) => tab.addEventListener("click", () => {
+                stopTour();
+                if (state.herIdx === i) return;
+                state.herIdx = i;
+                paintHer();
+            }));
+            tour.addEventListener("click", () => {
+                if (state.herTourTimer) return stopTour();
+                if (!stars.length) return;
+                tour.textContent = "暂停";
+                state.herTourTimer = setInterval(() => {
+                    if (state.index !== 2) return stopTour();
+                    state.herIdx = (state.herIdx + 1) % stars.length;
+                    paintHer();
+                }, 4200);
+            });
             paintHer();
             return;
         }
@@ -1663,13 +1690,13 @@
                         <div class="im-page-folio">05</div>
                     </section>
                     <section class="im-page im-page-r">
-                        <div class="im-diary-box${p.afterword?" april-diary":""}">
+                        <div class="im-diary-box${p.afterword ? " has-afterword" : ""}">
                             <span style="display:inline-block;align-self:flex-start;padding:2px 10px;border-radius:999px;background:rgba(232,190,86,0.24);font-family:var(--pen);font-size:11.5px;color:#7e541b">${esc(p.whisper || "灯下独白")}</span>
-                            ${p.afterword?'<time datetime="2026-04-23T22:27">04.23　22:27</time>':""}
+                            ${p.writtenAt ? `<time datetime="${esc(p.writtenAt)}">${esc(p.writtenAt.slice(5).replace("-", ".").replace("T", "　"))}</time>` : ""}
                             <h3 class="im-h2" style="font-size:1.26rem">${esc(p.title || "")}</h3>
                             <p class="im-text" style="font-size:0.93rem;line-height:2.02">${txt}</p>
                             ${p.afterword?`<figure class="after-work">
-                                <div role="img" aria-label="上海夜色里，一台合上的电脑，两杯热饮"></div>
+                                <div data-note-art="${esc(p.afterwordArt)}" role="img" aria-label="${esc(p.afterwordAlt)}"></div>
                                 <figcaption><small>岁末补记</small>${esc(p.afterword)}</figcaption>
                             </figure>`:""}
                             <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px">
@@ -2469,7 +2496,7 @@
     document.getElementById("imDogearNext").addEventListener("click", () => nextBtn.click());
     // A detail selected on the first page sits below the fold on a phone.
     openBook.addEventListener("click", e => {
-        if (!singlePage.matches || !e.target.closest("[data-hi],[data-mi],[data-si],[data-ms],[data-ei]")) return;
+        if (!singlePage.matches || !e.target.closest("[data-hi],[data-mi],#imHimPrev,#imHimNext,[data-si],[data-ms],[data-ei]")) return;
         const page = spreadBody;
         requestAnimationFrame(() => {
             if (page !== spreadBody) return;
