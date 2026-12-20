@@ -159,8 +159,8 @@ const CONFIG = {
     "title": "蕊蕊，和你一起的",
     "dedication": "给蕊蕊",
     "signature": "周蕊蕊头号粉丝",
-    "coverPhoto": "images/together.jpg",
-    "photoCaption": "海边的我们",
+    "coverPhoto": "images/facd0beed3c5e932762b41337a7d3131.jpg",
+    "photoCaption": "最喜欢你啦！",
     "letterTo": "蕊蕊亲启",
     "letter": "宝宝：\n\n想起这一年，我先想到大学路的那家面包店。给你挑第二天的早饭，也值得我单独留一页。\n\n二月底在顾村，我们本来是去赏花的。回来翻照片，我惦记的却是躺在野餐垫上，和你有一搭没一搭说话的那个下午。后来我把准备好的告白忘了一半。第二天赏樱，我还在犹豫该怎么牵你的手，你已经先牵起了我的。\n\n你写的第一张卡片，还在我书桌上最显眼的地方。毕业论文的致谢我也读过好多遍。读到「最后，要特别感谢我的男朋友」，还是会停一下。原来有一天，我也能被你这样认真地写进人生里。\n\n明年也一起散步吧。走到面包店，顺便把你明天的早饭买好。"
   },
@@ -505,6 +505,27 @@ const CONFIG = {
       "featured": true
     },
     {
+      "date": "2026-06-09",
+      "title": "新家的第一顿饭！",
+      "desc": "我们一起在小摊上美美享用了云南大锅米线和小串！",
+      "img": "images/f3216d0047b0171598a56bd7cecdcc06.jpg",
+      "theme": "campus",
+      "draft": false,
+      "featured": false
+    },
+    {
+      "date": "2026-06-14",
+      "title": "我们家蕊蕊是模特！",
+      "desc": "在新家附近的大草坪上诞生了未来的模特新星！",
+      "img": [
+        "images/mmexport1781863937125.jpg",
+        "images/fc5adf6711bcd4377eb2dbdb0874ee08.jpg"
+      ],
+      "theme": "campus",
+      "draft": false,
+      "featured": false
+    },
+    {
       "date": "2026-07-19",
       "title": "我们的第一次漫展！",
       "desc": "我们一起看了大大机器人！",
@@ -515,6 +536,15 @@ const CONFIG = {
         "images/45febd3d254d735586e5f37c13660728.jpg"
       ],
       "theme": "summer",
+      "draft": false,
+      "featured": false
+    },
+    {
+      "date": "2026-07-25",
+      "title": "是成熟风的蕊蕊！",
+      "desc": "那天我们穿着这一身去拍了噜噜大头贴！",
+      "img": "images/6e65fa6ec7b0732ed99480c4aba294c1.jpg",
+      "theme": "campus",
       "draft": false,
       "featured": false
     },
@@ -532,6 +562,37 @@ const CONFIG = {
       "draft": false
     },
     {
+      "date": "2026-08-01",
+      "title": "盛世天下，启动！",
+      "desc": "我记得那一天，我们在家一起做了饭，美美刷剧！",
+      "img": "images/e0bff54db6808a1b01d0c2d4de14bd2e.jpg",
+      "theme": "campus",
+      "draft": false,
+      "featured": false
+    },
+    {
+      "date": "2026-08-10",
+      "title": "一颗考研的心",
+      "desc": "蕊蕊的草稿和笔记写了一版又一版，看起来既熟悉又陌生",
+      "img": "images/a29c23b746a5262e8b641bc7cc95b2da.jpg",
+      "theme": "campus",
+      "draft": false,
+      "featured": false
+    },
+    {
+      "date": "2026-08-15",
+      "title": "蕊蕊の洛丽塔初体验",
+      "desc": "去愚园路好好体验了一下citywalk！",
+      "img": [
+        "images/cc3b97f6ab80546d646eb03645d1311e.jpg",
+        "images/a11aa9bd4d1379ed5bd6af819dca3dd9.jpg",
+        "images/69629058a6c8730805ff2239c9a8e5c9.jpg"
+      ],
+      "theme": "campus",
+      "draft": false,
+      "featured": false
+    },
+    {
       "date": "2026-08-19",
       "title": "我们的第一个七夕！",
       "desc": "拍照还是得找女服务员！",
@@ -544,32 +605,104 @@ const CONFIG = {
       "draft": false
     },
     {
-      "date": "2026-10-16",
-      "title": "秋天去哪玩",
-      "desc": "苏州/剧本杀，和你在一起哪里都好玩！",
+      "date": "2026-08-28",
+      "title": "我的28岁生日",
+      "desc": "那是我第一次在浦东过生日，东方明珠真繁华啊，一如蕊蕊正是我的掌上明珠！",
+      "img": [
+        "images/72f4796b37e98441fa3a1d5cbc09957f_1797745616708.jpg",
+        "images/facd0beed3c5e932762b41337a7d3131.jpg",
+        "images/7afb7c209b8c4a9f295f1ec2612070d7.jpg"
+      ],
+      "theme": "campus",
+      "draft": false,
+      "featured": false
+    },
+    {
+      "date": "2026-09-12",
+      "title": "爱在日落黄昏时",
+      "desc": "那天是一个说走就走的旅行！",
+      "img": "images/05200a396b8e0824e2f2f7f01bb3326c.jpg",
+      "theme": "campus",
+      "draft": false,
+      "featured": false
+    },
+    {
+      "date": "2026-09-12",
+      "title": "石壁旁的白衣小仙女",
+      "desc": "落日为我们蕊蕊加冕！",
+      "img": [
+        "images/201a0d9697b95b4fc51c05bbbdc6b069.jpg",
+        "images/bd850f267d6238116ddedafdf696af12.jpg"
+      ],
+      "theme": "campus",
+      "draft": false,
+      "featured": false
+    },
+    {
+      "date": "2026-09-19",
+      "title": "周蕊蕊乡村版",
+      "desc": "那天我们一起去了外婆家，蕊蕊还跟我讲解了福寿螺的外观",
+      "img": "images/1e5eb0e1fa500bfd39f4b66da1d56ba2.jpg",
+      "theme": "campus",
+      "draft": false,
+      "featured": false
+    },
+    {
+      "date": "2026-09-19",
+      "title": "中秋月圆，玉兔呈祥",
+      "desc": "我们乘着小舟漫游于河流之上",
+      "img": [
+        "images/3be9554448db53e8596eecd0b43e026b.jpg",
+        "images/5a88355e1053b30140ea198597536755.jpg"
+      ],
+      "theme": "campus",
+      "draft": false,
+      "featured": false
+    },
+    {
+      "date": "2026-10-04",
+      "title": "大厨周蕊蕊！",
+      "desc": "那天我们一起烹饪了大餐，还去了国家地理展和海边烟花节！",
+      "img": [
+        "images/5793bbc1f0192d4b4016bdbe00b26913.jpg",
+        "images/6d13b55fd1c09593a524e7365f4e734b.jpg"
+      ],
+      "theme": "campus",
+      "draft": false,
+      "featured": false
+    },
+    {
+      "date": "2026-10-04",
+      "title": "比烟花更亮的是我们手里的光！",
+      "desc": "我们就是彼此的光",
+      "img": "images/c0684ae6f781b3e6b025779791d9410e.jpg",
+      "theme": "campus",
+      "draft": false,
+      "featured": false
+    },
+    {
+      "date": "2026-10-05",
+      "title": "剧本杀难难难！",
+      "desc": "剧本杀我们玩的抓耳挠腮，但下次还想再来",
       "img": [
         "images/09052d82a52cdb9c0f5b8afde3b50dbc.jpg",
-        "images/16b81d7373c0d8b85e1457f3855fb2f0.jpg",
-        "images/92b1452672857cddc66dc4b26b6be39e.jpg"
+        "images/bf5ae4ca01cb432519a1f0d64ac78e24.jpg"
       ],
       "theme": "autumn",
       "draft": false
     },
     {
-      "date": "2026-12-01",
-      "title": "（待补）第一次一起跨年",
-      "desc": "TODO：跨年的那一秒你们在哪里，说了什么。",
-      "img": "images/zoo3.jpg",
-      "theme": "winter",
-      "draft": true
-    },
-    {
-      "date": "2027-03-13",
-      "title": "（待补）第 365 天，一周年",
-      "desc": "TODO：写在这一天，就像一年前那个磕磕绊绊的下午一样。",
-      "img": "",
-      "theme": "firstYear",
-      "draft": true
+      "date": "2026-10-07",
+      "title": "莫干山的清风和温泉",
+      "desc": "与其窝在家里，不如前往远方！",
+      "img": [
+        "images/7c37a52b1df9d1d02a7d97d288cce121.jpg",
+        "images/92b1452672857cddc66dc4b26b6be39e_1797746584731.jpg",
+        "images/3a6ee63d763843899e9e8a7f2c313d2c.jpg"
+      ],
+      "theme": "campus",
+      "draft": false,
+      "featured": false
     }
   ],
   "footprints": [
@@ -1019,7 +1152,11 @@ const CONFIG = {
         "badge": "#ffe8d6",
         "tagline": "为她庆生 · 姑苏繁华与小桥流水",
         "note": "在盛夏的姑苏晚风里，我们走过平江路的青石板与小桥流水，评弹声和灯笼倒影落进河面——这是陪你过的生日，也是下半年浪漫篇章的序曲。",
-        "photos": [],
+        "photos": [
+          "images/85d88fd25931a610c6f95603aa55e578.jpg",
+          "images/08bbc4c35261c116602569ac309a4072.jpg",
+          "images/11392ceb452849a39f78664b39617d79.jpg"
+        ],
         "featureKey": ""
       },
       {
@@ -1035,7 +1172,10 @@ const CONFIG = {
         "badge": "#dce9ff",
         "tagline": "人生第一个七夕 · 东海星潮与鹊桥",
         "note": "那晚临港的风带着东海的咸润，抬头是清澈星河，身旁是你。属于我们的第一个七夕，没有喧闹人潮，只有星光、海风，和握紧的手。",
-        "photos": [],
+        "photos": [
+          "images/2ee5ff83d086cf5e9f4710b40a29bdcb.jpg",
+          "images/8f809a0b9cbdb2573fdb6a79dc082730.jpg"
+        ],
         "featureKey": "qixi"
       },
       {
@@ -1051,7 +1191,9 @@ const CONFIG = {
         "badge": "#ffe0ee",
         "tagline": "浦江星辉 · 永生难忘的尼泊尔手账本",
         "note": "你在东方明珠璀璨夜色下陪我度过了在一起后的第一个生日，还亲手送了我一本令我永生难忘的尼泊尔手工手账本——直到今天，我依然会时常翻开重温。",
-        "photos": [],
+        "photos": [
+          "images/72f4796b37e98441fa3a1d5cbc09957f.jpg"
+        ],
         "featureKey": "birthday"
       },
       {
@@ -1067,7 +1209,10 @@ const CONFIG = {
         "badge": "#dcf5e6",
         "tagline": "两天一夜山野露营 · 竹海星夜与壮美群山",
         "note": "逃离城市的两天一夜，把帐篷支进莫干山的青翠群山与竹海间。白天看云海翻涌、大山壮美，夜里枕着星河与篝火微光，觉得世界辽阔又安宁。",
-        "photos": [],
+        "photos": [
+          "images/7c37a52b1df9d1d02a7d97d288cce121.jpg",
+          "images/92b1452672857cddc66dc4b26b6be39e.jpg"
+        ],
         "featureKey": ""
       },
       {
@@ -1083,7 +1228,9 @@ const CONFIG = {
         "badge": "#ffeed6",
         "tagline": "上海家里的热乎午饭 × 父亲来沪的郑重嘱托",
         "note": "这一年，你走进了我的大家庭，爸妈总惦记着替你做好带去公司的午饭，长辈们都打心底喜欢你；10 月 24 日，你的父亲也专程来上海把你郑重托付给我——爱终于有了「家」的形状。",
-        "photos": [],
+        "photos": [
+          "images/4c74e7108fdebb39b7ddc7262f4c49c9.jpg"
+        ],
         "featureKey": "blessing"
       }
     ],
@@ -1434,30 +1581,30 @@ const CONFIG = {
       "stars": [
         {
           "id": "love",
-          "month": "02–03 月",
-          "tag": "恋爱初章",
+          "month": "02–04月",
+          "tag": "刚刚恋爱的你",
           "icon": "🌸",
           "art": "love",
           "title": "把一颗温柔又认真的心，交到了我手里",
           "story": "从顾村公园微凉的樱花、上理红砖草坪的晚风，到 3 月 13 日你认真点头的那个瞬间——你勇敢地向我迈出了第一步，让春天有了具体的形状。",
           "myEye": "我站在一旁看见的你：在辰山植物园里明明也有点害羞，却主动牵起我的手；那一刻我就知道，你是个把爱给得很真诚的女孩。",
-          "img": "images/IMG_20260314_154756.jpg"
+          "img": "images/04169d59845325116cc49a061c0b4900.jpg"
         },
         {
           "id": "defense",
           "month": "05 月",
-          "tag": "论文与答辩",
+          "tag": "攻克论文的你",
           "icon": "🎓",
           "art": "defense",
           "title": "顶住答辩前的紧绷，也郑重把我写进了致谢",
           "story": "改不完的论文、焦虑到睡不着的前夜、反复推演的答辩稿——你咬着牙把学生时代最后一关漂漂亮亮地拿了下来，还在致谢最后给我留了一整段滚烫的偏爱。",
           "myEye": "我站在一旁看见的你：紧张时像个需要抱抱的小朋友，真正站上答辩台又发光得耀眼。而你写进论文致谢的那段话，我偷偷读了很多很多遍。",
-          "img": ""
+          "img": "images/29e0a6298c5a7b5b4002ab38aa156c2c.jpg"
         },
         {
           "id": "graduation",
           "month": "06 月",
-          "tag": "毕业盛放",
+          "tag": "顺利毕业的你",
           "icon": "🌻",
           "art": "graduation",
           "title": "告别象牙塔，在花海里明媚盛放",
@@ -1468,29 +1615,29 @@ const CONFIG = {
         {
           "id": "home",
           "month": "06 月",
-          "tag": "搬进自己的小窝",
+          "tag": "搬进新家的你",
           "icon": "🏡",
           "art": "home",
           "title": "搬进青浦的小窝，亲手把日子过出温度",
           "story": "六月的风吹过青浦，你第一次独自搬进属于自己的小窝。打包纸箱、置办小物、一点点把空房间装满烟火气，哪怕偶尔夜里觉得孤单，也在认真经营着自己的小世界。",
           "myEye": "我站在一旁看见的你：一边喊着累和有点孤单，一边把屋子收拾得暖洋洋的。那时候我就想，往后这盏灯下，我一定要常在。",
-          "img": ""
+          "img": "images/7541d8cdddaeae87bc144458157a7860.jpg"
         },
         {
           "id": "firstjob",
           "month": "06–07 月",
-          "tag": "第一份工作",
+          "tag": "成功转正的你",
           "icon": "💼",
           "art": "firstjob",
           "title": "从校园走进职场，认真开启人生第一站",
           "story": "从实习生蜕变成独当一面的产品经理，学着面对复杂的需求、节奏很快的会议和全新的大人世界。每一份文档、每一次沟通，你都在飞快地吸收与成长。",
           "myEye": "我站在一旁看见的你：下班路上偶尔皱着眉吐槽，第二天依然元气满满地冲在前面——你骨子里的倔强和上进，真的特别迷人。",
-          "img": ""
+          "img": "images/mmexport1781863937125.jpg"
         },
         {
           "id": "qixi",
           "month": "08 月",
-          "tag": "第一个七夕",
+          "tag": "七夕甜甜的你",
           "icon": "🌌",
           "art": "qixi",
           "title": "在临港东海的风与星河下，度过人生第一个七夕",
@@ -1501,24 +1648,24 @@ const CONFIG = {
         {
           "id": "storm",
           "month": "09–10 月",
-          "tag": "熬过职场动荡",
+          "tag": "熬过动荡的你",
           "icon": "⛰️",
           "art": "storm",
           "title": "面对突如其来的职场风波，稳住阵脚杀出重围",
           "story": "下半年职场风云突变，迷茫与压力扑面而来。但你没有被击垮——擦干眼泪、静下心打磨简历、复盘每一次面试，把一次猝不及防的考验，变成了跳向更高处的起跑线。",
           "myEye": "我站在一旁看见的你：我最心疼那段日子你承受的焦虑，也最佩服你骨子里的清醒与韧劲。风浪没把你吹倒，反而让你长出了铠甲。",
-          "img": ""
+          "img": "images/99212f68c9a4687c3acbdd23b9bdef9b.jpg"
         },
         {
           "id": "shine",
           "month": "11–12 月",
-          "tag": "新舞台大放异彩",
+          "tag": "大放异彩的你",
           "icon": "✨",
           "art": "shine",
           "title": "踏上更辽阔的新舞台，用能力一路发光",
           "story": "凭着自己的实力与勇气换到更好的舞台，在新职场里迅速站稳脚跟、游刃有余、赢得认可。年末回看，那个六月刚走出校园的女孩，已经耀眼得让人移不开眼。",
           "myEye": "我站在一旁看见的你：看你聊起新工作时眼里重新亮起的光、越来越舒展自信的样子，我比自己拿到任何成就都要骄傲。",
-          "img": ""
+          "img": "images/16b81d7373c0d8b85e1457f3855fb2f0.jpg"
         }
       ]
     },
