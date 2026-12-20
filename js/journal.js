@@ -268,7 +268,7 @@
     const bodyEl = document.body;
     const closedRig = document.getElementById("imClosedRig");
     const openBook = document.getElementById("imOpenBook");
-    const spreadBody = document.getElementById("imSpreadBody");
+    let spreadBody = document.getElementById("imSpreadBody");
     const pageTurner = document.getElementById("imPageTurner");
     const tocBackdrop = document.getElementById("imTocBackdrop");
     const tocListEl = document.getElementById("imTocList");
@@ -440,14 +440,20 @@
         if (t === 1) ambState.flight = null;
     }
 
+    // Setting either bitmap dimension, even to its current value, clears the canvas.
+    function sizeCanvas(ctx, w, h) {
+        const dpr = getDpr(), canvas = ctx.canvas;
+        const width = Math.floor(w * dpr), height = Math.floor(h * dpr);
+        if (canvas.width !== width) canvas.width = width;
+        if (canvas.height !== height) canvas.height = height;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
     function initAmbient() {
         if (!ambCanvas || !ambCtx) return;
-        const dpr = getDpr();
         ambState.w = window.innerWidth;
         ambState.h = window.innerHeight;
-        ambCanvas.width = Math.floor(ambState.w * dpr);
-        ambCanvas.height = Math.floor(ambState.h * dpr);
-        ambCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        sizeCanvas(ambCtx, ambState.w, ambState.h);
         if (!ambState.motes.length) {
             const cnt = perfTier === "lite" ? 4 : 12;
             const cols = ["#fffced", "#ffefae"];
@@ -572,11 +578,8 @@
             const p = canvas.parentElement;
             const cw = Math.max(260, Math.floor((p && p.clientWidth) || 640));
             const ch = Math.max(240, Math.floor((p && p.clientHeight) || 440));
-            const dpr = getDpr();
             sp.w = cw; sp.h = ch;
-            canvas.width = Math.floor(cw * dpr);
-            canvas.height = Math.floor(ch * dpr);
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            sizeCanvas(ctx, cw, ch);
         }
         sp.resize = resize;
         resize();
@@ -899,11 +902,8 @@
         function resize() {
             const cw = Math.max(240, Math.floor(canvas.clientWidth || 440));
             const ch = Math.max(240, Math.floor(canvas.clientHeight || 300));
-            const dpr = getDpr();
             fw.w = cw; fw.h = ch;
-            canvas.width = Math.floor(cw * dpr);
-            canvas.height = Math.floor(ch * dpr);
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            sizeCanvas(ctx, cw, ch);
         }
         function burst(x, y, big = false) {
             const pal = pals[Math.floor(Math.random() * pals.length)];
@@ -990,8 +990,9 @@
             for (let i = 0; i < cnt(32); i++) lk.pts.push({ x: 0.53 + Math.random() * 0.29, y: 0.4 + Math.random() * 0.36, vy: -(0.016 + Math.random() * 0.025), sz: 3 + Math.random() * 3.4, rot: Math.random() * 6.28, vrot: (Math.random() - 0.5) * 2.2, ph: Math.random() * 6.28, col: cols[i % cols.length] });
         }
         function resize() {
-            const cw = Math.max(240, Math.floor(canvas.clientWidth || 640)), ch = Math.max(180, Math.floor(canvas.clientHeight || 480)), dpr = getDpr();
-            lk.w = cw; lk.h = ch; canvas.width = Math.floor(cw * dpr); canvas.height = Math.floor(ch * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const cw = Math.max(240, Math.floor(canvas.clientWidth || 640)), ch = Math.max(180, Math.floor(canvas.clientHeight || 480));
+            lk.w = cw; lk.h = ch;
+            sizeCanvas(ctx, cw, ch);
         }
         lk.resize = resize; resize(); fx.lokta = lk;
     }
@@ -1777,7 +1778,7 @@
                         ${cur.desc ? `<p>${esc(cur.desc)}</p>` : ""}
                         ${cur.quote ? `<blockquote class="letter-extract">${esc(cur.quote.length>96 ? cur.quote.slice(0,72) : cur.quote)}${cur.quote.length>96 ? `… <button class="more-ink">展开信笺</button>` : ""}</blockquote>` : ""}
                         ${cur.clauses?.length ? `<ol>${cur.clauses.map(c=>`<li>${esc(c)}</li>`).join("")}</ol>` : ""}
-                        ${cur.isFuture ? `<button type="button" class="more-ink" id="imStampBtn" ${state.promiseStamped ? "disabled" : ""}>${state.promiseStamped ? "已以爱落款 · 余生生效" : esc(cur.stampLabel)}</button>` : ""}
+                        ${cur.isFuture ? `<button type="button" class="more-ink mail-stamp" id="imStampBtn" ${state.promiseStamped ? "disabled" : ""}>${state.promiseStamped ? "已以爱落款 · 余生生效" : esc(cur.stampLabel)}</button>` : ""}
                         <button class="back-to-mail" type="button">回到信封</button>
                     </div>`;
                 if(i===1) foldFlower(letter.querySelector(".pinwheel"));
@@ -1992,6 +1993,7 @@
     const frontLeaf = volume.querySelector(".flyleaf.first");
     const lastLeaf = volume.querySelector(".flyleaf.last");
     const activeMotions = new Set();
+    let outgoingPage = null;
 
     function sizeBook() {
         const width = Math.min(innerWidth * (singlePage.matches ? .75 : .73),
@@ -2044,22 +2046,28 @@
     }
 
     function resetMotion() {
-        activeMotions.forEach(anim => anim.cancel());
-        activeMotions.clear();
+        // Establish the resting pose before releasing the last animation frame.
+        bodyEl.dataset.state = state.index ? "open" : "closed";
+        if (outgoingPage) {
+            outgoingPage.remove();
+            outgoingPage = null;
+            openBook.querySelector(".crease")?.remove();
+        }
         pageTurner.replaceChildren();
         lastLeaf.firstElementChild.replaceChildren();
         if (!state.index) spreadBody.replaceChildren();
+        activeMotions.forEach(anim => anim.cancel());
+        activeMotions.clear();
         state.opening = false;
-        bodyEl.dataset.state = state.index ? "open" : "closed";
         syncChrome();
     }
 
     function settleWhenDone(animation, callback) {
-        animation.finished.then(() => {
+        animation.finished.then(() => requestAnimationFrame(() => {
             if (!activeMotions.has(animation)) return;
             resetMotion();
             callback?.();
-        }, () => {}); // A resize or a hash navigation can finish the turn early.
+        }), () => {}); // A layout switch or hash navigation can finish the turn early.
     }
 
     function resizeEffects() {
@@ -2079,6 +2087,20 @@
         if (!keepHash) {
             try { history.replaceState(null, "", dest ? "#p=" + dest : location.pathname + location.search); } catch (_) {}
         }
+    }
+
+    // Only the front faces are visible in the single-page layout. Fold them
+    // to an edge without rotating through the paper or swapping back faces.
+    function foldCover(opening) {
+        const poses = [
+            {transform:"perspective(1400px) rotateY(0deg) scaleX(1)", opacity:1},
+            {transform:"perspective(1400px) rotateY(-57deg) scaleX(.95)", opacity:1},
+            {transform:"perspective(1400px) rotateY(-82deg) scaleX(.01)", opacity:0}
+        ];
+        if (!opening) poses.reverse();
+        motion(closedRig, poses, opening ? 960 : 850, opening ? 555 : 230);
+        motion(frontLeaf, poses, opening ? 920 : 800, opening ? 880 : 110);
+        motion(lastLeaf, poses, opening ? 990 : 760, opening ? 1100 : 0);
     }
 
     function openFromCover(dest = 1) {
@@ -2114,25 +2136,28 @@
             {transform:"var(--opened)"}
         ], 2440, 0, "cubic-bezier(.42,0,.33,1)");
 
-        motion(closedRig, [
-            {transform:"translateZ(3px) rotateY(0deg)"},
-            {transform:"translateZ(5px) rotateY(-13deg)",offset:.17},
-            {transform:"translateZ(4px) rotateY(-161deg)",offset:.8},
-            {transform:"translateZ(-4px) rotateY(-180deg)"}
-        ], 1470, 555);
-        [frontLeaf,lastLeaf].forEach((leaf,i) => {
-            motion(leaf, [
-                {transform:"translateZ(1px) rotateY(0deg) skewY(0)"},
-                {transform:"translateZ(2px) rotateY(-76deg) skewY(-5deg)",offset:.48},
-                {transform:"translateZ(2px) rotateY(-169deg) skewY(1deg)",offset:.84},
-                {transform:"translateZ(" + i + "px) rotateY(-180deg) skewY(0)"}
-            ], 1270, 880 + i*220);
-        });
+        if (mobile) foldCover(true);
+        else {
+            motion(closedRig, [
+                {transform:"translateZ(3px) rotateY(0deg)"},
+                {transform:"translateZ(5px) rotateY(-13deg)",offset:.17},
+                {transform:"translateZ(4px) rotateY(-161deg)",offset:.8},
+                {transform:"translateZ(-4px) rotateY(-180deg)"}
+            ], 1470, 555);
+            [frontLeaf,lastLeaf].forEach((leaf,i) => {
+                motion(leaf, [
+                    {transform:"translateZ(1px) rotateY(0deg) skewY(0)"},
+                    {transform:"translateZ(2px) rotateY(-76deg) skewY(-5deg)",offset:.48},
+                    {transform:"translateZ(2px) rotateY(-169deg) skewY(1deg)",offset:.84},
+                    {transform:"translateZ(" + i + "px) rotateY(-180deg) skewY(0)"}
+                ], 1270, 880 + i*220);
+            });
+            motion(leftBlock, [{opacity:0},{opacity:1}], 320, 2070);
+        }
         motion(volume.querySelector(".sunlight"), [
             {backgroundPosition:"100% 50%", opacity:0}, {opacity:1,offset:.45},
             {backgroundPosition:"0 50%", opacity:0}
         ], 1320, 1040);
-        motion(leftBlock, [{opacity:0},{opacity:1}], 320, 2070);
         motion(volume.querySelector(".ribbon"), [{transform:"translateZ(-12px) rotate(6deg)"}, {transform:"translateZ(-12px) rotate(-17deg)"}, {transform:"translateZ(-10px) rotate(6deg)"}], 1120, 1260);
         const release = motion(ambCanvas, [{opacity:1},{opacity:1}], 1080);
         release.onfinish = () => {
@@ -2153,18 +2178,49 @@
             return;
         }
         state.opening = true;
-        motion(leftBlock, [{opacity:1},{opacity:0}], 220);
-        if (!singlePage.matches) copyPaper(lastLeaf.firstElementChild);
         bodyEl.dataset.state = "moving";
-        motion(lastLeaf,[{transform:"rotateY(-180deg)"},{transform:"rotateY(0deg)"}], 820);
-        motion(frontLeaf,[{transform:"rotateY(-180deg)"},{transform:"rotateY(0deg)"}], 820, 100);
-        motion(closedRig,[{transform:"translateZ(-4px) rotateY(-180deg)"},{transform:"translateZ(3px) rotateY(0deg)"}], 990, 90);
+        if (singlePage.matches) foldCover(false);
+        else {
+            motion(leftBlock, [{opacity:1},{opacity:0}], 220);
+            copyPaper(lastLeaf.firstElementChild);
+            motion(lastLeaf,[{transform:"rotateY(-180deg)"},{transform:"rotateY(0deg)"}], 820);
+            motion(frontLeaf,[{transform:"rotateY(-180deg)"},{transform:"rotateY(0deg)"}], 820, 100);
+            motion(closedRig,[{transform:"translateZ(-4px) rotateY(-180deg)"},{transform:"translateZ(3px) rotateY(0deg)"}], 990, 90);
+        }
         motion(volume.querySelector(".string"),[{transform:"rotate(-50deg) scaleX(.2)",opacity:0},{transform:"none",opacity:1}], 400, 1040);
         motion(volume.querySelector(".flap"),[{transform:"rotateY(112deg)"},{transform:"rotateY(0deg)"}], 460, 875);
         const landing = motion(volume,[{transform:"var(--opened)"},{transform:"var(--closed)"}],1450);
         setPage(0);
         // The right page stays visible under the cover until the board lands.
         settleWhenDone(landing, () => closedRig.focus({preventScroll:true}));
+    }
+
+    function turnSinglePage(dest, forward) {
+        // Keep the scrolled page and its decoded images and canvas pixels in place.
+        // The old page lifts when advancing; the new page lands on it when returning.
+        outgoingPage = spreadBody;
+        spreadBody = outgoingPage.cloneNode(false);
+        outgoingPage.removeAttribute("id");
+        outgoingPage.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+        outgoingPage.inert = true;
+        if (forward) outgoingPage.before(spreadBody);
+        else outgoingPage.after(spreadBody);
+        setPage(dest);
+
+        const paper = forward ? outgoingPage : spreadBody;
+        const shade = document.createElement("div");
+        shade.className = "crease";
+        openBook.append(shade);
+        const poses = [
+            "perspective(1200px) rotateY(0deg) skewY(0deg) scaleX(1)",
+            "perspective(1200px) rotateY(-47deg) skewY(-3deg) scaleX(.94)",
+            "perspective(1200px) rotateY(-82deg) skewY(0deg) scaleX(.01)"
+        ];
+        if (!forward) poses.reverse();
+        const duration = 550;
+        const flip = motion(paper, poses.map(transform => ({transform})), duration);
+        motion(shade, poses.map((transform,i) => ({transform, opacity:i === 1 ? .86 : 0})), duration);
+        settleWhenDone(flip, resizeEffects);
     }
 
     function goToSpread(targetIdx, opts = {}) {
@@ -2182,27 +2238,24 @@
 
         state.opening = true;
         const forward = dest > state.index;
-        const mobile = singlePage.matches;
+        if (singlePage.matches) return turnSinglePage(dest, forward);
         const side = forward ? "right-half" : "left-half";
         const stationary = forward ? "left-half" : "right-half";
         pageTurner.innerHTML = '<div class="still ' + stationary + '"></div><div class="sheet ' + side + '"><div class="moving-side"></div><div class="moving-side reverse"></div></div>';
         const [still,sheet] = pageTurner.children;
         const [front,back] = sheet.children;
-        if (!mobile) copyPaper(still, !forward);
-        if (!mobile || forward) copyPaper(front,forward && !mobile);
+        copyPaper(still, !forward);
+        copyPaper(front, forward);
         setPage(dest);
-        if (!mobile) copyPaper(back,!forward);
-        else back.hidden = true;
-        if (mobile && !forward) { copyPaper(front); still.hidden = true; }
+        copyPaper(back, !forward);
 
-        const angle = mobile ? -115 : forward ? -180 : 180;
+        const angle = forward ? -180 : 180;
         const frames = [
             {transform:"rotateY(0deg) skewY(0deg)",boxShadow:"0 0 0 #40200a00"},
             {transform:"rotateY(" + angle * .46 + "deg) skewY(" + (forward ? -4 : 4) + "deg)",boxShadow:"2px 18px 46px #40200a59",offset:.48},
             {transform:"rotateY(" + angle + "deg) skewY(0deg)",boxShadow:"0 0 0 #40200a00"}
         ];
-        if (mobile && !forward) frames.reverse().forEach(f => delete f.offset);
-        const duration = mobile ? 550 : 880;
+        const duration = 880;
         const flip = motion(sheet, frames, duration);
         for (const face of [front,back]) {
             const shade = document.createElement("div");
@@ -2301,11 +2354,13 @@
     document.getElementById("imDogearPrev").addEventListener("click", () => prevBtn.click());
     document.getElementById("imDogearNext").addEventListener("click", () => nextBtn.click());
     // A detail selected on the first page sits below the fold on a phone.
-    spreadBody.addEventListener("click", e => {
+    openBook.addEventListener("click", e => {
         if (!singlePage.matches || !e.target.closest("[data-hi],[data-mi],[data-si],[data-ms],[data-ei]")) return;
+        const page = spreadBody;
         requestAnimationFrame(() => {
-            const second = spreadBody.querySelector(".im-page-r");
-            if (second) spreadBody.scrollTo({top:second.offsetTop,behavior:REDUCED ? "instant" : "smooth"});
+            if (page !== spreadBody) return;
+            const second = page.querySelector(".im-page-r");
+            if (second) page.scrollTo({top:second.offsetTop,behavior:REDUCED ? "instant" : "smooth"});
         });
     }, true);
     prevBtn.addEventListener("click", () => { stopAutoFlip(); goToSpread(state.index - 1); });
@@ -2363,9 +2418,17 @@
         }
     }, { passive: true });
 
-    let resT = null;
+    let resT = null, viewportW = innerWidth, viewportH = innerHeight;
+    let wasSingle = singlePage.matches;
     window.addEventListener("resize", () => {
-        if (state.opening) resetMotion();
+        const layoutChanged = wasSingle !== singlePage.matches;
+        if (!layoutChanged && viewportW === innerWidth && viewportH === innerHeight) return;
+        // Safari can resize as its bars move. Only a change in the number of
+        // visible pages invalidates the current turn and its paper geometry.
+        wasSingle = singlePage.matches;
+        viewportW = innerWidth;
+        viewportH = innerHeight;
+        if (layoutChanged && state.opening) resetMotion();
         sizeBook();
         clearTimeout(resT);
         resT = setTimeout(() => {

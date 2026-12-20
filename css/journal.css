@@ -211,7 +211,9 @@ body:not([data-state="closed"]) #openHint { visibility: hidden; opacity: 0; poin
     --opened: translate3d(0, 0, 0) rotateZ(0deg) rotateX(3deg) rotateY(0deg) scale(1);
     transform: var(--closed);
 }
-[data-state="closed"] .volume { transition: transform .42s ease-out; }
+@media (hover:hover) and (pointer:fine) {
+    [data-state="closed"] .volume { transition: transform .42s ease-out; }
+}
 [data-state="open"] .volume { transform: var(--opened); }
 .block, .im-closed-rig, .flyleaf {
     position: absolute;
@@ -846,7 +848,7 @@ body:not([data-state="closed"]) #openHint { visibility: hidden; opacity: 0; poin
 .mail-page .letter-extract {padding:.4em .6em; background:#f4e5c389; }
 .mail-page .im-polaroid {display:block; padding:5px 5px 10px;}
 .mail-page .im-polaroid-img { display:block; aspect-ratio:16/9; }
-.mail-page #imStampBtn {display:block;margin:1em auto .45em;font-family:var(--hand);}
+.mail-page .mail-stamp {display:block;margin:1em auto .45em;font-family:var(--hand);}
 .back-to-mail {display:none;}
 @media(max-width:599px), (max-aspect-ratio:9/10), (max-width:850px) and (max-height:530px) {
     .mail-reader:not(.is-open) .mail-letter {display:none;}
@@ -1410,7 +1412,17 @@ body:not([data-state="closed"]) #openHint { visibility: hidden; opacity: 0; poin
         --thickness: min(12vw, 66px);
         --angle: -4deg;
     }
-    .volume { --opened: translate3d(-25%,0,0) rotateZ(0deg) rotateX(0deg) rotateY(0deg) scale(1); }
+    /* Project the whole book, but composite its single-sided sheets in a fixed
+       order. WebKit need not depth-sort the scrolling page against the cover. */
+    .volume {
+        --opened: translate3d(-25%,0,0) rotateZ(0deg) rotateX(0deg) rotateY(0deg) scale(1);
+        transform-style:flat;
+    }
+    .im-closed-rig, .flyleaf { transform-style:flat; }
+    .im-closed-rig { z-index:3; transform:none; }
+    .flyleaf.first { z-index:2; }
+    .flyleaf.last { z-index:1; }
+    .cover-lining, .leaf-back { display:none; }
     .im-book-scene { top:calc(50% - var(--page-h) / 2 - 5px + (env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 2); }
     .im-topbar { left:4%; right:4%; top:calc(15px + env(safe-area-inset-top)); }
     .tools,.im-bottombar { gap:9px; }
@@ -1418,11 +1430,15 @@ body:not([data-state="closed"]) #openHint { visibility: hidden; opacity: 0; poin
     .close-book { width:auto; font-size:13px; height:38px; padding:0 12px; }
     #openHint { bottom:9dvh; }
     .left-block, .corner { display:none; }
-    [data-state="open"] .ribbon { left:87%; height:5%; }
+    .volume .ribbon { left:87%; height:5%; }
     .im-open-book,#imPageTurner,.sunlight { left:50%; }
     [data-state="moving"] .im-open-book { clip-path:none; }
-    .sheet { width:100%; left:0; transform-origin:left; }
-    .sheet .im-spread-body { width:100%; margin-left:0; }
+    .im-open-book > .im-spread-body, .im-open-book > .crease {
+        position:absolute;
+        inset:0;
+        transform-origin:left center;
+    }
+    .im-open-book > .crease { pointer-events:none; }
     .im-spread-body:not(.is-gatefold) { display:block; overflow:auto; }
     .im-spread-body::after { display:none; }
     .im-spread-body::before { position:sticky; top:0; height:100%; display:block; margin-bottom:calc(-1 * var(--page-h)); }
