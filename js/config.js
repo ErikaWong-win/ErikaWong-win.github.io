@@ -1331,7 +1331,8 @@ const CONFIG = {
         "note": "那晚临港的风带着东海的咸润，抬头是清澈星河，身旁是你。属于我们的第一个七夕，没有喧闹人潮，只有星光、海风，和握紧的手。",
         "photos": [
           "images/2ee5ff83d086cf5e9f4710b40a29bdcb.jpg",
-          "images/8f809a0b9cbdb2573fdb6a79dc082730.jpg"
+          "images/8f809a0b9cbdb2573fdb6a79dc082730.jpg",
+          "images/4ed58037e1be5c62474cd2f2932b136f.jpg"
         ],
         "featureKey": "qixi"
       },
@@ -1395,6 +1396,7 @@ const CONFIG = {
       "qixi": {
         "kicker": "SPECIAL PAVILION I · 2026.08.19 · LINGANG",
         "title": "临港 · 我们的第一个七夕",
+        "captions": ["两张拍立得", "海风里的你", "车里的礼物"],
         "subtitle": "当东海的风吹散城市的霓虹，漫天星尘在临港海面上空，为我们架起第一座鹊桥。",
         "story": [
           "2026 年 8 月 19 日，我们来到上海最东南角的临港，把人生里的第一个七夕交给了海风、滴水湖和一整片清澈的夜空。",

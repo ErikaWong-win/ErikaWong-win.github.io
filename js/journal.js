@@ -514,7 +514,7 @@
     }
 
     // ==================== 当前活跃跨页实时印象派油画画布池（单画布低功耗） ====================
-    const fx = { spread: null, garden: null, fw: null, lokta: null };
+    const fx = { spread: null, garden: null, fw: null, lokta: null, qixi: null };
 
     function clearSpreadFx() {
         clearTimeout(lotTimer);
@@ -1048,12 +1048,18 @@
     const pavTitle = document.getElementById("imPavilionTitle");
     const pavBody = document.getElementById("imPavilionBody");
 
-    function closePavilion() { beforePavilion?.focus({preventScroll:true}); pavModal?.classList.remove("is-open"); pavModal?.setAttribute("aria-hidden", "true"); fx.lokta = null; }
+    function closePavilion() {
+        beforePavilion?.focus({preventScroll:true});
+        pavModal?.classList.remove("is-open");
+        pavModal?.setAttribute("aria-hidden", "true");
+        fx.lokta = fx.qixi = null;
+    }
     document.getElementById("imPavilionClose")?.addEventListener("click", closePavilion);
     pavModal?.addEventListener("click", (e) => { if (e.target === pavModal) closePavilion(); });
 
     function openPavilion(key, detail = 0) {
         if (!pavModal || !pavBody) return;
+        fx.lokta = fx.qixi = null;
         stopAutoFlip();
         const sf = YB.specialFeatures || {};
         const isLetter = key === "diary" || key === "letter";
@@ -1133,13 +1139,7 @@
             };
             renderP();
         } else if (key === "qixi") {
-            const q = sf.qixi || {}, stp = FOOTPRINTS_SECOND.find((s) => s.featureKey === "qixi"), photos = (q.photos && q.photos.length) ? q.photos : (stp ? stp.photos : []);
-            if (pavBadge) pavBadge.textContent = "2026.08.19　·　临港东海";
-            if (pavTitle) pavTitle.textContent = q.title || "临港 · 我们的第一个七夕";
-            pavBody.innerHTML = `<p class="pav-lead">${esc(q.subtitle || "")}</p><div class="im-pav-grid">${(q.cards || [{ tag: "08.19 · 临港", title: "人生第一个七夕", text: stp ? stp.note : "" }]).map((c) => `<div class="im-pav-card"><small>${esc(c.tag || "QIXI")}</small><h4>${esc(c.title || "")}</h4><p>${esc(c.text || "")}</p></div>`).join("")}</div>${photos.length ? `<div class="im-grid-3" style="margin-bottom:14px">${photos.map((p, i) => `<button type="button" class="im-scrap-tile" data-qp="${i}"><img data-qsrc="${esc(p)}" alt="临港七夕"><strong>临港七夕 · 0${i + 1}</strong></button>`).join("")}</div>` : ""}<div style="text-align:center"><button type="button" class="im-btn" id="imQixiBtn">放飞临港七夕河灯（已放飞 ${state.qixiLanterns} 盏）</button></div>`;
-            pavBody.querySelectorAll("img[data-qsrc]").forEach((el) => smartImg(el, el.dataset.qsrc, { small: true }));
-            pavBody.querySelectorAll("[data-qp]").forEach((b) => b.addEventListener("click", () => openLightbox(photos.map((src, i) => ({ src, date: "2026.08.19", title: `临港七夕 #${i + 1}` })), Number(b.dataset.qp))));
-            document.getElementById("imQixiBtn")?.addEventListener("click", (e) => { state.qixiLanterns++; e.currentTarget.textContent = `放飞临港七夕河灯（已放飞 ${state.qixiLanterns} 盏）`; showToast("七夕河灯已顺着东海星潮漂向远方"); });
+            mountQixi(sf.qixi, FOOTPRINTS_SECOND.find(s => s.featureKey === "qixi"));
         } else if (key === "blessing") {
             const stop = FOOTPRINTS_SECOND.find(s => s.featureKey === "blessing");
             mountFamily(sf.blessing, stop?.photos || []);
@@ -1148,6 +1148,72 @@
         pavModal.classList.add("is-open");
         pavModal.setAttribute("aria-hidden", "false");
         document.getElementById("imPavilionClose").focus({preventScroll:true});
+    }
+
+    function mountQixi(q = {}, stop) {
+        const photos = q.photos?.length ? q.photos : stop?.photos || [];
+        const prints = photos.map((src, i) => ({
+            src, date: "2026.08.19", title: q.captions?.[i] || `临港七夕 · ${i + 1}`
+        }));
+        const cards = q.cards || [{ tag: "08.19 · 临港", title: "人生第一个七夕", text: stop?.note }];
+        pavBadge.textContent = "2026.08.19　·　临港东海";
+        pavTitle.textContent = q.title || "临港 · 我们的第一个七夕";
+        pavBody.innerHTML = `
+            <p class="pav-lead">${esc(q.subtitle || "")}</p>
+            <div class="im-pav-grid">${cards.map(c => `
+                <div class="im-pav-card">
+                    <small>${esc(c.tag || "QIXI")}</small>
+                    <h4>${esc(c.title || "")}</h4><p>${esc(c.text || "")}</p>
+                </div>`).join("")}
+            </div>
+            <div class="qixi-stage">
+                <div class="qixi-prints">${prints.map((p, i) => `
+                    <button type="button" class="im-scrap-tile" data-qp="${i}">
+                        <img alt="${esc(p.title)}"><span aria-hidden="true">${esc(p.title)}</span>
+                    </button>`).join("")}</div>
+                <button type="button" class="qixi-lake" aria-label="收起河灯，回到照片" disabled>
+                    <canvas aria-hidden="true"></canvas><span>回到照片</span>
+                </button>
+            </div>
+            <div class="qixi-actions">
+                <button type="button" class="im-btn" id="imQixiBtn">
+                    <svg viewBox="0 0 36 30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round">
+                        <path fill="#f5c880" d="M18 2Q11 12 18 13Q25 12 18 2Z"/>
+                        <path fill="#f4b098" d="M18 24Q6 24 2 13Q15 13 18 24Q21 13 34 13Q30 24 18 24Z"/>
+                        <path d="M10 14L8 8Q15 11 18 19Q21 11 28 8L26 14M4 26Q17 28 32 26"/>
+                    </svg>
+                    放飞临港七夕河灯
+                </button>
+                <output aria-live="polite">已放飞 ${state.qixiLanterns} 盏</output>
+            </div>`;
+        pavBody.querySelectorAll("[data-qp]").forEach((tile, i) => {
+            smartImg(tile.querySelector("img"), prints[i].src, { small: true });
+            tile.addEventListener("click", () => openLightbox(prints, i));
+        });
+        const stage = pavBody.querySelector(".qixi-stage");
+        const launch = pavBody.querySelector("#imQixiBtn");
+        const count = pavBody.querySelector("output");
+        const lake = stage.querySelector(".qixi-lake");
+        const gallery = stage.querySelector(".qixi-prints");
+        function showPhotos() {
+            if (document.activeElement === lake) launch.focus({ preventScroll: true });
+            stage.classList.remove("is-lit");
+            gallery.inert = false;
+            lake.disabled = true;
+            fx.qixi = null;
+        }
+        lake.addEventListener("click", showPhotos);
+        launch.addEventListener("click", () => {
+            if (!fx.qixi) {
+                fx.qixi = window.createQixiLake(lake.querySelector("canvas"), sizeCanvas, REDUCED, showPhotos);
+                stage.classList.add("is-lit");
+                gallery.inert = true;
+                lake.disabled = false;
+                stage.scrollIntoView({ block: "nearest" });
+            }
+            fx.qixi.release();
+            count.textContent = `已放飞 ${++state.qixiLanterns} 盏`;
+        });
     }
 
     function mountFamily(bl = {}, stopPhotos) {
@@ -2202,7 +2268,7 @@
     }
 
     function resizeEffects() {
-        [fx.spread, fx.garden, fx.fw, fx.lokta].forEach(effect => effect?.resize?.());
+        [fx.spread, fx.garden, fx.fw, fx.lokta, fx.qixi].forEach(effect => effect?.resize?.());
     }
 
     function setPage(dest, keepHash = false) {
@@ -2580,7 +2646,9 @@
         const sec = now * 0.001;
 
         renderAmbient(dt, sec);
-        if (fx.lokta && pavModal?.classList.contains("is-open")) {
+        if (fx.qixi) {
+            fx.qixi.frame(sec);
+        } else if (fx.lokta && pavModal?.classList.contains("is-open")) {
             renderLoktaFx(dt);
         } else {
             fx.garden?.frame(dt, state.opening || tocBackdrop.classList.contains("is-open"));
