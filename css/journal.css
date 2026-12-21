@@ -1439,12 +1439,16 @@ body:not([data-state="closed"]) #openHint { visibility: hidden; opacity: 0; poin
         transform-origin:left center;
     }
     .im-open-book > .crease { pointer-events:none; }
-    .im-spread-body:not(.is-gatefold) { display:block; overflow:auto; }
+    /* 单页模式下整本手账纵向滚动。内页即使裁切了插画，也要让 WebView 把滑动传给外层。 */
+    .im-spread-body:not(.is-gatefold) { display:block; overflow:auto; overscroll-behavior-y:contain; }
     .im-spread-body::after { display:none; }
     .im-spread-body::before { position:sticky; top:0; height:100%; display:block; margin-bottom:calc(-1 * var(--page-h)); }
     .is-gatefold::before { position:absolute; margin-bottom:0; }
     .im-page { overflow:visible; padding:22px 6%; }
-    .im-spread-body:not(.is-gatefold) .im-page { background:linear-gradient(#fff6e957,#fff8ec88 75%, #fff5df4a); }
+    .im-spread-body:not(.is-gatefold) .im-page {
+        overscroll-behavior-y:auto;
+        background:linear-gradient(#fff6e957,#fff8ec88 75%, #fff5df4a);
+    }
     .im-spread-body:not(.is-gatefold) .im-page > .im-text { background:#fff9eb94; box-shadow:0 0 14px 6px #fff9eb94; }
     .im-page-r { border-top:1px dashed #976c4480; }
     .im-spread-body[data-art="1"] { --size:200% 100%; --position: right center; }
