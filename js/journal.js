@@ -225,26 +225,6 @@
         }
     ];
 
-    function getCallbackNote(item) {
-        const title = cleanText(item && item.title);
-        const map = [
-            ["老板", "当时以为只是一场普通的初春赏花，没人猜到那张野餐垫会变成我们一整年的片头。"],
-            ["有一句话", `手心全是汗、说漏一半的那句话，到今天已经兑现了 ${STATS.days} 天，且仍在续费中。`],
-            ["紧握你的手", "那天在樱花树下你先伸过来牵住我的手——从那以后，这一整年我都没松开过。"],
-            ["鸭子", "全网唯一在动物园认真探讨鸭子做法的情侣，到年底依然是彼此最佳干饭拍档。"],
-            ["水母", "想当长生不老水母的愿望还没过期，深海蓝光里的那句约定，年底依然算数。"],
-            ["苦旅", "初春在田子坊写下「循此苦旅，终抵群星」——年底回头看，我们真的做到了。"],
-            ["樱花飞舞", "那半天翘班换来的漫天樱花雨，年底回头再翻，依然是 2026 含糖量最高的一帧。"],
-            ["公主", "周蕊蕊陛下巡视城堡这一章——往后每一天，你依然是这座小宇宙唯一的女主角。"],
-            ["烟花易逝", "那天你抱着拼图流着泪说「我就知道我没选错」——走到年底，我依然想让你一直这样笃定。"],
-            ["山海之间", "花鸟岛的蓝天、灯塔和海风，把我们的初夏定格成了一首慢悠悠的诗。"],
-            ["23 岁生日", "陪你在姑苏晚风里过完 23 岁生日，看你笑得比灯笼还亮，这就是夏天最甜的注脚。"],
-            ["七夕", "在临港的海风与星空下度过我们的第一个七夕——镜头记录了笑脸，心里记住了温度。"]
-        ];
-        const hit = map.find(([kw]) => title.includes(kw));
-        return hit ? hit[1] : `岁末再翻回 ${(item && item.date || "2026").replace(/-/g, ".")} 这一帧，那些当时以为寻常的笑声，原来全都是 2026 最珍贵的收藏。`;
-    }
-
     // ==================== 15 跨页元数据（00 闭合封面 + 01~14 翻开画卷） ====================
     const SPREADS = [
         { id: "cover", title: "封面 · 致蕊蕊", theme: "pastel" },
@@ -1758,7 +1738,13 @@
 
         // ---- 05 · 四季印象派油画相册 ----
         if (idx === 5) {
-            const filters = [{ k: "all", l: "全年" }, { k: "spring", l: "相遇·春", m: [1, 5] }, { k: "summer", l: "盛夏", m: [6, 8] }, { k: "autumn", l: "金秋", m: [9, 11] }, { k: "winter", l: "初冬", m: [12, 12] }];
+            const filters = [
+                { k: "all", l: "全年" },
+                { k: "spring", l: "相遇·春", m: [1, 5] },
+                { k: "summer", l: "盛夏", m: [6, 8] },
+                { k: "autumn", l: "金秋", m: [9, 10] },
+                { k: "winter", l: "初冬", m: [11, 12] }
+            ];
             const paintSeasons = () => {
                 const f = filters.find((x) => x.k === state.seasonFilter);
                 const list = (f && f.m) ? YEAR_STORIES.filter((s) => { const mo = parseDate(s.date).getMonth() + 1; return mo >= f.m[0] && mo <= f.m[1]; }) : YEAR_STORIES;
@@ -1769,6 +1755,10 @@
                 const sheet = Math.floor(state.storyIdx / sheetSize);
                 const sheets = Math.ceil(items.length / sheetSize);
                 const desc = cleanText(cur.desc || "");
+                const excerpt = desc.length > 86
+                    ? desc.match(/^.{1,46}[。！？]/u)?.[0] || desc.slice(0, 46).replace(/，[^，]*$/, "") + "…"
+                    : desc;
+                const note = cleanText(cur.callbackNote);
                 if (state.storyPhotoIdx >= imgs.length) state.storyPhotoIdx = 0;
 
                 spreadBody.innerHTML = `
@@ -1798,8 +1788,8 @@
                             <div class="im-polaroid-cap"><span>${esc(cleanText(cur.title))}</span><span>${imgs.length > 1 ? `图 ${state.storyPhotoIdx + 1}/${imgs.length} · 放大` : "点击放大"}</span></div>
                         </div>
                         ${imgs.length > 1 ? `<div style="display:flex;justify-content:space-between;align-items:center"><button type="button" class="im-btn" id="imStPPrev">← 上一张</button><span style="font-size:11.5px;color:var(--ink-dim)">共 ${imgs.length} 张</span><button type="button" class="im-btn" id="imStPNext">下一张 →</button></div>` : ""}
-                        <p class="im-text">${esc(desc.length > 86 ? desc.slice(0,70) : desc)}${desc.length > 86 ? `… <button class="more-ink">读全文</button>` : ""}</p>
-                        <div class="im-sticky"><strong>岁末回看批注</strong>${esc(getCallbackNote(cur))}</div>
+                        <p class="im-text">${esc(excerpt)}${excerpt !== desc ? ` <button class="more-ink">读全文</button>` : ""}</p>
+                        ${note ? `<div class="im-sticky"><strong>岁末回看批注</strong>${esc(note)}</div>` : ""}
                         <div class="im-page-folio">10</div>
                     </section>
                 `;

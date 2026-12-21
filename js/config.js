@@ -362,6 +362,7 @@ const CONFIG = {
       "date": "2026-02-28",
       "title": "老板，我们一起出去玩吧！",
       "desc": "那天是2月的最后一天，天气还很冷，但是春天的感觉已经很近了，我们说着要去赏花，其实也只是对着几株樱花树拍了几张简单的照片，回去翻看，照片其实算不上多惊艳，但那天躺在野餐垫上、和你有一搭没一搭聊着天的我，心里好像被种下了什么似的。</br>后来才明白，那种下的，是所有故事的开始。",
+      "callbackNote": "那天樱花才开了几枝，摩天轮倒是一早就把车厢都换成了粉色。蕊蕊，明年二月底，还约我出去玩好不好？",
       "img": "images/IMG_20260228_150029.jpg",
       "theme": "sakura",
       "featured": true
@@ -370,6 +371,7 @@ const CONFIG = {
       "date": "2026-03-07",
       "title": "-关公的脸为什么是红的？</br>-他急眼了！",
       "desc": "那是我第一次来上理，红砖构造的教会风格建筑可真漂亮。彼时正值初春，你我所拍照的那片草坪还是一片枯黄，你和我说，等到了夏天我们要再来一趟，届时肯定会有一抹迷人的绿色风景。听你这样讲着，忽然觉得一股暖意涌上心头</br>p.s. 宝宝你的小电驴驾驶技术真不错，好几个颠簸的路段你都给我拉住了，后面我要重点学习",
+      "callbackNote": "上理的草还黄着，你就约我夏天再来。我当时偷偷高兴了好一会儿。原来你想的那个夏天里，已经有我了。",
       "img": "images/IMG_20260307_165005.jpg",
       "theme": "campus"
     },
@@ -377,6 +379,7 @@ const CONFIG = {
       "date": "2026-03-13",
       "title": "其实有一句话我想对你说...",
       "desc": "那天我告白得磕磕绊绊，准备好的话讲了一半就忘了，手心全是汗。但你说愿意试试的那一刻，我就暗自下决心：绝对不会让你后悔。",
+      "callbackNote": "真想对着你举起的那块小屏幕，偷偷告诉三月那个忘词的我，「别紧张，她会说愿意的。」",
       "img": "images/4c3b5dfdb6d8f5b158061e509831c605.jpg",
       "theme": "confession",
       "featured": true
@@ -385,6 +388,7 @@ const CONFIG = {
       "date": "2026-03-14",
       "title": "我想紧握你的手",
       "desc": "至于为什么提前告白，是因为我想在樱花树下，以你男朋友的身份，和你一起欣赏这美丽的春色。春天真美好啊，仿佛一切的温暖走向了我们，那天我十分害羞，怕着急牵你的手让你不喜欢，没想到你最后主动牵起了我的手，让我受宠若惊。",
+      "callbackNote": "谢谢你先伸手，解救了那个在心里排练了半天的男朋友。蕊蕊，咱俩这一牵，就牵到冬天了。",
       "img": [
         "images/IMG_20260314_153548.jpg",
         "images/IMG_20260314_182751.jpg"
@@ -396,6 +400,7 @@ const CONFIG = {
       "date": "2026-03-21",
       "title": "谁会在逛动物园时讨论鸭子的一百种做法啊",
       "desc": "正常人逛动物园：好美丽/可爱的动物宝宝呀</br>我们：湖里游的鸭子怎么做才好吃，感谢你的认可by李斌",
+      "callbackNote": "鸭子到底怎么做，先不讨论了。请看第二张，周蕊蕊同学捂得住嘴，没捂住那双笑弯了的眼睛。",
       "img": [
         "images/zoo1.jpg",
         "images/zoo2.jpg",
@@ -408,6 +413,7 @@ const CONFIG = {
       "date": "2026-03-28",
       "title": "想成为长生不老的水母",
       "desc": "永远和你在一起！",
+      "callbackNote": "说好一起当长生不老的水母。可看你两只手捧着杯子，我又有点舍不得了。变成水母以后，还怎么牵你的手呀？",
       "img": [
         "images/IMG_20260328_142819.jpg",
         "images/IMG_20260328_143034.jpg",
@@ -419,6 +425,7 @@ const CONFIG = {
       "date": "2026-03-28",
       "title": "循此苦旅，终抵群星",
       "desc": "希望我们去看更广阔的世界，而不是困在鸡毛蒜皮的小事里</br>愿我们的血脉永远鼓动，旅途永远坦荡",
+      "callbackNote": "三月在田子坊写下那八个字的时候，哪会想到，给这两张小卡片写回信的，会是十一月那两张新工牌。",
       "img": [
         "images/tz1.jpg",
         "images/tz2.jpg"
@@ -429,6 +436,7 @@ const CONFIG = {
       "date": "2026-04-01",
       "title": "樱花飞舞时",
       "desc": "那是最棒的一次赏樱。漫天的樱花树下，我们拍出了好多好看的照片，风一吹，花瓣落了你满身。",
+      "callbackNote": "你抬头那一下，我好像又坐回了你旁边。风一吹，想替你把头发上的花瓣摘下来，又舍不得。",
       "img": "images/IMG_20260401_172642.jpg",
       "theme": "sakura"
     },
@@ -436,6 +444,7 @@ const CONFIG = {
       "date": "2026-04-05",
       "title": "韭菜不是这样割的！",
       "desc": "可是我们都花了钱啊为什么不让我们快乐割韭菜呜呜呜",
+      "callbackNote": "看你一手拎着菜，一手举着莴笋，我想好了。明年咱自己种盆韭菜，周蕊蕊想怎么割就怎么割。",
       "img": [
         "images/farming1.jpg",
         "images/farming2.jpg"
@@ -446,6 +455,7 @@ const CONFIG = {
       "date": "2026-04-11",
       "title": "红红火火恍恍惚惚",
       "desc": "在南京路甩一碗米线，看一场脱口秀，太chill啦",
+      "callbackNote": "两张绿票上写着「生活不止，大笑不停」。南京路那场脱口秀早散场了，回家还有咱俩的双人专场。",
       "img": [
         "images/talkshow1.jpg",
         "images/talkshow2.jpg"
@@ -456,6 +466,7 @@ const CONFIG = {
       "date": "2026-05-01",
       "title": "我有一顶小帽子",
       "desc": "戴着麦秸帽子的你，仿若摇曳的金盏花般",
+      "callbackNote": "帽檐一圈白纱，你两只手轻轻一捏，真像朵花。那天的帽子店里，只有这一朵会冲我眨眼睛。",
       "img": "images/hat.jpg",
       "theme": "disney"
     },
@@ -463,6 +474,7 @@ const CONFIG = {
       "date": "2026-05-06",
       "title": "每个人都想成为公主，那为什么不能是我呢",
       "desc": "周蕊蕊陛下抵达了她忠实的迪士尼城堡",
+      "callbackNote": "陛下抬抬手，整座城堡就到了掌心里。御用摄影师想申请明年继续留任，拍完照给牵个手就行。",
       "img": [
         "images/disney.jpg",
         "images/thumbs/IMG_20260506_150445.jpg",
@@ -476,6 +488,7 @@ const CONFIG = {
       "date": "2026-05-06",
       "title": "朝向一朵花的盛开",
       "desc": "向着光的方向，我们自由且茁壮地成长着",
+      "callbackNote": "这张有点糊，挑照片的时候还是舍不得删。太阳晒得你眯起眼睛，隔了大半年，我看着也跟着笑了。",
       "img": "images/thumbs/IMG_20260505_162529.jpg",
       "theme": "disneyGarden"
     },
@@ -483,6 +496,7 @@ const CONFIG = {
       "date": "2026-05-06",
       "title": "烟花易逝，人情长存",
       "desc": "对我来说，真正的烟花是你眼瞳中的光亮",
+      "callbackNote": "烟花在第二张。可我总爱先看一遍你扶着栏杆回头的样子，再往后翻，看看你那晚看见了什么。",
       "img": [
         "images/thumbs/IMG_20260505_213656.jpg",
         "images/firework2.jpg",
@@ -495,6 +509,7 @@ const CONFIG = {
       "date": "2026-05-29",
       "title": "让我们前往山海之间",
       "desc": "那边太美了，蓝天白云，海风吹着你的草帽。你站在海边，我觉得画面就该停在那里。",
+      "callbackNote": "从五月初的帽子店翻到月底的花鸟岛，草帽已经吹上了海风。我最喜欢最后一张，那朵黄花也凑过来跟你合影。",
       "img": [
         "images/island1.jpg",
         "images/island2.jpg",
@@ -508,6 +523,7 @@ const CONFIG = {
       "date": "2026-06-09",
       "title": "新家的第一顿饭！",
       "desc": "我们一起在小摊上美美享用了云南大锅米线和小串！",
+      "callbackNote": "新家的第一顿饭，桌子是路边摊的蓝桌子，碗里是云南的米线。后来再说起「回家吃饭」，我总会先想起这一桌。",
       "img": "images/f3216d0047b0171598a56bd7cecdcc06.jpg",
       "theme": "campus",
       "draft": false,
@@ -517,6 +533,7 @@ const CONFIG = {
       "date": "2026-06-14",
       "title": "我们家蕊蕊是模特！",
       "desc": "在新家附近的大草坪上诞生了未来的模特新星！",
+      "callbackNote": "第一张用一只手托脸，第二张换成两只。周老师，您是不是早就知道，这个摄影师最吃这一套？",
       "img": [
         "images/mmexport1781863937125.jpg",
         "images/fc5adf6711bcd4377eb2dbdb0874ee08.jpg"
@@ -529,6 +546,7 @@ const CONFIG = {
       "date": "2026-07-19",
       "title": "我们的第一次漫展！",
       "desc": "我们一起看了大大机器人！",
+      "callbackNote": "本来想翻给你看那个大大机器人，结果停在了最后一张。逛累了，咱俩把脚往前一伸，鞋子也拍了张合照。",
       "img": [
         "images/8c255254d10e461018601b42aec0b4b4.jpg",
         "images/29fe20acdaa91973ef096eb5ad7a1eae.jpg",
@@ -543,6 +561,7 @@ const CONFIG = {
       "date": "2026-07-25",
       "title": "是成熟风的蕊蕊！",
       "desc": "那天我们穿着这一身去拍了噜噜大头贴！",
+      "callbackNote": "窗边这张看着好端庄。谁能猜到，这身衣服接下来的正经事，是和我一起去拍噜噜大头贴。",
       "img": "images/6e65fa6ec7b0732ed99480c4aba294c1.jpg",
       "theme": "campus",
       "draft": false,
@@ -552,6 +571,7 @@ const CONFIG = {
       "date": "2026-07-20",
       "title": "你的 23 岁生日",
       "desc": "蕊蕊真棒！苏州真棒",
+      "callbackNote": "二十三岁的寿星抱着一捧粉花，转过头来亲了我一口。第二张里我看着挺镇定吧？装的。",
       "img": [
         "images/08bbc4c35261c116602569ac309a4072.jpg",
         "images/11392ceb452849a39f78664b39617d79.jpg",
@@ -565,6 +585,7 @@ const CONFIG = {
       "date": "2026-08-01",
       "title": "盛世天下，启动！",
       "desc": "我记得那一天，我们在家一起做了饭，美美刷剧！",
+      "callbackNote": "桌子挤得给平板找块地方都难，两只小绿杯倒是端端正正挨在一起。这一集演了什么我忘了，这顿饭我还记得。",
       "img": "images/e0bff54db6808a1b01d0c2d4de14bd2e.jpg",
       "theme": "campus",
       "draft": false,
@@ -574,6 +595,7 @@ const CONFIG = {
       "date": "2026-08-10",
       "title": "一颗考研的心",
       "desc": "蕊蕊的草稿和笔记写了一版又一版，看起来既熟悉又陌生",
+      "callbackNote": "红笔圈过，蓝笔又写满一页。蕊蕊，哪天你觉得自己不够努力，就把这几页借给我，我要拿来反驳你。",
       "img": "images/a29c23b746a5262e8b641bc7cc95b2da.jpg",
       "theme": "campus",
       "draft": false,
@@ -583,6 +605,7 @@ const CONFIG = {
       "date": "2026-08-15",
       "title": "蕊蕊の洛丽塔初体验",
       "desc": "去愚园路好好体验了一下citywalk！",
+      "callbackNote": "愚园路的红砖墙那么长，你伸手往旁边一摊，好像在说「这边请」。好呀，下个路口你来选，我跟着你走。",
       "img": [
         "images/cc3b97f6ab80546d646eb03645d1311e.jpg",
         "images/a11aa9bd4d1379ed5bd6af819dca3dd9.jpg",
@@ -596,6 +619,7 @@ const CONFIG = {
       "date": "2026-08-19",
       "title": "我们的第一个七夕！",
       "desc": "拍照还是得找女服务员！",
+      "callbackNote": "得谢谢那位帮忙拍照的小姐姐。她一按快门，我也从镜头后面跑进了相纸里，坐在你身边过第一个七夕。",
       "img": [
         "images/fa99a23306ab535bfe7a1c968ba10c43.jpg",
         "images/2ee5ff83d086cf5e9f4710b40a29bdcb.jpg",
@@ -608,6 +632,7 @@ const CONFIG = {
       "date": "2026-08-28",
       "title": "我的28岁生日",
       "desc": "那是我第一次在浦东过生日，东方明珠真繁华啊，一如蕊蕊正是我的掌上明珠！",
+      "callbackNote": "七月你抱着粉花，八月轮到我抱着白玫瑰。二十八岁收到的花，和送花的人，我都忍不住想多看几眼。",
       "img": [
         "images/72f4796b37e98441fa3a1d5cbc09957f_1797745616708.jpg",
         "images/facd0beed3c5e932762b41337a7d3131.jpg",
@@ -621,6 +646,7 @@ const CONFIG = {
       "date": "2026-09-12",
       "title": "爱在日落黄昏时",
       "desc": "那天是一个说走就走的旅行！",
+      "callbackNote": "说走就走也有说走就走的好处。再多犹豫一会儿，云缝里漏下来的这点金光，说不定就被山收回去了。",
       "img": "images/05200a396b8e0824e2f2f7f01bb3326c.jpg",
       "theme": "campus",
       "draft": false,
@@ -630,6 +656,7 @@ const CONFIG = {
       "date": "2026-09-12",
       "title": "石壁旁的白衣小仙女",
       "desc": "落日为我们蕊蕊加冕！",
+      "callbackNote": "刚到水边时，我在等太阳从云里出来。等你穿着白裙子在石头上坐好，我就只等你回头了。",
       "img": [
         "images/201a0d9697b95b4fc51c05bbbdc6b069.jpg",
         "images/bd850f267d6238116ddedafdf696af12.jpg"
@@ -642,6 +669,7 @@ const CONFIG = {
       "date": "2026-09-19",
       "title": "周蕊蕊乡村版",
       "desc": "那天我们一起去了外婆家，蕊蕊还跟我讲解了福寿螺的外观",
+      "callbackNote": "周老师，福寿螺那堂课能再讲一遍吗？上回在外婆家的稻田边，我光顾着看穿白裙子的老师了。",
       "img": "images/1e5eb0e1fa500bfd39f4b66da1d56ba2.jpg",
       "theme": "campus",
       "draft": false,
@@ -651,6 +679,7 @@ const CONFIG = {
       "date": "2026-09-19",
       "title": "中秋月圆，玉兔呈祥",
       "desc": "我们乘着小舟漫游于河流之上",
+      "callbackNote": "岸上的灯一落进河里，就被小船揉得碎碎的。蕊蕊你看，咱俩坐船，月亮也坐船，它还带了两位小乘客。",
       "img": [
         "images/3be9554448db53e8596eecd0b43e026b.jpg",
         "images/5a88355e1053b30140ea198597536755.jpg"
@@ -663,6 +692,7 @@ const CONFIG = {
       "date": "2026-10-04",
       "title": "大厨周蕊蕊！",
       "desc": "那天我们一起烹饪了大餐，还去了国家地理展和海边烟花节！",
+      "callbackNote": "那天又看展又看烟花，回头挑照片，我把咱俩做的菜放在了第一张。就想明年也常有这样的两副碗筷。",
       "img": [
         "images/5793bbc1f0192d4b4016bdbe00b26913.jpg",
         "images/6d13b55fd1c09593a524e7365f4e734b.jpg"
@@ -675,6 +705,7 @@ const CONFIG = {
       "date": "2026-10-04",
       "title": "比烟花更亮的是我们手里的光！",
       "desc": "我们就是彼此的光",
+      "callbackNote": "三月，想牵你的手还得在心里排练。十月，两只手已经戴着戒指，大大方方伸到烟花前面去了。",
       "img": "images/c0684ae6f781b3e6b025779791d9410e.jpg",
       "theme": "campus",
       "draft": false,
@@ -684,6 +715,7 @@ const CONFIG = {
       "date": "2026-10-05",
       "title": "剧本杀难难难！",
       "desc": "剧本杀我们玩的抓耳挠腮，但下次还想再来",
+      "callbackNote": "一只手挠头，一只手还不忘跟我比耶。案子怎么破我忘了，倒是有件事很确定，下次还想跟你坐一桌。",
       "img": [
         "images/09052d82a52cdb9c0f5b8afde3b50dbc.jpg",
         "images/bf5ae4ca01cb432519a1f0d64ac78e24.jpg"
@@ -695,10 +727,135 @@ const CONFIG = {
       "date": "2026-10-07",
       "title": "莫干山的清风和温泉",
       "desc": "与其窝在家里，不如前往远方！",
+      "callbackNote": "认出第二张里的野餐垫了吗？三月在上理，垫子边上是咱俩的影子。十月到了莫干山，多了个烤炉和几串肉。",
       "img": [
         "images/7c37a52b1df9d1d02a7d97d288cce121.jpg",
         "images/92b1452672857cddc66dc4b26b6be39e_1797746584731.jpg",
         "images/3a6ee63d763843899e9e8a7f2c313d2c.jpg"
+      ],
+      "theme": "campus",
+      "draft": false,
+      "featured": false
+    },
+    {
+      "date": "2026-10-24",
+      "title": "蕊蕊最亲爱的爸爸来到了上海！",
+      "desc": "是一位一直听蕊蕊念叨的一位有趣可爱的小老头！",
+      "callbackNote": "从前总听你念叨爸爸。那晚在东方明珠下，看你挽着他的胳膊，我把他嘱咐我好好照顾你的那句话，又在心里过了一遍。",
+      "img": [
+        "images/4c74e7108fdebb39b7ddc7262f4c49c9_1797777223099.jpg",
+        "images/c0a3e3f1964be505fd54032ce1d434ac.jpg",
+        "images/d0376256102dbb095d95e71e98576687.jpg"
+      ],
+      "theme": "campus",
+      "draft": false,
+      "featured": false
+    },
+    {
+      "date": "2026-11-02",
+      "title": "我们都上岸啦！",
+      "desc": "顺利入职了新公司！",
+      "callbackNote": "那天在地铁站挥挥手，各自去报到。把你的橙色工牌和我搁在绿本子上的名牌拼一拼，咱俩就有了张入职合照。",
+      "img": [
+        "images/91bdec926b07a5d3e8c7e8288555ab78.jpg",
+        "images/082adea42bc46db945380a18e6c3d165.jpg"
+      ],
+      "theme": "campus",
+      "draft": false,
+      "featured": true
+    },
+    {
+      "date": "2026-11-07",
+      "title": "苏州博物馆一日游",
+      "desc": "“我要那个玉镯子”可爱的蕊蕊如是说道",
+      "callbackNote": "扇子拍了，瓷碗也拍了，偏偏记得最清楚的是没入镜的那只玉镯。你说「我要那个」的语气，我现在还学得来。",
+      "img": [
+        "images/5862898b43d329407bcd5f8e71244fac.jpg",
+        "images/09007ea493b2f7200b5a62c71ec4b925.jpg",
+        "images/f0e7574079bc415380c183c0c9cdfaf0.jpg"
+      ],
+      "theme": "campus",
+      "draft": false,
+      "featured": false
+    },
+    {
+      "date": "2026-11-12",
+      "title": "天冷添新鞋",
+      "desc": "“咦？你为什么要和我穿一样的鞋子”",
+      "callbackNote": "蕊蕊，我想好怎么回答你了。这样以后咱俩拍合照，连脸都不用露，光看挨在一起的鞋尖就知道是一对。",
+      "img": "images/e6e2fa2c9d7abf6c975544f25e0649fb.jpg",
+      "theme": "campus",
+      "draft": false,
+      "featured": false
+    },
+    {
+      "date": "2026-11-21",
+      "title": "这是什么菜呀？",
+      "desc": "“我不知道”笨笨的源源如是说道",
+      "callbackNote": "年底补考，后面两张源源还是不会。第一张我知道，穿白外套的这位，刚好是我的菜。",
+      "img": [
+        "images/8ffc1220cc448c27bef6437f0b1b19b1.jpg",
+        "images/0d4927d2da1364ff5d10aa424004bb4e.jpg",
+        "images/63d5708ab823332ad6846ffdc4ed430c.jpg"
+      ],
+      "theme": "campus",
+      "draft": false,
+      "featured": false
+    },
+    {
+      "date": "2026-11-22",
+      "title": "淀山湖旁的格桑花",
+      "desc": "“格桑”在藏语中表示“美好时光”或“幸福”，这正是我们的幸福时光！",
+      "callbackNote": "淀山湖边开了那么多格桑花，我最喜欢的却是第二张。你从袖口里伸出两根手指，给落日比了个耶。",
+      "img": [
+        "images/36d35193ba8b4d6c19c875e3580483e9.jpg",
+        "images/6e3c43e98d6174c59f5e27a531b34efa.jpg"
+      ],
+      "theme": "campus",
+      "draft": false,
+      "featured": false
+    },
+    {
+      "date": "2026-11-30",
+      "title": "二郎系拉面天下第一！",
+      "desc": "蕊蕊还说吃出了家乡的味道，看来云南天生适合我们这两个吃货！",
+      "callbackNote": "隔着两碗拉面，听你说吃出了家乡的味道。蕊蕊，等到了云南，你带我去吃你小时候最喜欢的那家，好不好？",
+      "img": "images/d3886649102718da138b7eb238d5f8a7.jpg",
+      "theme": "campus",
+      "draft": false,
+      "featured": false
+    },
+    {
+      "date": "2026-11-28",
+      "title": "“超市就是山姆，吃席就要农村”",
+      "desc": "是不是山姆其实不重要，重要的是和你一起逛超市，但吃席确实就要农村大席！",
+      "callbackNote": "那天在山姆买了什么，还得想一想。往后几十年，想跟谁推着购物车慢慢逛，倒是一秒都不用想。",
+      "img": "images/ce108122b29959ef2b0f579417ba804f_1797779814034.jpg",
+      "theme": "campus",
+      "draft": false,
+      "featured": false
+    },
+    {
+      "date": "2026-12-05",
+      "title": "那一天的晚霞，我还记得",
+      "desc": "比晚霞令人印象更深刻的是蕊蕊甜甜的微笑！",
+      "callbackNote": "一张是柳梢下的晚霞，一张是红透的树叶。奇怪，两张都没拍到你，怎么一看就想起你笑起来的样子？",
+      "img": [
+        "images/4e3e18cef38bf73f2d519fd283a3bcfb.jpg",
+        "images/53111c7a7b276c3570ae09f948f2bd43.jpg"
+      ],
+      "theme": "campus",
+      "draft": false,
+      "featured": false
+    },
+    {
+      "date": "2026-12-19",
+      "title": "先玩再说！",
+      "desc": "别人在考研，我们在泡汤打游戏吃大餐！",
+      "callbackNote": "二月那句「老板，我们一起出去玩吧」，一玩就玩到了十二月。明年第一场换我约你，泡汤、打游戏、吃大餐，一样都不能少。",
+      "img": [
+        "images/d77d0a6881f6f6f2ecb0af2d6a4aba9a.jpg",
+        "images/7c09d49b6c231a40c2878efa1c715a0d.jpg"
       ],
       "theme": "campus",
       "draft": false,
