@@ -208,13 +208,17 @@ body:not([data-state="closed"]) #openHint { visibility: hidden; opacity: 0; poin
     transform-origin: 75% 50%;
     transform-style: preserve-3d;
     --closed: translate3d(-25.8%, -3.2%, 0) rotateZ(var(--angle)) rotateX(calc(16deg + var(--pitch,0deg))) rotateY(calc(-14deg + var(--yaw,0deg))) scale(var(--zoom, .85));
-    --opened: translate3d(0, 0, 0) rotateZ(0deg) rotateX(3deg) rotateY(0deg) scale(1);
+    --opened: none;
     transform: var(--closed);
 }
 @media (hover:hover) and (pointer:fine) {
     [data-state="closed"] .volume { transition: transform .42s ease-out; }
 }
-[data-state="open"] .volume { transform: var(--opened); }
+/* 阅读时只保留平面书页。立体投影只在开合时作用于整本书。 */
+[data-state="open"] .im-stage { perspective:none; }
+[data-state="open"] .im-book-scene,
+[data-state="open"] .volume { transform-style:flat; }
+[data-state="open"] .volume { transform:var(--opened); }
 .block, .im-closed-rig, .flyleaf {
     position: absolute;
     inset: 0 0 0 50%;
@@ -258,8 +262,8 @@ body:not([data-state="closed"]) #openHint { visibility: hidden; opacity: 0; poin
 .left-block { left: 0; right: 50%; transform: scaleX(-1) translateZ(-2px); transform-origin: center; }
 /* The left board only supports the spread once the cover has landed. */
 body:not([data-state="open"]) .left-block { display:none; }
-[data-state="closed"] .im-open-book, [data-state="open"] .im-closed-rig,
-.cover-lining, .leaf-back, .flyleaf, .sunlight { visibility:hidden; }
+[data-state="closed"] .im-open-book, [data-state="open"] .im-closed-rig { visibility:hidden; }
+body:not([data-state="moving"]) :is(.cover-lining, .leaf-back, .flyleaf, .sunlight) { display:none; }
 [data-state="open"] .volume { --thickness: 23px; }
 [data-state="open"] .board { box-shadow: inset 0 0 0 2px #e0c296, 0 3px 1px #765031, 2px 6px 7px #34180080, 10px 15px 24px #42210055; }
 [data-state="open"] .left-block .board { inset-inline-start: 0; }
@@ -1214,7 +1218,7 @@ body:not([data-state="open"]) .left-block { display:none; }
 .im-toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 /* Paper layers, pressed edges and the shadow along the binding */
-.im-open-book, #imPageTurner { position: absolute; inset: 0; }
+.im-open-book, #imPageTurner { position:absolute; inset:0; z-index:0; }
 .im-open-book {
     border-radius: 1.1% 1.3% .9% 1% / .8% 1% 1.3% .9%;
     background: var(--paper);
@@ -1350,7 +1354,7 @@ body:not([data-state="open"]) .left-block { display:none; }
 .first-photo svg { width:1em; height:1em; fill:none; stroke:currentColor; stroke-width:1.6; }
 
 /* Moving sheets carry a static copy of each side for the duration of the turn. */
-#imPageTurner { transform:translateZ(1px); }
+#imPageTurner:empty { display:none; }
 .sheet, .still, .leaf-back, .sunlight { position:absolute; inset:0; }
 .sheet, .still { width:50%; }
 .still,.sheet,.leaf-back { overflow:hidden; }
@@ -1359,6 +1363,10 @@ body:not([data-state="open"]) .left-block { display:none; }
 .left-half.sheet { transform-origin:right; }
 .sheet { background:#fff4e2; }
 :is(.sheet,.still,.leaf-back) > .im-spread-body { width:200%; }
+/* 临时纸页上的插画和文字不重复播放入场动画。 */
+:is(.sheet,.still,.leaf-back) .im-spread-body :is(.road-leaf, .memory-tile, .memory-after, .memory-after span, .ridge-entry > *, .postcard > *) {
+    animation:none;
+}
 .show-right > .im-spread-body { margin-left:-100%; }
 .crease {
     content:"";
@@ -1382,9 +1390,9 @@ body:not([data-state="open"]) .left-block { display:none; }
     background: linear-gradient(to right,#7951294d,transparent 12%,#fff7e22b),url(../images/journal/spring.webp) right / 200% 100%;
 }
 .sunlight { background:linear-gradient(105deg, transparent 39%,#fff5c457 49%, transparent 59%) 100% center / 320% 100%; transform:translateZ(1px); }
-[data-state="moving"] .im-open-book { clip-path:inset(-12px -12px -16px 50%); }
+/* 开合时两半都由临时纸页承载，不给可交互的跨页加半幅裁剪。 */
+[data-state="moving"] .im-open-book { visibility:hidden; }
 [data-state="moving"] .volume { transform-style:flat; }
-[data-state="moving"] :is(.cover-lining, .leaf-back, .flyleaf, .sunlight) { visibility:visible; }
 
 [data-state="moving"] .tools button:not(#imMusicBtn) { pointer-events:none; }
 
@@ -1416,7 +1424,7 @@ body:not([data-state="open"]) .left-block { display:none; }
     /* Project the whole book, but composite its single-sided sheets in a fixed
        order. WebKit need not depth-sort the scrolling page against the cover. */
     .volume {
-        --opened: translate3d(-25%,0,0) rotateZ(0deg) rotateX(0deg) rotateY(0deg) scale(1);
+        --opened: translateX(-25%);
         transform-style:flat;
     }
     .im-closed-rig, .flyleaf { transform-style:flat; }
@@ -1433,7 +1441,7 @@ body:not([data-state="open"]) .left-block { display:none; }
     .left-block, .corner { display:none; }
     .volume .ribbon { left:87%; height:5%; }
     .im-open-book,#imPageTurner,.sunlight { left:50%; }
-    [data-state="moving"] .im-open-book { clip-path:none; }
+    [data-state="moving"] .im-open-book { visibility:visible; }
     .im-open-book > .im-spread-body, .im-open-book > .crease {
         position:absolute;
         inset:0;

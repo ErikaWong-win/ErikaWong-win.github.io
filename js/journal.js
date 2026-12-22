@@ -2238,6 +2238,16 @@
         copy.querySelectorAll(".im-page, .im-xmas-gatefold").forEach((p,i) => p.scrollTop = pages[i].scrollTop);
     }
 
+    // Only disposable copies are cropped at the spine. The live spread keeps
+    // its full width throughout, including when Safari reuses its paint layers.
+    function prepareCoverPages() {
+        const right = document.createElement("div");
+        right.className = "still right-half";
+        pageTurner.replaceChildren(right);
+        copyPaper(right, true);
+        copyPaper(lastBack);
+    }
+
     function motion(el, frames, duration, delay = 0, easing = "cubic-bezier(.37,.04,.2,1)") {
         const anim = el.animate(frames, {duration, delay, easing, fill:"both"});
         activeMotions.add(anim);
@@ -2327,7 +2337,7 @@
         setPage(dest);
         if (REDUCED) return;
         const mobile = singlePage.matches;
-        if (!mobile) copyPaper(lastBack);
+        if (!mobile) prepareCoverPages();
 
         motion(volume.querySelector(".wood"), [
             {transform:"rotate(-12deg)"}, {transform:"translateY(-8%) rotate(50deg)", offset:.34},
@@ -2385,7 +2395,7 @@
         bodyEl.dataset.state = "moving";
         if (singlePage.matches) foldCover(false);
         else {
-            copyPaper(lastBack);
+            prepareCoverPages();
             turnPair(lastBack, lastLeaf, false, 820, 0, 5);
             turnPair(firstBack, frontLeaf, false, 820, 100, 5);
             turnPair(lining, closedRig, false, 990, 90);
