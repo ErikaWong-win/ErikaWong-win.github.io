@@ -770,7 +770,7 @@
         spreadBody.innerHTML = `
             <section class="im-page im-page-l atlas">
                 <header><h2>我们的足迹</h2><nav aria-label="切换月份">${tabs.map(([key,label])=>`<button data-mf="${key}" aria-pressed="${state.mapFilter===key}">${label}</button>`).join("")}</nav>
-                    <button id="imMapRep">重走一遍</button>
+                    <button class="map-replay" id="imMapRep">重走一遍</button>
                 </header>
                 <div class="atlas-paper" role="group" aria-label="上海手绘地图，选择地标查看明信片">
                     <div class="atlas-wash"></div>
@@ -2182,7 +2182,9 @@
     // the right block is the reading surface and the text can scroll vertically.
     const volume = document.getElementById("volume");
     const sceneEl = document.getElementById("imBookScene");
-    const leftBlock = volume.querySelector(".left-block");
+    const lining = volume.querySelector(".cover-lining");
+    const firstBack = volume.querySelector(".leaf-back.first");
+    const lastBack = volume.querySelector(".leaf-back.last");
     const closeBtn = document.getElementById("imCloseBookBtn");
     const promptBtn = document.getElementById("openHint");
     const singlePage = matchMedia("(max-width:599px), (max-aspect-ratio: 9/10), (max-width:850px) and (max-height:530px)");
@@ -2251,7 +2253,7 @@
             openBook.querySelector(".crease")?.remove();
         }
         pageTurner.replaceChildren();
-        lastLeaf.firstElementChild.replaceChildren();
+        lastBack.replaceChildren();
         if (!state.index) spreadBody.replaceChildren();
         activeMotions.forEach(anim => anim.cancel());
         activeMotions.clear();
@@ -2286,6 +2288,23 @@
         }
     }
 
+    // WebKit can show the mirrored front of a two-sided 3D layer when it
+    // settles. Each face stays on its own side of the spine, within 90°.
+    function turnPair(front, back, forward, duration, delay = 0, bend = 0) {
+        const sign = forward ? -1 : 1;
+        const lift = duration * .44;
+        const pose = (side, angle) => ({
+            transform: "perspective(1550px) rotateY(" + side * angle + "deg) skewY(" + side * bend * angle / 90 + "deg)",
+            opacity: angle === 90 ? 0 : 1
+        });
+        motion(front, [
+            pose(sign, 0), { ...pose(sign, 89), offset: .989 }, pose(sign, 90)
+        ], lift, delay, "cubic-bezier(.4,0,.72,.5)");
+        return motion(back, [
+            pose(-sign, 90), { ...pose(-sign, 89), offset: .011 }, pose(-sign, 0)
+        ], duration - lift, delay + lift, "cubic-bezier(.23,.52,.46,1)");
+    }
+
     // Only the front faces are visible in the single-page layout. Fold them
     // to an edge without rotating through the paper or swapping back faces.
     function foldCover(opening) {
@@ -2308,7 +2327,7 @@
         setPage(dest);
         if (REDUCED) return;
         const mobile = singlePage.matches;
-        if (!mobile) copyPaper(lastLeaf.firstElementChild);
+        if (!mobile) copyPaper(lastBack);
 
         motion(volume.querySelector(".wood"), [
             {transform:"rotate(-12deg)"}, {transform:"translateY(-8%) rotate(50deg)", offset:.34},
@@ -2335,21 +2354,9 @@
 
         if (mobile) foldCover(true);
         else {
-            motion(closedRig, [
-                {transform:"translateZ(3px) rotateY(0deg)"},
-                {transform:"translateZ(5px) rotateY(-13deg)",offset:.17},
-                {transform:"translateZ(4px) rotateY(-161deg)",offset:.8},
-                {transform:"translateZ(-4px) rotateY(-180deg)"}
-            ], 1470, 555);
-            [frontLeaf,lastLeaf].forEach((leaf,i) => {
-                motion(leaf, [
-                    {transform:"translateZ(1px) rotateY(0deg) skewY(0)"},
-                    {transform:"translateZ(2px) rotateY(-76deg) skewY(-5deg)",offset:.48},
-                    {transform:"translateZ(2px) rotateY(-169deg) skewY(1deg)",offset:.84},
-                    {transform:"translateZ(" + i + "px) rotateY(-180deg) skewY(0)"}
-                ], 1270, 880 + i*220);
-            });
-            motion(leftBlock, [{opacity:0},{opacity:1}], 320, 2070);
+            turnPair(closedRig, lining, true, 1470, 555);
+            turnPair(frontLeaf, firstBack, true, 1270, 880, 5);
+            turnPair(lastLeaf, lastBack, true, 1270, 1100, 5);
         }
         motion(volume.querySelector(".sunlight"), [
             {backgroundPosition:"100% 50%", opacity:0}, {opacity:1,offset:.45},
@@ -2378,11 +2385,10 @@
         bodyEl.dataset.state = "moving";
         if (singlePage.matches) foldCover(false);
         else {
-            motion(leftBlock, [{opacity:1},{opacity:0}], 220);
-            copyPaper(lastLeaf.firstElementChild);
-            motion(lastLeaf,[{transform:"rotateY(-180deg)"},{transform:"rotateY(0deg)"}], 820);
-            motion(frontLeaf,[{transform:"rotateY(-180deg)"},{transform:"rotateY(0deg)"}], 820, 100);
-            motion(closedRig,[{transform:"translateZ(-4px) rotateY(-180deg)"},{transform:"translateZ(3px) rotateY(0deg)"}], 990, 90);
+            copyPaper(lastBack);
+            turnPair(lastBack, lastLeaf, false, 820, 0, 5);
+            turnPair(firstBack, frontLeaf, false, 820, 100, 5);
+            turnPair(lining, closedRig, false, 990, 90);
         }
         motion(volume.querySelector(".string"),[{transform:"rotate(-50deg) scaleX(.2)",opacity:0},{transform:"none",opacity:1}], 400, 1040);
         motion(volume.querySelector(".flap"),[{transform:"rotateY(112deg)"},{transform:"rotateY(0deg)"}], 460, 875);
@@ -2438,23 +2444,19 @@
         if (singlePage.matches) return turnSinglePage(dest, forward);
         const side = forward ? "right-half" : "left-half";
         const stationary = forward ? "left-half" : "right-half";
-        pageTurner.innerHTML = '<div class="still ' + stationary + '"></div><div class="sheet ' + side + '"><div class="moving-side"></div><div class="moving-side reverse"></div></div>';
-        const [still,sheet] = pageTurner.children;
-        const [front,back] = sheet.children;
+        pageTurner.innerHTML = '<div class="still ' + stationary + '"></div><div class="sheet ' + side + '"></div><div class="sheet ' + stationary + '"></div>';
+        const [still,front,back] = pageTurner.children;
         copyPaper(still, !forward);
         copyPaper(front, forward);
         setPage(dest);
         copyPaper(back, !forward);
 
-        const angle = forward ? -180 : 180;
-        const frames = [
-            {transform:"rotateY(0deg) skewY(0deg)",boxShadow:"0 0 0 #40200a00"},
-            {transform:"rotateY(" + angle * .46 + "deg) skewY(" + (forward ? -4 : 4) + "deg)",boxShadow:"2px 18px 46px #40200a59",offset:.48},
-            {transform:"rotateY(" + angle + "deg) skewY(0deg)",boxShadow:"0 0 0 #40200a00"}
-        ];
         const duration = 880;
-        const flip = motion(sheet, frames, duration);
+        const flip = turnPair(front, back, forward, duration, 0, 4);
         for (const face of [front,back]) {
+            motion(face, [
+                {boxShadow:"0 0 0 #40200a00"},{boxShadow:"2px 18px 46px #40200a59"},{boxShadow:"0 0 0 #40200a00"}
+            ], duration, 0, "ease-in-out");
             const shade = document.createElement("div");
             shade.className = "crease";
             face.append(shade);

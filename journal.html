@@ -12,13 +12,13 @@
     <link rel="preload" as="image" href="images/journal/spring.webp">
     <link rel="preload" href="fonts/journal-pen.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/journal-hand.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/journal.css?v=scroll2">
+    <link rel="stylesheet" href="css/journal.css?v=folio3">
     <link rel="stylesheet" href="css/journal-memories.css?v=lantern1">
     <script src="js/config.js?v=lantern1" defer></script>
     <script src="js/album-photos.js" defer></script>
     <script src="js/journal-garden.js?v=home1" defer></script>
     <script src="js/journal-lantern.js?v=lantern1" defer></script>
-    <script src="js/journal.js?v=lantern1" defer></script>
+    <script src="js/journal.js?v=folio3" defer></script>
 </head>
 <body data-state="closed" data-spread="0" data-theme="pastel">
     <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -93,13 +93,15 @@
                 </div>
                 <div id="imPageTurner" aria-hidden="true" inert></div>
                 <div class="sunlight"></div>
-                <div class="flyleaf first" aria-hidden="true"><div class="leaf-back"></div></div>
-                <div class="flyleaf last" aria-hidden="true"><div class="leaf-back"></div></div>
+                <div class="cover-lining" aria-hidden="true"></div>
+                <div class="leaf-back first" aria-hidden="true"></div>
+                <div class="leaf-back last" aria-hidden="true" inert></div>
+                <div class="flyleaf last" aria-hidden="true"></div>
+                <div class="flyleaf first" aria-hidden="true"></div>
                 <div class="im-closed-rig" id="imClosedRig" role="button" tabindex="0" aria-label="翻开手账，致蕊蕊，我们的 2026">
                     <div class="spine" aria-hidden="true"></div>
                     <div class="cover-side" aria-hidden="true"></div>
                     <div class="cover-foot" aria-hidden="true"></div>
-                    <div class="cover-lining"></div>
                     <div class="cover">
                         <div class="binding" aria-hidden="true"></div>
                         <div class="inscription">
