@@ -18,7 +18,7 @@
 .tile-3 { background-position:right bottom; }
 .train-picture,.station-art {
     display:block;
-    background-image:url(../images/journal/homeward.webp?v=together1);
+    background-image:url(../images/journal/homeward.webp?v=wardrobe2);
     background-size:201% 202%;
 }
 .dedication {
@@ -55,7 +55,7 @@
 }
 .road-art { display:block; position:relative; overflow:hidden; width:100%; aspect-ratio:2.65; background:none; }
 .road-art::before { content:"";position:absolute; width:100%; aspect-ratio:1.5; left:0; top:50%; transform:translateY(-50%);
-    background-image:url(../images/journal/homeward.webp?v=together1); background-size:201% 202%; }
+    background-image:url(../images/journal/homeward.webp?v=wardrobe2); background-size:201% 202%; }
 .road-art.tile-1::before { background-position:right top; }
 .road-art.tile-2::before { background-position:left bottom; }
 .road-words { display:flex; flex-direction:column; margin:.32em 4% 0; text-align:left; color:#9a4132; font:1.05em/1.25 var(--hand); }
@@ -103,11 +103,11 @@
     border:5px solid #fffdf7;box-shadow:1px 4px 7px #61360744;
     background:url(../images/journal/year-notes.webp) left top / 201% 202% no-repeat;
 }
-.after-work [data-note-art="april"] { background:url(../images/journal/april.webp?v=together1) right bottom / 201% 201%; }
+.after-work [data-note-art="april"] { background:url(../images/journal/april.webp?v=wardrobe2) right bottom / 201% 201%; }
 .after-work [data-note-art="hands"] { background-position:right top; }
 .after-work [data-note-art="metro"] { background-position:left bottom; }
 .after-work [data-note-art="supper"] { background-position:right bottom; }
-.after-work [data-note-art="book"] { background:url(../images/journal/winter-book.webp?v=together1) center / cover; }
+.after-work [data-note-art="book"] { background:url(../images/journal/winter-book.webp?v=wardrobe2) center / cover; }
 .after-work div::before {
     content:"";position:absolute; width:41%;height:14%;left:26%;top:-9%;
     background:repeating-linear-gradient(60deg,#d1965b91 0 3px,#e4bd87bf 3px 6px);
@@ -140,7 +140,7 @@
 }
 .memory-tile.tile-1 {background-position:right top;}
 .memory-tile.tile-2, .bench-pair, .memory-tile.tile-3 {
-    background:url(../images/journal/april.webp?v=together1) left top / 201% 202%;
+    background:url(../images/journal/april.webp?v=wardrobe2) left top / 201% 202%;
 }
 .bench-pair,.bench-shade { position:absolute;inset:0;opacity:0; }
 .bench-pair { background-position:right top; transition:opacity 1.7s ease-in-out; }
@@ -178,7 +178,7 @@
 .phone i {display:block; position:relative; overflow:hidden; width:100%; height:100%; border-radius:9% / 4.7%;}
 .phone i::before,.phone i::after {
     content:""; position:absolute;inset:0;
-    background:url(../images/journal/april.webp?v=together1) 18% top / auto 202%;
+    background:url(../images/journal/april.webp?v=wardrobe2) 18% top / auto 202%;
 }
 .phone.right i::before {background-position:86% bottom;}
 .phone i::after {background-image:url(../images/journal/everyday.webp); background-position:81% bottom; transform:translateY(100%);}
@@ -415,7 +415,7 @@ button.qixi-lake {
     z-index:3; padding:2%; color:#fff7dd;
     text-shadow:0 1px 4px #091213;
     background:radial-gradient(ellipse at 50% 46%,#173234f7,#182e2cc9 49%,#0f222c5e 88%),
-        url(../images/journal/homeward.webp?v=together1) left bottom / 201% 201%;
+        url(../images/journal/homeward.webp?v=wardrobe2) left bottom / 201% 201%;
     font:clamp(16px,calc(var(--page-w)*.048),27px)/1.6 var(--script);
     animation:letter-away .75s 8.4s both;
 }
