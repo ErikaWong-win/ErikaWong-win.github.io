@@ -1613,8 +1613,8 @@ const CONFIG = {
     ],
     "christmas": {
       "enabled": true,
-      "dateLabel": "2026.12.25 · POST-CREDITS SPECIAL",
-      "teaser": "等一下…… 2026.12.25 今晚还有一个只属于此刻的圣诞彩蛋",
+      "dateLabel": "2026.12.24 · POST-CREDITS SPECIAL",
+      "teaser": "等一下…… 2026.12.24 今晚还有一个只属于此刻的圣诞彩蛋",
       "title": "圣诞夜的鎏金橱窗",
       "subtitle": "在跨年的钟声敲响之前，先亲手拆开今晚留给你的这一份心动。",
       "music": "audio/jingle-bells.mp3",
@@ -1645,12 +1645,12 @@ const CONFIG = {
       "revealKicker": "MERRY CHRISTMAS · MY DEAREST",
       "revealLead": "网页里的星尘只能勾勒出它的轮廓，真正沉甸甸的那一份，此刻就在你身边。",
       "revealCue": "现在，请把视线从屏幕移开，抬头看向我",
-      "revealSub": "圣诞快乐，蕊蕊 · 2026.12.25"
+      "revealSub": "圣诞快乐，蕊蕊 · 2026.12.24"
     },
     "cloverGift": {
       "enabled": true,
-      "dateLabel": "2026.12.25 · ENCORE POST-CREDITS · MILAN 1975",
-      "teaser": "等一下…… 2026.12.25 今晚还为你藏着第二份贴身守护彩蛋",
+      "dateLabel": "2026.12.24 · ENCORE POST-CREDITS · MILAN 1975",
+      "teaser": "等一下…… 2026.12.24 今晚还为你藏着第二份贴身守护彩蛋",
       "title": "米兰星夜的幸运珠宝匣",
       "subtitle": "包袋陪你去闯更辽阔的世界；这一份玫瑰金与白贝母的微光，只想贴近你的心跳，护你来年平安顺遂。",
       "clues": [
@@ -1686,7 +1686,7 @@ const CONFIG = {
       "revealKicker": "PEACE & FORTUNE · MY DEAREST",
       "revealLead": "星尘能画出四叶草与白贝母的微光，却替不了我亲手为你戴在颈间的温度。",
       "revealCue": "现在，把头发轻轻撩开，让我亲手为你戴上",
-      "revealSub": "愿我最爱的蕊蕊，来年平安顺遂，岁岁常安 · 2026.12.25"
+      "revealSub": "愿我最爱的蕊蕊，来年平安顺遂，岁岁常安 · 2026.12.24"
     },
     "mindSync": {
       "kicker": "MIND SYNC · SAME FREQUENCY · 100%",

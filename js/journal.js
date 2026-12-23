@@ -2066,6 +2066,7 @@
             const milan = idx === 13;
             const giftState = milan ? state.clover : state.coach;
             const xmas = (milan ? YB.cloverGift : YB.christmas) || {};
+            const giftDate = String(xmas.dateLabel || "").match(/\d{4}\.\d{2}\.\d{2}/)?.[0] || "2026.12.24";
             const labels = {milan:"从米兰飞来的信", clover:"藏在贝壳里的光", collarbone:"离心跳最近的地方", blessing:"给明年的一个愿望"};
             const clues = milan ? (xmas.clues || []).map(c => [labels[c.id] || c.tagTitle, c.text]) : [
                 ["从纽约来的马车", "1941 年，故事从纽约开始。那辆小马车，这次把礼物送到了上海。"],
@@ -2077,7 +2078,7 @@
                     <canvas class="im-spread-paint-canvas" id="imSpreadPaint" aria-hidden="true"></canvas>
                     <div class="christmas-window">
                         <div class="parcel-side">
-                            <small>2026.12.25　·　${milan ? "第二" : "第一"}份礼物</small>
+                            <small>${giftDate}　·　${milan ? "第二" : "第一"}份礼物</small>
                             <h2>${esc(xmas.title || (milan ? "米兰星夜的幸运珠宝匣" : "圣诞夜的鎏金橱窗"))}</h2>
                             <button type="button" id="${milan ? "imOpenClover" : "imOpenCoach"}" class="parcel-button" aria-controls="giftNote">
                                 <span class="parcel-art" aria-hidden="true">

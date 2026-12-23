@@ -85,7 +85,7 @@ img {
     --spread: calc(2 * var(--page-w));
     --cover-w: min(73vw, 50dvh, 580px);
     --angle: -5deg;
-    --paper-image: url(../images/journal/cover.webp?v=wardrobe2);
+    --paper-image: url(../images/journal/cover.webp?v=eve24);
 }
 .symbols { position: absolute; width: 0; height: 0; }
 button { padding: 0; background: none; border: 0; }
@@ -337,7 +337,7 @@ body:not([data-state="moving"]) :is(.cover-lining, .leaf-back, .flyleaf, .sunlig
 .cover-lining {
     inset: -1% 50% -1% -.8%;
     transform-origin: right;
-    background: #f9edda url(../images/journal/spring.webp?v=wardrobe2) left / 200% 100%;
+    background: #f9edda url(../images/journal/spring.webp?v=eve24) left / 200% 100%;
     box-shadow: inset -8px 0 16px #5e431e55, 0 5px 7px #452a1644;
 }
 .inscription {
@@ -790,11 +790,11 @@ body:not([data-state="moving"]) :is(.cover-lining, .leaf-back, .flyleaf, .sunlig
 }
 .mail-face::after {
     content:""; clip-path:polygon(0 100%,0 97%,50% 42%,100% 97%,100% 100%);
-    background:linear-gradient(#fff4dd70,#f3d7a6a1),url(../images/journal/alpenglow.webp?v=wardrobe2) right top/220% 230%;
+    background:linear-gradient(#fff4dd70,#f3d7a6a1),url(../images/journal/alpenglow.webp?v=eve24) right top/220% 230%;
 }
 .im-floral-flap {
     height:62%; z-index:4; transform-origin:top; clip-path:polygon(0 0,100% 0,51% 98%,49% 98%);
-    background:linear-gradient(#fff1d77a,#dfad77bb),url(../images/journal/alpenglow.webp?v=wardrobe2) right top/240% 190%;
+    background:linear-gradient(#fff1d77a,#dfad77bb),url(../images/journal/alpenglow.webp?v=eve24) right top/240% 190%;
     transition:transform .62s ease-in-out .38s,z-index 0s .66s;
 }
 .mail.is-open .im-floral-flap { transform:rotateX(157deg); z-index:1; transition-delay:.09s,.36s; }
@@ -952,7 +952,7 @@ body:not([data-state="moving"]) :is(.cover-lining, .leaf-back, .flyleaf, .sunlig
 .play-carol {display:block; margin:.85em auto 0; color:#fff1ce; font-size:.85em; }
 .gift-note {
     position:relative; text-align:left; color:#53321e; padding:9% 8% 7%; transform:rotate(1.7deg);
-    background:linear-gradient(105deg,#fffcecbb,#fff7dbaa),url(../images/journal/alpenglow.webp?v=wardrobe2) right top/235% 145%;
+    background:linear-gradient(105deg,#fffcecbb,#fff7dbaa),url(../images/journal/alpenglow.webp?v=eve24) right top/235% 145%;
     box-shadow:1px 2px #b79c70,0 5px #e2c9a1,6px 13px 24px #071c1973;
 }
 .gift-note::before {
@@ -1090,7 +1090,7 @@ body:not([data-state="moving"]) :is(.cover-lining, .leaf-back, .flyleaf, .sunlig
     width:min(974px,100%); max-height:92dvh; display:flex; flex-direction:column;
     overflow:hidden; position:relative; border:1px solid #b59562a1; border-radius:4px 9px 6px 5px;
     background:linear-gradient(114deg,#fff9eb87,#fff8e8aa 47%,#f9e5c373),
-        url(../images/journal/alpenglow.webp?v=wardrobe2) right top / 216% 132%;
+        url(../images/journal/alpenglow.webp?v=eve24) right top / 216% 132%;
     color:var(--ink); box-shadow:0 2px #f4e6cb,0 3px #b29367,0 5px #ffefd1,0 24px 60px #30190566,inset 0 0 25px #bb895127;
 }
 .is-open .im-pavilion-shell { animation:paper-in .42s var(--ease-book) both; }
@@ -1271,14 +1271,14 @@ body:not([data-state="moving"]) :is(.cover-lining, .leaf-back, .flyleaf, .sunlig
 .corner:disabled { display:none; }
 .journal-stats { margin:0; font:14px/1.8 var(--pen); color:#7d5535; white-space:pre-line; text-align:center; }
 .is-gatefold::after { opacity:.28; }
-[data-art="1"] { --paint: url(../images/journal/spring.webp?v=wardrobe2); --size: 100% 100%; --veil: linear-gradient(transparent,transparent); }
+[data-art="1"] { --paint: url(../images/journal/spring.webp?v=eve24); --size: 100% 100%; --veil: linear-gradient(transparent,transparent); }
 [data-art="3"] { --position: right top; }
 [data-art="5"] { --position: left bottom; }
 [data-art="4"]::before { display:none; }
 :is([data-art="11"],[data-art="12"],[data-art="13"],[data-art="14"]) { --paint:url(../images/journal/lights.webp); }
 [data-art="14"] { --position: right bottom; }
 [data-art="8"],[data-art="10"] { --paint: var(--paper-image); --position: center 70%; --size: 100% 176%; }
-[data-art="9"] { --paint: url(../images/journal/spring.webp?v=wardrobe2); --size: 100% 100%; }
+[data-art="9"] { --paint: url(../images/journal/spring.webp?v=eve24); --size: 100% 100%; }
 [data-art="12"] { --position: right top; --veil:radial-gradient(#061f18ea 0%,#11241799 69%,#19433344); }
 [data-art="13"] { --position: left bottom; --veil:radial-gradient(#250c1dec 0%,#321224a6 69%,#69102844); }
 .im-spread-paint-canvas {
@@ -1375,19 +1375,19 @@ body:not([data-state="moving"]) :is(.cover-lining, .leaf-back, .flyleaf, .sunlig
     opacity:0;
 }
 .flyleaf {
-    background:linear-gradient(to right,#7951294d,transparent 10%,transparent 85%,#986b322b),url(../images/journal/spring.webp?v=wardrobe2) right / 200% 100%;
+    background:linear-gradient(to right,#7951294d,transparent 10%,transparent 85%,#986b322b),url(../images/journal/spring.webp?v=eve24) right / 200% 100%;
     box-shadow:1px 3px 15px #4f2c1538;
 }
 .leaf-back {
     right:50%; transform-origin:right;
-    background: url(../images/journal/spring.webp?v=wardrobe2) left / 200% 100%;
+    background: url(../images/journal/spring.webp?v=eve24) left / 200% 100%;
 }
 /* A glimpse of the lake and the flowers between the flyleaves. */
 .first.leaf-back {
     background: linear-gradient(to left,#fff3dfa6,transparent 63%), var(--paper-image) center / 100% 100%;
 }
 .last.flyleaf {
-    background: linear-gradient(to right,#7951294d,transparent 12%,#fff7e22b),url(../images/journal/spring.webp?v=wardrobe2) right / 200% 100%;
+    background: linear-gradient(to right,#7951294d,transparent 12%,#fff7e22b),url(../images/journal/spring.webp?v=eve24) right / 200% 100%;
 }
 .sunlight { background:linear-gradient(105deg, transparent 39%,#fff5c457 49%, transparent 59%) 100% center / 320% 100%; transform:translateZ(1px); }
 /* 开合时两半都由临时纸页承载，不给可交互的跨页加半幅裁剪。 */
@@ -1467,7 +1467,7 @@ body:not([data-state="moving"]) :is(.cover-lining, .leaf-back, .flyleaf, .sunlig
         min-height:115px;
         transform:none; box-shadow:none;
         font-size:16px;
-        background:url(../images/journal/spring.webp?v=wardrobe2) left 67% / 200% auto;
+        background:url(../images/journal/spring.webp?v=eve24) left 67% / 200% auto;
         bottom:auto;
         justify-content:flex-end; align-items:flex-end;
     }
@@ -1635,10 +1635,10 @@ body:not([data-state="moving"]) :is(.cover-lining, .leaf-back, .flyleaf, .sunlig
     font-size:calc(4.55 * var(--unit)); color:#49301e;
 }
 .im-spread-body[data-art="6"] .im-page {
-    background: linear-gradient(#fff8ee52, #fff4df00 36%), url(../images/journal/alpenglow.webp?v=wardrobe2) 0 0 / 200% 100%;
+    background: linear-gradient(#fff8ee52, #fff4df00 36%), url(../images/journal/alpenglow.webp?v=eve24) 0 0 / 200% 100%;
 }
 .im-spread-body[data-art="6"] .ridge-diary {
-    background: linear-gradient(#fff9ed80, #fff7e680 76%, transparent 92%), url(../images/journal/alpenglow.webp?v=wardrobe2) 100% 0 / 200% 100%;
+    background: linear-gradient(#fff9ed80, #fff7e680 76%, transparent 92%), url(../images/journal/alpenglow.webp?v=eve24) 100% 0 / 200% 100%;
 }
 .folio { position:absolute; bottom:2.6%; font: .85em/1 var(--latin); color:#513925; text-shadow:0 0 4px #fff5e1,0 0 6px white; }
 .im-page-l .folio { left:6%; }
@@ -1655,12 +1655,12 @@ body:not([data-state="moving"]) :is(.cover-lining, .leaf-back, .flyleaf, .sunlig
 .ridge-stars svg:nth-child(3) { left:21%; top:19%; width:3.8%; }
 .ridge-stars svg:last-child { left:26%; top:17.8%; width:2.3%; }
 /* 保持山路上的两个人在同一位置，仅过渡天气、灯火与景物。 */
-[data-scene="storm"], .fog-frame { --scenery:url(../images/journal/mountain-rain.webp?v=wardrobe2); }
-[data-scene="grind"], .ridge-night { --scenery:url(../images/journal/mountain-night.webp?v=wardrobe2); }
-[data-scene="temple"], .ridge-temple { --scenery:url(../images/journal/mountain-temple.webp?v=wardrobe2); }
+[data-scene="storm"], .fog-frame { --scenery:url(../images/journal/mountain-rain.webp?v=eve24); }
+[data-scene="grind"], .ridge-night { --scenery:url(../images/journal/mountain-night.webp?v=eve24); }
+[data-scene="temple"], .ridge-temple { --scenery:url(../images/journal/mountain-temple.webp?v=eve24); }
 .fog-frame, .ridge-night, .ridge-temple, .ridge-diary::before {
     position:absolute; inset:0; overflow:clip; pointer-events:none;
-    background:var(--scenery, url(../images/journal/alpenglow.webp?v=wardrobe2)) left top / 200% 100%;
+    background:var(--scenery, url(../images/journal/alpenglow.webp?v=eve24)) left top / 200% 100%;
     opacity:0; transition:opacity 1.25s;
 }
 .ridge-diary::before {
@@ -1720,7 +1720,7 @@ body:not([data-state="moving"]) :is(.cover-lining, .leaf-back, .flyleaf, .sunlig
 .ridge-slip:hover {transform:rotate(.2deg) translateY(-2px);filter:drop-shadow(1px 5px 3px #8056274a);}
 .ridge-slip::before {
     position:absolute; content:""; inset:0; z-index:-1;
-    background:linear-gradient(165deg,#efd4a498,#ffedcb44),url(../images/journal/alpenglow.webp?v=wardrobe2) right top / 200% auto;
+    background:linear-gradient(165deg,#efd4a498,#ffedcb44),url(../images/journal/alpenglow.webp?v=eve24) right top / 200% auto;
     clip-path:polygon(0 6%,4% 2%,6% 5%,11% 2%,12% 4%,24% 5%,25% 2%,32% 4%,43% 2%,47% 4%,55% 1%,59% 5%,70% 4%,72% 1%,85% 4%,89% 0,97% 2%,100% 6%,99.4% 20%,100% 41%,99% 63%,100% 93%,96% 98%,91% 96%,88% 100%,80% 96%,68% 98%,64% 95%,57% 99%,52% 96%,49% 99%,43% 97%,41% 100%,38% 96%,30% 99%,25% 95%,19% 100%,16% 96%,12% 99%,9% 94%,5% 99%,.4% 96%,0 74%,1% 63%,0 44%,1% 37%);
 }
 .ridge-slip::after, .atlas-photo::after {
@@ -1738,14 +1738,14 @@ body:not([data-state="moving"]) :is(.cover-lining, .leaf-back, .flyleaf, .sunlig
 .constellation button:hover svg { transform:rotate(-14deg) scale(1.2); }
 .constellation button[aria-pressed=true] { color:#833d0c; }
 .constellation button[aria-pressed=true] svg { fill:#a65710; stroke:#a65710; filter:drop-shadow(0 0 .36em #edaf4f); }
-.reading-diary .im-pavilion-shell { max-width:560px; background:linear-gradient(#fffae9a1,#fff5ddcc), url(../images/journal/alpenglow.webp?v=wardrobe2) right top/230% 124%; }
+.reading-diary .im-pavilion-shell { max-width:560px; background:linear-gradient(#fffae9a1,#fff5ddcc), url(../images/journal/alpenglow.webp?v=eve24) right top/230% 124%; }
 .reading-diary :is(.im-pavilion-head,.im-pavilion-title,.im-pavilion-en,.im-pavilion-body,.im-close-btn) { background:none; color:var(--ink); }
 .reading-diary .im-pavilion-head { border-bottom:1px dashed #a47c54; }
 .reading-diary .im-pavilion-body { padding:2% 8% 7%; font:clamp(19px,2.25vw,23px)/1.56 var(--script); }
 
 /* 浦江水彩地图，四枚外埠邮票，明信片 */
 .im-spread-body[data-art="7"] .im-page {
-    background:linear-gradient(#fff9ecae,#fff9ead6),url(../images/journal/alpenglow.webp?v=wardrobe2) right top/217% 129%;
+    background:linear-gradient(#fff9ecae,#fff9ead6),url(../images/journal/alpenglow.webp?v=eve24) right top/217% 129%;
 }
 .atlas header {
     position:absolute; inset:0 5% auto 6%; display:flex; align-items:center; justify-content:space-between; height:10%;
